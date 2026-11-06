@@ -15,10 +15,7 @@ export interface GroupRoleInfo {
   canManageTeams: boolean;
 }
 
-export const useGroupRole = (
-  groupId?: string | null,
-  userId?: string | null,
-): GroupRoleInfo => {
+export const useGroupRole = (groupId?: string | null, userId?: string | null): GroupRoleInfo => {
   const { data: role = null, isLoading } = useQuery({
     queryKey: qk.group.role(groupId ?? '', userId ?? ''),
     queryFn: () => fetchGroupRole(groupId!, userId!),
@@ -33,7 +30,6 @@ export const useGroupRole = (
     isAdmin: role === 'owner' || role === 'admin',
     isCaptain: role === 'captain',
     isPlayer: role === 'player',
-    canManageTeams:
-      role !== null && ['owner', 'admin', 'captain'].includes(role),
+    canManageTeams: role !== null && ['owner', 'admin', 'captain'].includes(role),
   };
 };

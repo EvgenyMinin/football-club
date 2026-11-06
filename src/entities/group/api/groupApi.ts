@@ -1,10 +1,7 @@
 import type { GroupRow, MemberRole } from 'shared/api/database.types';
 import { supabase } from 'shared/api/supabase';
 
-export type GroupSummary = Pick<
-  GroupRow,
-  'id' | 'name' | 'invite_code' | 'created_at'
->;
+export type GroupSummary = Pick<GroupRow, 'id' | 'name' | 'invite_code' | 'created_at'>;
 
 export const fetchGroups = async (): Promise<GroupSummary[]> => {
   const { data, error } = await supabase

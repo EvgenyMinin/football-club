@@ -27,11 +27,7 @@ export const JoinGroupForm = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
       <h3 className="text-lg font-semibold text-slate-100">Войти по коду</h3>
-      <Input
-        placeholder="Инвайт-код"
-        autoCapitalize="characters"
-        {...register('code')}
-      />
+      <Input placeholder="Инвайт-код" autoCapitalize="characters" {...register('code')} />
       {errors.code && <div className="text-xs text-red-400">{errors.code.message}</div>}
       <Button type="submit" disabled={joinGroup.isPending} className="w-full">
         {joinGroup.isPending ? 'Вход…' : 'Войти'}

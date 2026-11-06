@@ -17,9 +17,7 @@ export const LoginPage = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-slate-400">
-        Загрузка…
-      </div>
+      <div className="flex min-h-screen items-center justify-center text-slate-400">Загрузка…</div>
     );
   }
   if (session) return <Navigate to="/groups" replace />;
@@ -27,29 +25,19 @@ export const LoginPage = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4">
       <div className="w-full max-w-sm space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
-        <h1 className="text-center text-2xl font-bold text-slate-100">
-          ⚽ Футбольный клуб
-        </h1>
+        <h1 className="text-center text-2xl font-bold text-slate-100">⚽ Футбольный клуб</h1>
 
         {mode === 'signin' ? (
           <div className="space-y-4">
             <SignInForm />
-            <Button
-              variant="secondary"
-              className="w-full"
-              onClick={() => setMode('signup')}
-            >
+            <Button variant="secondary" className="w-full" onClick={() => setMode('signup')}>
               Зарегистрироваться
             </Button>
           </div>
         ) : (
           <div className="space-y-4">
             <SignUpForm />
-            <Button
-              variant="secondary"
-              className="w-full"
-              onClick={() => setMode('signin')}
-            >
+            <Button variant="secondary" className="w-full" onClick={() => setMode('signin')}>
               У меня есть аккаунт
             </Button>
           </div>
