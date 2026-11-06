@@ -1,14 +1,36 @@
-import type { SignupRow, SignupStatus } from 'shared/api/database.types';
+import type { SignupRow, SignupStatus, TeamKey } from 'shared/api/database.types';
 import { supabase } from 'shared/api/supabase';
 
-export const fetchSignups = async (trainingId: string): Promise<SignupRow[]> => {
-  const { data, error } = await supabase
+export type SignupWithProfile = SignupRow & {
+  profile: { name: string } | null;
+};
+
+export const fetchSignups = async (trainingId: string): Promise<SignupWithProfile[]> => {
+  // 1. Получаем записи
+  const { data: signups, error: signupsError } = await supabase
     .from('training_signups')
     .select('*')
     .eq('training_id', trainingId);
 
-  if (error) throw error;
-  return data ?? [];
+  if (signupsError) throw signupsError;
+  if (!signups || signups.length === 0) return [];
+
+  // 2. Получаем профили для этих записей
+  const userIds = signups.map((s) => s.user_id);
+  const { data: profiles, error: profilesError } = await supabase
+    .from('profiles')
+    .select('id, name')
+    .in('id', userIds);
+
+  if (profilesError) throw profilesError;
+
+  // 3. Соединяем данные на клиенте
+  const profileMap = new Map(profiles?.map((p) => [p.id, p]) || []);
+
+  return signups.map((signup) => ({
+    ...signup,
+    profile: profileMap.get(signup.user_id) || null,
+  }));
 };
 
 export const upsertSignup = async (
@@ -27,4 +49,18 @@ export const upsertSignup = async (
 
   if (error) throw error;
   return data;
+};
+
+export const updateSignupTeam = async (
+  trainingId: string,
+  userId: string,
+  team: TeamKey | null,
+): Promise<void> => {
+  const { error } = await supabase
+    .from('training_signups')
+    .update({ team })
+    .eq('training_id', trainingId)
+    .eq('user_id', userId);
+
+  if (error) throw error;
 };

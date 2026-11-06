@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { Link } from 'react-router-dom';
+
 import { useSession } from 'app/providers';
 
 import { SignupButtons } from 'features/training/signup-training';
@@ -46,7 +48,9 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
         <div className="flex items-start justify-between">
           <div>
             <h3 className={cn('text-lg font-bold', isPast ? 'text-slate-400' : 'text-slate-100')}>
-              {training.title}
+              <Link to={`/groups/${training.group_id}/trainings/${training.id}`}>
+                {training.title}
+              </Link>
             </h3>
             <p className="text-sm text-slate-400">{formatDate(training.date)}</p>
           </div>

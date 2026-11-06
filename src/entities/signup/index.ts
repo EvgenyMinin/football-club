@@ -1,2 +1,4 @@
 export { useSignups } from './model/useSignups';
-export { fetchSignups, upsertSignup } from './api/signupApi';
+export { useUpdateTeam } from './model/useUpdateTeam';
+export { fetchSignups, upsertSignup, updateSignupTeam } from './api/signupApi';
+export type { SignupWithProfile } from './api/signupApi';
