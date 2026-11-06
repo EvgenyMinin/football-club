@@ -96,10 +96,7 @@ export interface Database {
       >;
       trainings: TableDef<
         TrainingRow,
-        Omit<
-          TrainingRow,
-          'id' | 'created_at' | 'max_players' | 'team_count'
-        > & {
+        Omit<TrainingRow, 'id' | 'created_at' | 'max_players' | 'team_count'> & {
           id?: string;
           created_at?: string;
           max_players?: number;

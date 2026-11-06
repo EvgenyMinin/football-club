@@ -27,10 +27,7 @@ export const CreateGroupForm = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
       <h3 className="text-lg font-semibold text-slate-100">Создать группу</h3>
-      <Input
-        placeholder="Название группы"
-        {...register('name')}
-      />
+      <Input placeholder="Название группы" {...register('name')} />
       {errors.name && <div className="text-xs text-red-400">{errors.name.message}</div>}
       <Button type="submit" disabled={createGroup.isPending} className="w-full">
         {createGroup.isPending ? 'Создание…' : 'Создать'}
