@@ -37,3 +37,10 @@ export const deleteTraining = async (id: string): Promise<void> => {
   const { error } = await supabase.from('trainings').delete().eq('id', id);
   if (error) throw error;
 };
+
+export const fetchTrainingById = async (id: string): Promise<TrainingRow> => {
+  const { data, error } = await supabase.from('trainings').select('*').eq('id', id).single();
+
+  if (error) throw error;
+  return data;
+};
