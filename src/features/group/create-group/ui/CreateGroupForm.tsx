@@ -29,8 +29,8 @@ export const CreateGroupForm = () => {
       <h3 className="text-lg font-semibold text-slate-100">Создать группу</h3>
       <Input placeholder="Название группы" {...register('name')} />
       {errors.name && <div className="text-xs text-red-400">{errors.name.message}</div>}
-      <Button type="submit" disabled={createGroup.isPending} className="w-full">
-        {createGroup.isPending ? 'Создание…' : 'Создать'}
+      <Button type="submit" isLoading={createGroup.isPending} className="w-full">
+        Создать
       </Button>
       {createGroup.error && <div className="text-xs text-red-400">{createGroup.error.message}</div>}
       {createGroup.data && (
