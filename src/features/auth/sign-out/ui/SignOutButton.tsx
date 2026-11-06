@@ -5,7 +5,7 @@ import { useSignOut } from '../model/useSignOut';
 export const SignOutButton = () => {
   const signOut = useSignOut();
   return (
-    <Button variant="secondary" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
+    <Button variant="secondary" onClick={() => signOut.mutate()} isLoading={signOut.isPending}>
       Выйти
     </Button>
   );

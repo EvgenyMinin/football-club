@@ -7,7 +7,7 @@ import { useSession } from 'app/providers';
 import { SignInForm } from 'features/auth/sign-in';
 import { SignUpForm } from 'features/auth/sign-up';
 
-import { Button } from 'shared/ui';
+import { Button, Skeleton } from 'shared/ui';
 
 type Mode = 'signin' | 'signup';
 
@@ -17,7 +17,16 @@ export const LoginPage = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-slate-400">Загрузка…</div>
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div className="w-full max-w-sm space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
+          <Skeleton className="mx-auto h-8 w-3/4" /> {/* Заголовок */}
+          <div className="space-y-4">
+            <Skeleton className="h-10 w-full" /> {/* Поле 1 */}
+            <Skeleton className="h-10 w-full" /> {/* Поле 2 */}
+            <Skeleton className="h-10 w-full" /> {/* Кнопка */}
+          </div>
+        </div>
+      </div>
     );
   }
   if (session) return <Navigate to="/groups" replace />;

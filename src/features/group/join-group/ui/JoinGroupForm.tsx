@@ -29,8 +29,8 @@ export const JoinGroupForm = () => {
       <h3 className="text-lg font-semibold text-slate-100">Войти по коду</h3>
       <Input placeholder="Инвайт-код" autoCapitalize="characters" {...register('code')} />
       {errors.code && <div className="text-xs text-red-400">{errors.code.message}</div>}
-      <Button type="submit" disabled={joinGroup.isPending} className="w-full">
-        {joinGroup.isPending ? 'Вход…' : 'Войти'}
+      <Button type="submit" isLoading={joinGroup.isPending} className="w-full">
+        Войти
       </Button>
       {joinGroup.error && <div className="text-xs text-red-400">{joinGroup.error.message}</div>}
       {joinGroup.isSuccess && <div className="text-xs text-green-400">Вы вступили в группу</div>}

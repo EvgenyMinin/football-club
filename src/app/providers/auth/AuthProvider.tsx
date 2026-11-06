@@ -30,5 +30,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [qc]);
 
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-950">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-700 border-t-green-500" />
+      </div>
+    );
+  }
+
   return <AuthContext.Provider value={{ session, loading }}>{children}</AuthContext.Provider>;
 };

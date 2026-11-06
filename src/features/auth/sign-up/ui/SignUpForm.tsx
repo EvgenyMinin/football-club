@@ -11,7 +11,7 @@ export const SignUpForm = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: '', email: '', password: '' },
@@ -36,8 +36,8 @@ export const SignUpForm = () => {
       />
       {errors.password && <div className="text-xs text-red-400">{errors.password.message}</div>}
 
-      <Button type="submit" disabled={isSubmitting || signUp.isPending} className="w-full">
-        {signUp.isPending ? 'Регистрация…' : 'Зарегистрироваться'}
+      <Button type="submit" isLoading={signUp.isPending} className="w-full">
+        Зарегистрироваться
       </Button>
 
       {signUp.error && <div className="text-xs text-red-400">{signUp.error.message}</div>}
