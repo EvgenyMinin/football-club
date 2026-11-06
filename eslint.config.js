@@ -43,6 +43,7 @@ export default tseslint.config(
           pathGroups: [
             { pattern: 'react', group: 'external', position: 'before' },
             { pattern: 'react-*', group: 'external', position: 'before' },
+
             { pattern: 'app/**', group: 'internal', position: 'after' },
             { pattern: 'pages/**', group: 'internal', position: 'after' },
             { pattern: 'widgets/**', group: 'internal', position: 'after' },
