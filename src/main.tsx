@@ -1,10 +1,24 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import { StrictMode } from 'react';
 
-createRoot(document.getElementById('root')!).render(
+import { BrowserRouter } from 'react-router-dom';
+
+import { createRoot } from 'react-dom/client';
+
+import { App } from './app/App';
+import { QueryProvider, AuthProvider } from './app/providers';
+import './index.css';
+
+const rootEl = document.getElementById('root');
+if (!rootEl) throw new Error('Root element not found');
+
+createRoot(rootEl).render(
   <StrictMode>
-    <App />
+    <QueryProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryProvider>
   </StrictMode>,
-)
+);

@@ -1,0 +1,166 @@
+export type MemberRole = 'owner' | 'admin' | 'captain' | 'player';
+export type SignupStatus = 'going' | 'maybe' | 'no';
+export type TeamKey = 'A' | 'B' | 'C';
+export type MatchTeam = TeamKey;
+
+export type ProfileRow = {
+  id: string;
+  name: string;
+  avatar_url: string | null;
+  created_at: string;
+};
+
+export type GroupRow = {
+  id: string;
+  name: string;
+  invite_code: string;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type GroupMemberRow = {
+  group_id: string;
+  user_id: string;
+  role: MemberRole;
+  joined_at: string;
+};
+
+export type TrainingRow = {
+  id: string;
+  group_id: string;
+  title: string;
+  date: string;
+  max_players: number;
+  team_count: number;
+  created_at: string;
+};
+
+export type SignupRow = {
+  training_id: string;
+  user_id: string;
+  status: SignupStatus;
+  team: TeamKey | null;
+  created_at: string;
+};
+
+export type MatchRow = {
+  id: string;
+  training_id: string;
+  team_a: MatchTeam;
+  team_b: MatchTeam;
+  mvp_user_id: string | null;
+  is_published: boolean;
+  created_at: string;
+};
+
+export type PlayerMatchStatsRow = {
+  match_id: string;
+  user_id: string;
+  team: MatchTeam;
+  goals: number;
+  assists: number;
+};
+
+type TableDef<Row, Insert, Update> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Update;
+  Relationships: [];
+};
+
+export interface Database {
+  public: {
+    Tables: {
+      profiles: TableDef<
+        ProfileRow,
+        Omit<ProfileRow, 'created_at'> & { created_at?: string },
+        Partial<ProfileRow>
+      >;
+      groups: TableDef<
+        GroupRow,
+        Omit<GroupRow, 'id' | 'invite_code' | 'created_at' | 'created_by'> & {
+          id?: string;
+          invite_code?: string;
+          created_by?: string | null;
+          created_at?: string;
+        },
+        Partial<GroupRow>
+      >;
+      group_members: TableDef<
+        GroupMemberRow,
+        Omit<GroupMemberRow, 'joined_at' | 'role'> & {
+          role?: MemberRole;
+          joined_at?: string;
+        },
+        Partial<GroupMemberRow>
+      >;
+      trainings: TableDef<
+        TrainingRow,
+        Omit<
+          TrainingRow,
+          'id' | 'created_at' | 'max_players' | 'team_count'
+        > & {
+          id?: string;
+          created_at?: string;
+          max_players?: number;
+          team_count?: number;
+        },
+        Partial<TrainingRow>
+      >;
+      training_signups: TableDef<
+        SignupRow,
+        Omit<SignupRow, 'created_at' | 'status' | 'team'> & {
+          created_at?: string;
+          status?: SignupStatus;
+          team?: TeamKey | null;
+        },
+        Partial<SignupRow>
+      >;
+      matches: TableDef<
+        MatchRow,
+        Omit<MatchRow, 'id' | 'created_at' | 'is_published' | 'mvp_user_id'> & {
+          id?: string;
+          created_at?: string;
+          is_published?: boolean;
+          mvp_user_id?: string | null;
+        },
+        Partial<MatchRow>
+      >;
+      player_match_stats: TableDef<
+        PlayerMatchStatsRow,
+        Omit<PlayerMatchStatsRow, 'goals' | 'assists'> & {
+          goals?: number;
+          assists?: number;
+        },
+        Partial<PlayerMatchStatsRow>
+      >;
+    };
+    Views: Record<string, never>;
+    Functions: {
+      join_group_by_code: {
+        Args: { code: string };
+        Returns: string;
+      };
+      user_role: {
+        Args: { gid: string; uid?: string };
+        Returns: MemberRole;
+      };
+      is_owner: {
+        Args: { gid: string; uid?: string };
+        Returns: boolean;
+      };
+      is_admin: {
+        Args: { gid: string; uid?: string };
+        Returns: boolean;
+      };
+      can_manage_teams: {
+        Args: { gid: string; uid?: string };
+        Returns: boolean;
+      };
+    };
+    Enums: {
+      member_role: MemberRole;
+    };
+    CompositeTypes: Record<string, never>;
+  };
+}
