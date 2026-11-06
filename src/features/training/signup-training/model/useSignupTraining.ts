@@ -5,7 +5,6 @@ import { upsertSignup } from 'entities/signup';
 import type { SignupStatus } from 'shared/api/database.types';
 import { qk } from 'shared/api/queryKeys';
 
-
 export const useSignupTraining = (trainingId: string) => {
   const qc = useQueryClient();
 
