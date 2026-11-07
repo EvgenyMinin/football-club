@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { useSession } from 'app/providers';
 
 import { SignOutButton } from 'features/auth/sign-out';
-import { CreateGroupForm } from 'features/group/create-group';
+// import { CreateGroupForm } from 'features/group/create-group';
 import { JoinGroupForm } from 'features/group/join-group';
 
 import { useGroups, useGroupRole, type GroupSummary } from 'entities/group';
@@ -45,7 +45,6 @@ export const GroupsPage = () => {
 
       <section className="space-y-2">
         {isLoading ? (
-          // Заменили текст на скелетоны карточек
           <>
             <GroupSkeleton />
             <GroupSkeleton />
@@ -57,17 +56,18 @@ export const GroupsPage = () => {
             ))}
             {!groups?.length && (
               <li className="rounded-lg border border-dashed border-slate-700 p-6 text-center text-slate-400">
-                Пока нет групп — создайте первую
+                Пока нет групп
               </li>
             )}
           </ul>
         )}
       </section>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6">
+        {/* TODO дать возможность другим создавать?
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
           <CreateGroupForm />
-        </div>
+        </div> */}
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
           <JoinGroupForm />
         </div>
