@@ -8,7 +8,6 @@ import { useGroupRole } from 'entities/group';
 import { useMatches } from 'entities/match';
 import { useTraining } from 'entities/training';
 
-
 import { Skeleton } from 'shared/ui';
 
 export const MatchDetailPage = () => {
