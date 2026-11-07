@@ -1,8 +1,11 @@
+import { useState } from 'react';
+
 import { Link, Navigate } from 'react-router-dom';
 
 import { useSession } from 'app/providers';
 
 import { SignOutButton } from 'features/auth/sign-out';
+import { DonateModal } from 'features/donate';
 import { JoinGroupForm } from 'features/group/join-group';
 
 import { useGroups, useGroupRole, type GroupSummary } from 'entities/group';
@@ -12,6 +15,8 @@ import { CopyButton, Skeleton } from 'shared/ui';
 export const GroupsPage = () => {
   const { session, loading } = useSession();
   const { data: groups, isLoading } = useGroups();
+
+  const [isDonateOpen, setIsDonateOpen] = useState(false);
 
   if (loading) {
     return (
@@ -37,7 +42,29 @@ export const GroupsPage = () => {
       <div className="space-y-8">
         <header className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-slate-100">Мои группы</h1>
-          <SignOutButton />
+          <div className="flex items-center gap-3">
+            {/* Кнопка поддержки */}
+            <button
+              onClick={() => setIsDonateOpen(true)}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 transition-colors hover:bg-amber-500/20 active:scale-95"
+              title="Поддержать автора"
+            >
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </button>
+            <SignOutButton />
+          </div>
         </header>
 
         <section className="space-y-2">
@@ -67,6 +94,7 @@ export const GroupsPage = () => {
           <JoinGroupForm />
         </div>
       </div>
+      <DonateModal isOpen={isDonateOpen} onClose={() => setIsDonateOpen(false)} />
     </div>
   );
 };
