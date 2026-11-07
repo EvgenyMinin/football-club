@@ -34,7 +34,7 @@ export const CreateTrainingForm = ({ groupId }: { groupId: string }) => {
 
   const onSubmit = (values: CreateTrainingInput) => {
     createTraining.mutate(values, {
-      onSuccess: () => reset({ ...values, title: '', date: getTodayISO()  }),
+      onSuccess: () => reset({ ...values, title: '', date: getTodayISO() }),
     });
   };
 
