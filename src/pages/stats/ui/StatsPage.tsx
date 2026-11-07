@@ -13,7 +13,7 @@ import {
 import { useSession } from 'app/providers';
 
 import { useGroupStats } from 'entities/player-stats';
-import { playerStatsColumns } from 'entities/player-stats/model/columns';
+import { getPlayerStatsColumns } from 'entities/player-stats/model/columns';
 
 import { Skeleton } from 'shared/ui';
 
@@ -27,7 +27,7 @@ export const StatsPage = () => {
 
   const table = useReactTable({
     data: stats || [],
-    columns: playerStatsColumns,
+    columns: getPlayerStatsColumns(groupId || ''),
     state: { sorting },
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),

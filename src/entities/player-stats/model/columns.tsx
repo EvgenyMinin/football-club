@@ -1,32 +1,47 @@
-import { createColumnHelper } from '@tanstack/react-table';
+import { Link } from 'react-router-dom';
+
+import type { ColumnDef } from '@tanstack/react-table';
 
 import { cn } from 'shared/lib';
 
 import type { PlayerStatSummary } from './calcPlayerStats';
 
-const columnHelper = createColumnHelper<PlayerStatSummary>();
-
-export const playerStatsColumns = [
-  columnHelper.accessor('name', {
+export const getPlayerStatsColumns = (groupId: string): ColumnDef<PlayerStatSummary>[] => [
+  {
+    accessorKey: 'name',
     header: 'Игрок',
-    cell: (info) => <span className="font-medium text-slate-100">{info.getValue()}</span>,
-  }),
-  columnHelper.accessor('games', {
+    cell: (info) => (
+      <Link
+        to={`/groups/${groupId}/stats/${info.row.original.userId}`}
+        state={{ from: 'stats' }}
+        className="font-medium text-green-400 transition-colors hover:text-green-300 hover:underline"
+      >
+        {info.getValue() as string}
+      </Link>
+    ),
+  },
+  {
+    accessorKey: 'games',
     header: 'И',
-    cell: (info) => <div className="text-center">{info.getValue()}</div>,
-  }),
-  columnHelper.accessor('goals', {
+    cell: (info) => <div className="text-center">{info.getValue() as number}</div>,
+  },
+  {
+    accessorKey: 'goals',
     header: 'Г',
-    cell: (info) => <div className="text-center font-bold text-green-400">{info.getValue()}</div>,
-  }),
-  columnHelper.accessor('assists', {
+    cell: (info) => (
+      <div className="text-center font-bold text-green-400">{info.getValue() as number}</div>
+    ),
+  },
+  {
+    accessorKey: 'assists',
     header: 'П',
-    cell: (info) => <div className="text-center text-blue-400">{info.getValue()}</div>,
-  }),
-  columnHelper.accessor('utility', {
+    cell: (info) => <div className="text-center text-blue-400">{info.getValue() as number}</div>,
+  },
+  {
+    accessorKey: 'utility',
     header: '✨',
     cell: (info) => {
-      const val = info.getValue();
+      const val = info.getValue() as number;
       return (
         <div className="text-center">
           <span
@@ -41,9 +56,10 @@ export const playerStatsColumns = [
         </div>
       );
     },
-  }),
-  columnHelper.accessor('winRate', {
+  },
+  {
+    accessorKey: 'winRate',
     header: '% Побед',
-    cell: (info) => <div className="text-center text-slate-300">{info.getValue()}%</div>,
-  }),
+    cell: (info) => <div className="text-center text-slate-300">{info.getValue() as number}%</div>,
+  },
 ];
