@@ -53,6 +53,7 @@ export type MatchInsert = {
   team_b: MatchTeam;
   mvp_user_id: string | null;
   is_published: boolean;
+  round?: number;
 };
 
 export type MatchRow = {
@@ -62,6 +63,7 @@ export type MatchRow = {
   team_b: MatchTeam;
   mvp_user_id: string | null;
   is_published: boolean;
+  round: number;
   created_at: string;
 };
 
@@ -71,6 +73,7 @@ export type PlayerMatchStatsRow = {
   team: MatchTeam;
   goals: number;
   assists: number;
+  own_goals: number;
 };
 
 type TableDef<Row, Insert, Update> = {
@@ -141,11 +144,12 @@ export interface Database {
       >;
       matches: TableDef<
         MatchRow,
-        Omit<MatchRow, 'id' | 'created_at' | 'is_published' | 'mvp_user_id'> & {
+        Omit<MatchRow, 'id' | 'created_at' | 'is_published' | 'mvp_user_id' | 'round'> & {
           id?: string;
           created_at?: string;
           is_published?: boolean;
           mvp_user_id?: string | null;
+          round?: number;
         },
         Partial<MatchRow>
       >;

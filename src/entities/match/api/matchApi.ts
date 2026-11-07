@@ -6,6 +6,7 @@ export const fetchMatches = async (trainingId: string): Promise<MatchRow[]> => {
     .from('matches')
     .select('*')
     .eq('training_id', trainingId)
+    .order('round', { ascending: true })
     .order('created_at', { ascending: true });
 
   if (error) throw error;
@@ -22,6 +23,7 @@ export const createMatch = async (
     team_a: teamA,
     team_b: teamB,
     is_published: false,
+    round: 99,
   });
 
   if (error) throw error;
