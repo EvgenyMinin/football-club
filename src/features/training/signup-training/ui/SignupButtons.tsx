@@ -26,13 +26,13 @@ export const SignupButtons = ({ trainingId, currentStatus, isFull }: SignupButto
   const isNo = currentStatus === 'no' || currentStatus === null;
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="grid grid-cols-2 gap-2">
       <Button
         variant={isGoing ? 'primary' : 'secondary'}
         onClick={() => handleSignup('going')}
         isLoading={signup.isPending && signup.variables?.status === 'going'}
         disabled={signup.isPending || (isFull && !isGoing)}
-        className={isGoing ? 'ring-2 ring-green-400' : ''}
+        className={`col-span-2 ${isGoing ? 'ring-2 ring-green-400' : ''}`}
       >
         {isGoing ? '✅ Я иду' : isFull ? 'Мест нет' : 'Я иду'}
       </Button>
@@ -44,7 +44,7 @@ export const SignupButtons = ({ trainingId, currentStatus, isFull }: SignupButto
         disabled={signup.isPending}
         className={isMaybe ? 'ring-2 ring-green-400' : ''}
       >
-        🤔 Может быть
+        Не знаю
       </Button>
 
       <Button

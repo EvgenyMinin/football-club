@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { GroupsPage } from 'pages/groups';
 import { LoginPage } from 'pages/login';
 import { MatchDetailPage } from 'pages/match-detail';
+import { StatsPage } from 'pages/stats';
 import { TrainingDetailPage } from 'pages/training-detail';
 import { TrainingsPage } from 'pages/trainings';
 
@@ -16,6 +17,7 @@ export const App = () => (
       path="/groups/:groupId/trainings/:trainingId/matches/:matchId"
       element={<MatchDetailPage />}
     />
+    <Route path="/groups/:groupId/stats" element={<StatsPage />} />
     <Route path="/" element={<Navigate to="/groups" replace />} />
     <Route path="*" element={<Navigate to="/groups" replace />} />
   </Routes>
