@@ -8,7 +8,7 @@ import { JoinGroupForm } from 'features/group/join-group';
 
 import { useGroups, useGroupRole, type GroupSummary } from 'entities/group';
 
-import { Skeleton } from 'shared/ui';
+import { CopyButton, Skeleton } from 'shared/ui';
 
 export const GroupsPage = () => {
   const { session, loading } = useSession();
@@ -96,11 +96,12 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
       </div>
 
       {isAdmin && (
-        <div className="flex items-center gap-2 text-sm text-slate-400">
-          <span>Код для приглашения:</span>
-          <code className="rounded bg-slate-800 px-2 py-0.5 font-mono text-slate-200">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
+          <span>Код:</span>
+          <code className="rounded bg-slate-950 px-2 py-1 font-mono text-slate-200">
             {group.invite_code}
           </code>
+          <CopyButton text={group.invite_code} />
         </div>
       )}
     </li>

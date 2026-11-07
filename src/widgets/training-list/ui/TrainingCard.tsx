@@ -99,7 +99,6 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
               <div className="flex flex-wrap gap-2">
                 <Skeleton className="h-9 flex-1" />
                 <Skeleton className="h-9 flex-1" />
-                <Skeleton className="h-9 flex-1" />
               </div>
             ) : (
               <SignupButtons
