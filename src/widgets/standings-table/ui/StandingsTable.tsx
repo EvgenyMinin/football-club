@@ -27,14 +27,10 @@ export const StandingsTable = ({
     () => calcStandings(training, matches, stats),
     [training, matches, stats],
   );
+
   const hasPublishedMatches = matches.some((m) => m.is_published);
 
-  // Сортируем по очкам, затем по разнице, затем по забитым
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'points', desc: true },
-    { id: 'goalDiff', desc: true },
-    { id: 'goalsFor', desc: true },
-  ]);
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'points', desc: true }]);
 
   const table = useReactTable({
     data: standings,
@@ -54,7 +50,7 @@ export const StandingsTable = ({
       <h2 className="text-xl font-bold text-slate-100">Турнирная таблица</h2>
 
       <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
-        <table className="w-full text-left text-sm text-slate-300">
+        <table className="w-full min-w-[700px] text-left text-sm text-slate-300">
           <thead className="bg-slate-950/50 text-xs text-slate-400 uppercase">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -63,7 +59,10 @@ export const StandingsTable = ({
                     key={header.id}
                     onClick={header.column.getToggleSortingHandler()}
                     className={`cursor-pointer px-3 py-3 font-medium transition-colors select-none hover:text-slate-200 ${
-                      index === 0 ? 'w-full text-left' : 'text-center'
+                      index === 0
+                        ? // Стили липкой колонки для заголовка
+                          'sticky left-0 z-20 w-[160px] min-w-[160px] bg-slate-900 text-left shadow-[inset_-1px_0_0_rgba(30,41,59,1)]'
+                        : 'text-center'
                     }`}
                   >
                     <div
@@ -81,15 +80,20 @@ export const StandingsTable = ({
           </thead>
           <tbody className="divide-y divide-slate-800/50">
             {table.getRowModel().rows.map((row, index) => (
-              <tr key={row.id} className="hover:bg-slate-800/20">
+              <tr key={row.id} className="group hover:bg-slate-800/20">
                 {row.getVisibleCells().map((cell, cellIndex) => (
                   <td
                     key={cell.id}
-                    className={`px-3 py-3 ${cellIndex === 0 ? 'text-left' : 'text-center'}`}
+                    className={`px-3 py-3 ${
+                      cellIndex === 0
+                        ? // Стили липкой колонки для ячеек
+                          'sticky left-0 z-10 bg-slate-900 text-left whitespace-nowrap shadow-[inset_-1px_0_0_rgba(30,41,59,1)] group-hover:bg-slate-800/20'
+                        : 'text-center'
+                    }`}
                   >
                     {cellIndex === 0 ? (
                       <div className="flex items-center gap-2 font-medium text-slate-200">
-                        <span className="flex h-5 w-5 items-center justify-center rounded bg-slate-800 text-xs text-slate-400">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-800 text-xs text-slate-400">
                           {index + 1}
                         </span>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
