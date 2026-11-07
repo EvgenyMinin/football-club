@@ -3,8 +3,10 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { useSession } from 'app/providers';
 
 import { MatchesBoard } from 'widgets/matches-board';
+import { StandingsTable } from 'widgets/standings-table';
 import { TeamsBoard } from 'widgets/teams-board';
 
+import { useMatches, useTrainingStats } from 'entities/match';
 import { useTraining } from 'entities/training';
 
 import { formatDate } from 'shared/lib';
@@ -13,13 +15,16 @@ import { Skeleton } from 'shared/ui';
 export const TrainingDetailPage = () => {
   const { groupId, trainingId } = useParams<{ groupId: string; trainingId: string }>();
   const { session, loading: authLoading } = useSession();
-  const { data: training, isLoading } = useTraining(trainingId!);
+
+  const { data: training, isLoading: trainingLoading } = useTraining(trainingId!);
+  const { data: matches, isLoading: matchesLoading } = useMatches(trainingId!);
+  const { data: stats, isLoading: statsLoading } = useTrainingStats(trainingId!);
 
   if (authLoading) return null;
   if (!session) return <Navigate to="/login" replace />;
   if (!trainingId || !groupId) return <Navigate to="/groups" replace />;
 
-  if (isLoading) {
+  if (authLoading || trainingLoading) {
     return (
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
         <Skeleton className="h-8 w-48" />
@@ -28,9 +33,9 @@ export const TrainingDetailPage = () => {
     );
   }
 
-  if (!training) {
-    return <div className="p-8 text-center text-slate-400">Тренировка не найдена</div>;
-  }
+  if (!session) return <Navigate to="/login" replace />;
+  if (!trainingId || !groupId) return <Navigate to="/groups" replace />;
+  if (!training) return <div className="p-8 text-center text-slate-400">Тренировка не найдена</div>;
 
   return (
     <div className="mx-auto max-w-5xl space-y-12 px-4 py-8">
@@ -49,7 +54,13 @@ export const TrainingDetailPage = () => {
 
       <TeamsBoard training={training} />
 
-      <MatchesBoard training={training} />
+      {!matchesLoading && !statsLoading && matches && stats && (
+        <>
+          <MatchesBoard training={training} />
+
+          <StandingsTable training={training} matches={matches} stats={stats} />
+        </>
+      )}
     </div>
   );
 };

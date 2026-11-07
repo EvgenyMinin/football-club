@@ -56,3 +56,23 @@ export const updateMatchStatus = async (matchId: string, isPublished: boolean): 
 
   if (error) throw error;
 };
+
+export const fetchTrainingStats = async (trainingId: string): Promise<PlayerMatchStatsRow[]> => {
+  const { data: matches, error: matchesError } = await supabase
+    .from('matches')
+    .select('id')
+    .eq('training_id', trainingId);
+
+  if (matchesError) throw matchesError;
+  if (!matches || matches.length === 0) return [];
+
+  const matchIds = matches.map((m) => m.id);
+
+  const { data: stats, error: statsError } = await supabase
+    .from('player_match_stats')
+    .select('*')
+    .in('match_id', matchIds);
+
+  if (statsError) throw statsError;
+  return stats || [];
+};
