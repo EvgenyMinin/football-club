@@ -1,6 +1,6 @@
 export type MemberRole = 'owner' | 'admin' | 'captain' | 'player';
 export type SignupStatus = 'going' | 'maybe' | 'no';
-export type TeamKey = 'A' | 'B' | 'C';
+export type TeamKey = 'A' | 'B' | 'C' | 'D';
 export type MatchTeam = TeamKey;
 
 export type ProfileRow = {
@@ -33,6 +33,10 @@ export type TrainingRow = {
   max_players: number;
   team_count: number;
   created_at: string;
+  team_a_name: string;
+  team_b_name: string;
+  team_c_name: string;
+  team_d_name: string;
 };
 
 export type SignupRow = {
@@ -41,6 +45,14 @@ export type SignupRow = {
   status: SignupStatus;
   team: TeamKey | null;
   created_at: string;
+};
+
+export type MatchInsert = {
+  training_id: string;
+  team_a: MatchTeam;
+  team_b: MatchTeam;
+  mvp_user_id: string | null;
+  is_published: boolean;
 };
 
 export type MatchRow = {
@@ -96,11 +108,25 @@ export interface Database {
       >;
       trainings: TableDef<
         TrainingRow,
-        Omit<TrainingRow, 'id' | 'created_at' | 'max_players' | 'team_count'> & {
+        Omit<
+          TrainingRow,
+          | 'id'
+          | 'created_at'
+          | 'max_players'
+          | 'team_count'
+          | 'team_a_name'
+          | 'team_b_name'
+          | 'team_c_name'
+          | 'team_d_name'
+        > & {
           id?: string;
           created_at?: string;
           max_players?: number;
           team_count?: number;
+          team_a_name?: string;
+          team_b_name?: string;
+          team_c_name?: string;
+          team_d_name?: string;
         },
         Partial<TrainingRow>
       >;

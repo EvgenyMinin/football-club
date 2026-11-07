@@ -10,9 +10,11 @@ interface ConfirmModalProps {
   onConfirm: () => void;
   title: string;
   message: string;
+  variant?: 'danger' | 'primary' | 'secondary';
   confirmText?: string;
   cancelText?: string;
   isLoading?: boolean;
+  error?: string | null;
 }
 
 export const ConfirmModal = ({
@@ -24,6 +26,8 @@ export const ConfirmModal = ({
   confirmText = 'Удалить',
   cancelText = 'Отмена',
   isLoading = false,
+  error,
+  variant = 'danger',
 }: ConfirmModalProps) => {
   // Закрытие по нажатию на Esc
   useEffect(() => {
@@ -63,11 +67,15 @@ export const ConfirmModal = ({
         <h3 className="mb-2 text-lg font-bold text-slate-100">{title}</h3>
         <p className="mb-6 text-sm text-slate-400">{message}</p>
 
+        {error && (
+          <div className="mb-4 rounded-lg bg-red-950/50 p-3 text-sm text-red-400">{error}</div>
+        )}
+
         <div className="flex justify-end gap-3">
           <Button variant="secondary" onClick={onClose} disabled={isLoading}>
             {cancelText}
           </Button>
-          <Button variant="danger" onClick={onConfirm} isLoading={isLoading}>
+          <Button variant={variant} onClick={onConfirm} isLoading={isLoading}>
             {confirmText}
           </Button>
         </div>

@@ -19,9 +19,8 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
   const { data: signups, isLoading } = useSignups(training.id);
 
   const { isAdmin } = useGroupRole(training.group_id, session?.user.id);
-  const deleteTraining = useDeleteTraining(training.group_id);
 
-  // Состояние для модалки
+  const deleteTraining = useDeleteTraining(training.group_id);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const mySignup = signups?.find((s) => s.user_id === session?.user.id);
@@ -47,7 +46,12 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
       >
         <div className="flex items-start justify-between">
           <div>
-            <h3 className={cn('text-lg font-bold', isPast ? 'text-slate-400' : 'text-slate-100')}>
+            <h3
+              className={cn(
+                'text-lg font-bold hover:underline',
+                isPast ? 'text-slate-400' : 'text-slate-100',
+              )}
+            >
               <Link to={`/groups/${training.group_id}/trainings/${training.id}`}>
                 {training.title}
               </Link>
@@ -66,7 +70,7 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
 
             {isAdmin && (
               <button
-                onClick={() => setIsDeleteModalOpen(true)} // Открываем модалку
+                onClick={() => setIsDeleteModalOpen(true)}
                 className="text-slate-500 transition-colors hover:text-red-400"
                 title="Удалить тренировку"
               >
@@ -90,11 +94,20 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
 
         {session && !isPast && (
           <div className="border-t border-slate-800 pt-4">
-            <SignupButtons
-              trainingId={training.id}
-              currentStatus={mySignup?.status ?? null}
-              isFull={isFull}
-            />
+            {isLoading ? (
+              // Скелетон для трех кнопок (Я иду, Может быть, Не иду)
+              <div className="flex flex-wrap gap-2">
+                <Skeleton className="h-9 flex-1" />
+                <Skeleton className="h-9 flex-1" />
+                <Skeleton className="h-9 flex-1" />
+              </div>
+            ) : (
+              <SignupButtons
+                trainingId={training.id}
+                currentStatus={mySignup?.status ?? null}
+                isFull={isFull}
+              />
+            )}
           </div>
         )}
 
@@ -105,7 +118,6 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
         )}
       </div>
 
-      {/* Рендерим модалку */}
       <ConfirmModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}

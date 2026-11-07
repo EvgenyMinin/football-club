@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 
 import { useSession } from 'app/providers';
 
+import { MatchesBoard } from 'widgets/matches-board';
 import { TeamsBoard } from 'widgets/teams-board';
 
 import { useTraining } from 'entities/training';
@@ -32,7 +33,7 @@ export const TrainingDetailPage = () => {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
+    <div className="mx-auto max-w-5xl space-y-12 px-4 py-8">
       <header className="flex items-center gap-4">
         <Link
           to={`/groups/${groupId}/trainings`}
@@ -47,6 +48,8 @@ export const TrainingDetailPage = () => {
       </header>
 
       <TeamsBoard training={training} />
+
+      <MatchesBoard training={training} />
     </div>
   );
 };

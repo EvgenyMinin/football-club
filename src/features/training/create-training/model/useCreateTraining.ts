@@ -17,7 +17,10 @@ export const useCreateTraining = (groupId: string) => {
           title: values.title,
           date: values.date,
           max_players: values.max_players,
-          team_count: 2, // TODO Пока хардкод, можно добавить в форму позже
+          team_count: values.team_count,
+          team_a_name: values.team_a_name,
+          team_b_name: values.team_b_name,
+          team_c_name: values.team_c_name || 'Бордовые',
         })
         .select()
         .single();
