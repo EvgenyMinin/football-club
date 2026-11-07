@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
+import { GroupMembersPage } from 'pages/group-members';
 import { GroupsPage } from 'pages/groups';
 import { LoginPage } from 'pages/login';
 import { MatchDetailPage } from 'pages/match-detail';
@@ -20,6 +21,7 @@ export const App = () => (
     />
     <Route path="/groups/:groupId/stats" element={<StatsPage />} />
     <Route path="/groups/:groupId/stats/:userId" element={<PlayerPage />} />
+    <Route path="/groups/:groupId/members" element={<GroupMembersPage />} />
     <Route path="/" element={<Navigate to="/groups" replace />} />
     <Route path="*" element={<Navigate to="/groups" replace />} />
   </Routes>
