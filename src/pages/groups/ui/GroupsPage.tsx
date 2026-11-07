@@ -10,7 +10,10 @@ import { JoinGroupForm } from 'features/group/join-group';
 
 import { useGroups, useGroupRole, type GroupSummary } from 'entities/group';
 
-import { CopyButton, Skeleton } from 'shared/ui';
+import { CopyButton } from 'shared/ui';
+
+import { GroupSkeleton } from './GroupSkeleton';
+import { PageLoading } from './PageLoading';
 
 export const GroupsPage = () => {
   const { session, loading } = useSession();
@@ -19,18 +22,7 @@ export const GroupsPage = () => {
   const [isDonateOpen, setIsDonateOpen] = useState(false);
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-3xl space-y-8 px-4 py-8">
-        <header className="flex items-center justify-between">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-9 w-24" />
-        </header>
-        <div className="space-y-2">
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (!session) return <Navigate to="/login" replace />;
@@ -100,7 +92,7 @@ export const GroupsPage = () => {
 };
 
 const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) => {
-  const { role, isAdmin } = useGroupRole(group.id, userId);
+  const { role, isOwner } = useGroupRole(group.id, userId);
 
   return (
     <li className="flex flex-col gap-3 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -118,28 +110,27 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
         )}
       </div>
 
-      {isAdmin && (
-        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
-          <span>Код:</span>
-          <code className="rounded bg-slate-950 px-2 py-1 font-mono text-slate-200">
-            {group.invite_code}
-          </code>
-          <CopyButton text={group.invite_code} />
-        </div>
-      )}
+      <div className="flex flex-wrap items-center gap-4 text-sm text-slate-400">
+        {/* Ссылка на отдельную страницу управления */}
+        {isOwner && (
+          <Link
+            to={`/groups/${group.id}/members`}
+            className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
+          >
+            Участники
+          </Link>
+        )}
+
+        {isOwner && (
+          <div className="flex items-center gap-2">
+            <span>Код:</span>
+            <code className="rounded bg-slate-950 px-2 py-1 font-mono text-slate-200">
+              {group.invite_code}
+            </code>
+            <CopyButton text={group.invite_code} />
+          </div>
+        )}
+      </div>
     </li>
   );
 };
-
-const GroupSkeleton = () => (
-  <div className="flex flex-col gap-2 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-    <div className="flex items-center gap-3">
-      <Skeleton className="h-5 w-32" />
-      <Skeleton className="h-5 w-16 rounded-full" />
-    </div>
-    <div className="flex items-center gap-2">
-      <Skeleton className="h-5 w-28" />
-      <Skeleton className="h-6 w-20" />
-    </div>
-  </div>
-);
