@@ -94,6 +94,7 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
 
                   return (
                     <MatchCard
+                      groupId={training.group_id}
                       key={match.id}
                       match={match}
                       isAdmin={isAdmin}

@@ -1,0 +1,56 @@
+import { Link, Navigate, useParams } from 'react-router-dom';
+
+import { useSession } from 'app/providers';
+
+import { MatchEditor } from 'features/match/edit-match';
+
+import { useGroupRole } from 'entities/group';
+import { useMatches } from 'entities/match';
+import { useTraining } from 'entities/training';
+
+
+import { Skeleton } from 'shared/ui';
+
+export const MatchDetailPage = () => {
+  const { groupId, trainingId, matchId } = useParams<{
+    groupId: string;
+    trainingId: string;
+    matchId: string;
+  }>();
+  const { session, loading: authLoading } = useSession();
+
+  const { data: training, isLoading: trainingLoading } = useTraining(trainingId!);
+  const { data: matches, isLoading: matchesLoading } = useMatches(trainingId!);
+  const { isAdmin } = useGroupRole(groupId, session?.user.id);
+
+  if (authLoading || trainingLoading || matchesLoading)
+    return <Skeleton className="m-8 h-96 w-full" />;
+  if (!session) return <Navigate to="/login" replace />;
+  if (!training) return <div className="p-8">Тренировка не найдена</div>;
+
+  const match = matches?.find((m) => m.id === matchId);
+
+  if (!match) return <div className="p-8">Матч не найден</div>;
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-8 px-4 py-8">
+      <header className="flex items-center gap-4">
+        <Link
+          to={`/groups/${groupId}/trainings/${trainingId}`}
+          className="text-sm text-slate-400 hover:text-slate-200"
+        >
+          ← Назад к тренировке
+        </Link>
+        <h1 className="text-2xl font-bold text-slate-100">Редактирование матча</h1>
+      </header>
+
+      {isAdmin ? (
+        <MatchEditor match={match} training={training} />
+      ) : (
+        <div className="rounded-xl border border-slate-800 bg-slate-900 p-6 text-center text-slate-400">
+          Вносить статистику может только администратор группы.
+        </div>
+      )}
+    </div>
+  );
+};

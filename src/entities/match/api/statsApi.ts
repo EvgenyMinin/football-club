@@ -1,0 +1,58 @@
+import type { PlayerMatchStatsRow, TeamKey } from 'shared/api/database.types';
+import { supabase } from 'shared/api/supabase';
+
+export type MatchStatsWithProfile = PlayerMatchStatsRow & {
+  profile: { name: string } | null;
+};
+
+export const fetchMatchStats = async (matchId: string): Promise<MatchStatsWithProfile[]> => {
+  const { data: stats, error: statsError } = await supabase
+    .from('player_match_stats')
+    .select('*')
+    .eq('match_id', matchId);
+
+  if (statsError) throw statsError;
+  if (!stats || stats.length === 0) return [];
+
+  const userIds = stats.map((s) => s.user_id);
+  const { data: profiles, error: profilesError } = await supabase
+    .from('profiles')
+    .select('id, name')
+    .in('id', userIds);
+
+  if (profilesError) throw profilesError;
+
+  const profileMap = new Map(profiles?.map((p) => [p.id, p]) || []);
+
+  return stats.map((s) => ({
+    ...s,
+    profile: profileMap.get(s.user_id) || null,
+  }));
+};
+
+export const upsertMatchStats = async (
+  matchId: string,
+  userId: string,
+  team: TeamKey,
+  goals: number,
+  assists: number,
+  own_goals: number,
+): Promise<void> => {
+  const { error } = await supabase
+    .from('player_match_stats')
+    .upsert(
+      { match_id: matchId, user_id: userId, team, goals, assists, own_goals },
+      { onConflict: 'match_id,user_id' },
+    );
+
+  if (error) throw error;
+};
+
+export const updateMatchStatus = async (matchId: string, isPublished: boolean): Promise<void> => {
+  const { error } = await supabase
+    .from('matches')
+    .update({ is_published: isPublished })
+    .eq('id', matchId);
+
+  if (error) throw error;
+};

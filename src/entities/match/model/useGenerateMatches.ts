@@ -12,7 +12,6 @@ export const useGenerateMatches = (trainingId: string) => {
     mutationFn: async ({ teams, circles = 4 }: { teams: MatchTeam[]; circles?: number }) => {
       const matches: MatchInsert[] = [];
 
-      // Генерируем матчи по кругам
       for (let circle = 0; circle < circles; circle++) {
         for (let i = 0; i < teams.length; i++) {
           for (let j = i + 1; j < teams.length; j++) {
@@ -22,6 +21,7 @@ export const useGenerateMatches = (trainingId: string) => {
               team_b: teams[j],
               is_published: false,
               mvp_user_id: null,
+              round: circle + 1,
             });
           }
         }
