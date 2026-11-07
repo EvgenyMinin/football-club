@@ -17,4 +17,8 @@ export const qk = {
     all: ['signup'] as const,
     byTraining: (trainingId: string) => [...qk.signup.all, 'training', trainingId] as const,
   },
+  match: {
+    all: ['match'] as const,
+    byTraining: (trainingId: string) => [...qk.match.all, 'training', trainingId] as const,
+  },
 };
