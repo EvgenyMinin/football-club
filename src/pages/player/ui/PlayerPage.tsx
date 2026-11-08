@@ -19,7 +19,6 @@ export const PlayerPage = () => {
   if (!session) return <Navigate to="/login" replace />;
   if (!groupId || !userId) return <Navigate to="/groups" replace />;
 
-  // Определяем текст кнопки "Назад" в зависимости от того, откуда пришли
   let backText = '← Назад';
   if (location.state?.from === 'trainings') {
     backText = '← Назад к тренировкам';
@@ -45,6 +44,9 @@ export const PlayerPage = () => {
   const totalOwnGoals = data.history.reduce((sum, m) => sum + m.ownGoals, 0);
   const totalWins = data.history.filter((m) => m.result === 'win').length;
   const winRate = totalGames > 0 ? Math.round((totalWins / totalGames) * 100) : 0;
+
+  // Добавили расчет Г+П
+  const totalGoalContributions = totalGoals + totalAssists;
 
   // Считаем полезность (как в общей таблице)
   const totalUtility = data.history.reduce((sum, m) => {
@@ -78,26 +80,32 @@ export const PlayerPage = () => {
       </div>
 
       {/* Блок с цифрами */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      {/* Изменили grid-cols на 5 для десктопа, чтобы влезла новая карточка */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-center">
-          <div className="text-sm text-slate-400">Голы</div>
-          <div className="mt-1 text-3xl font-bold text-green-400">{totalGoals}</div>
+          <div className="text-xs text-slate-400">Голы</div>
+          <div className="mt-1 text-2xl font-bold text-green-400">{totalGoals}</div>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-center">
-          <div className="text-sm text-slate-400">Передачи</div>
-          <div className="mt-1 text-3xl font-bold text-blue-400">{totalAssists}</div>
+          <div className="text-xs text-slate-400">Передачи</div>
+          <div className="mt-1 text-2xl font-bold text-blue-400">{totalAssists}</div>
+        </div>
+        {/* Новая карточка Г+П */}
+        <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-center">
+          <div className="text-xs text-slate-400">Голы + Передачи</div>
+          <div className="mt-1 text-2xl font-bold text-amber-400">{totalGoalContributions}</div>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-center">
-          <div className="text-sm text-slate-400" title="Забитые в свои ворота">
+          <div className="text-xs text-slate-400" title="Забитые в свои ворота">
             Автоголы
           </div>
-          <div className="mt-1 text-3xl font-bold text-red-400">{totalOwnGoals}</div>
+          <div className="mt-1 text-2xl font-bold text-red-400">{totalOwnGoals}</div>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-center">
-          <div className="text-sm text-slate-400">Полезность</div>
+          <div className="text-xs text-slate-400">Полезность</div>
           <div
             className={cn(
-              'mt-1 text-3xl font-bold',
+              'mt-1 text-2xl font-bold',
               totalUtility > 0
                 ? 'text-purple-400'
                 : totalUtility < 0
@@ -166,7 +174,6 @@ export const PlayerPage = () => {
                     <div className="text-xs text-slate-500">🅰</div>
                     <div className="font-bold text-blue-400">{match.assists}</div>
                   </div>
-                  {/* Автоголы показываем только если они есть */}
                   {match.ownGoals > 0 && (
                     <div className="text-center">
                       <div className="text-xs text-slate-500">🥅</div>
