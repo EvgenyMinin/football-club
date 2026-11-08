@@ -38,6 +38,25 @@ export const getPlayerStatsColumns = (groupId: string): ColumnDef<PlayerStatSumm
     cell: (info) => <div className="text-center text-blue-400">{info.getValue() as number}</div>,
   },
   {
+    accessorKey: 'goalContributions',
+    header: 'Г+П',
+    cell: (info) => (
+      <div className="text-center font-medium text-amber-400">{info.getValue() as number}</div>
+    ),
+  },
+  {
+    accessorKey: 'ownGoals',
+    header: 'А',
+    cell: (info) => {
+      const val = info.getValue() as number;
+      return (
+        <div className={cn('text-center', val > 0 ? 'font-bold text-red-400' : 'text-slate-500')}>
+          {val}
+        </div>
+      );
+    },
+  },
+  {
     accessorKey: 'utility',
     header: '✨',
     cell: (info) => {
