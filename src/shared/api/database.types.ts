@@ -88,7 +88,11 @@ export interface Database {
     Tables: {
       profiles: TableDef<
         ProfileRow,
-        Omit<ProfileRow, 'created_at'> & { created_at?: string },
+        Omit<ProfileRow, 'id' | 'created_at' | 'avatar_url'> & {
+          id?: string;
+          avatar_url?: string | null;
+          created_at?: string;
+        },
         Partial<ProfileRow>
       >;
       groups: TableDef<

@@ -72,3 +72,54 @@ export const updateMemberRole = async (
 
   if (error) throw error;
 };
+
+// Получить всех игроков группы
+export const fetchGroupPlayers = async (
+  groupId: string,
+): Promise<{ id: string; name: string }[]> => {
+  const { data: members, error: membersError } = await supabase
+    .from('group_members')
+    .select('user_id')
+    .eq('group_id', groupId);
+
+  if (membersError) throw membersError;
+  if (!members || members.length === 0) return [];
+
+  const userIds = members.map((m) => m.user_id);
+  const { data: profiles, error: profilesError } = await supabase
+    .from('profiles')
+    .select('id, name')
+    .in('id', userIds);
+
+  if (profilesError) throw profilesError;
+  return profiles || [];
+};
+
+// Создать нового игрока (без регистрации)
+export const createPlayer = async (
+  groupId: string,
+  name: string,
+): Promise<{ id: string; name: string }> => {
+  // 1. Создаем профиль
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .insert({ name })
+    .select('id, name')
+    .single();
+
+  if (profileError) throw profileError;
+
+  const { error: memberError } = await supabase
+    .from('group_members')
+    .insert({ group_id: groupId, user_id: profile.id, role: 'player' });
+
+  if (memberError) throw memberError;
+
+  return profile;
+};
+
+export const updatePlayerName = async (userId: string, name: string): Promise<void> => {
+  const { error } = await supabase.from('profiles').update({ name }).eq('id', userId);
+
+  if (error) throw error;
+};
