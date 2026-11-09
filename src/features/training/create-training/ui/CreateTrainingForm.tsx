@@ -1,4 +1,4 @@
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -13,7 +13,6 @@ export const CreateTrainingForm = ({ groupId }: { groupId: string }) => {
     register,
     handleSubmit,
     reset,
-    control,
     watch,
     formState: { errors },
   } = useForm<CreateTrainingInput>({
@@ -21,7 +20,6 @@ export const CreateTrainingForm = ({ groupId }: { groupId: string }) => {
     defaultValues: {
       title: '',
       date: getTodayISO(),
-      max_players: 15,
       team_count: 3,
       team_a_name: 'Зеленые',
       team_b_name: 'Салатовые',
@@ -55,43 +53,6 @@ export const CreateTrainingForm = ({ groupId }: { groupId: string }) => {
         </label>
         <Input id="training-date" type="date" min={getTodayISO()} {...register('date')} />
         {errors.date && <div className="text-xs text-red-400">{errors.date.message}</div>}
-      </div>
-
-      <div>
-        <label htmlFor="training-max-players" className="mb-1 block text-xs text-slate-400">
-          Лимит игроков
-        </label>
-        <Controller
-          control={control}
-          name="max_players"
-          render={({ field }) => (
-            <div className="grid grid-cols-[48px_1fr_48px] items-center gap-3">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => field.onChange(Math.max(2, field.value - 1))}
-                className="h-12 w-12 shrink-0 !p-0 text-2xl"
-              >
-                −
-              </Button>
-              <Input
-                id="training-max-players"
-                type="text"
-                readOnly
-                value={field.value}
-                className="h-12 w-full border-none bg-transparent text-center text-xl font-semibold shadow-none focus:ring-0"
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => field.onChange(Math.min(50, field.value + 1))}
-                className="h-12 w-12 shrink-0 !p-0 text-2xl"
-              >
-                +
-              </Button>
-            </div>
-          )}
-        />
       </div>
 
       <div>

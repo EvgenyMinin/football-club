@@ -16,7 +16,6 @@ export const useCreateTraining = (groupId: string) => {
           group_id: groupId,
           title: values.title,
           date: values.date,
-          max_players: values.max_players,
           team_count: values.team_count,
           team_a_name: values.team_a_name,
           team_b_name: values.team_b_name,

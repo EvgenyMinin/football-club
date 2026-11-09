@@ -64,3 +64,24 @@ export const updateSignupTeam = async (
 
   if (error) throw error;
 };
+
+// Добавить игрока на тренировку (от имени админа)
+export const adminAddSignup = async (trainingId: string, userId: string): Promise<void> => {
+  const { error } = await supabase
+    .from('training_signups')
+    .upsert(
+      { training_id: trainingId, user_id: userId, status: 'going' },
+      { onConflict: 'training_id,user_id' },
+    );
+  if (error) throw error;
+};
+
+// Убрать игрока с тренировки
+export const adminRemoveSignup = async (trainingId: string, userId: string): Promise<void> => {
+  const { error } = await supabase
+    .from('training_signups')
+    .delete()
+    .eq('training_id', trainingId)
+    .eq('user_id', userId);
+  if (error) throw error;
+};

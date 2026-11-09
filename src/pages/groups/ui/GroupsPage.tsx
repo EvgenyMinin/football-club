@@ -111,14 +111,21 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
       </div>
 
       <div className="flex flex-wrap items-center gap-4 text-sm text-slate-400">
-        {/* Ссылка на отдельную страницу управления */}
         {isOwner && (
-          <Link
-            to={`/groups/${group.id}/members`}
-            className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
-          >
-            Участники
-          </Link>
+          <div className="flex gap-4">
+            <Link
+              to={`/groups/${group.id}/players`}
+              className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
+            >
+              Игроки
+            </Link>
+            <Link
+              to={`/groups/${group.id}/members`}
+              className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
+            >
+              Роли
+            </Link>
+          </div>
         )}
 
         {isOwner && (

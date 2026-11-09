@@ -4,8 +4,6 @@ import { Link } from 'react-router-dom';
 
 import { useSession } from 'app/providers';
 
-import { SignupButtons } from 'features/training/signup-training';
-
 import { useGroupRole } from 'entities/group';
 import { useSignups } from 'entities/signup';
 import { useDeleteTraining } from 'entities/training';
@@ -19,13 +17,10 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
   const { data: signups, isLoading } = useSignups(training.id);
 
   const { isAdmin } = useGroupRole(training.group_id, session?.user.id);
-
   const deleteTraining = useDeleteTraining(training.group_id);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  const mySignup = signups?.find((s) => s.user_id === session?.user.id);
   const goingCount = signups?.filter((s) => s.status === 'going').length ?? 0;
-  const isFull = goingCount >= training.max_players;
   const isPast = isPastDate(training.date);
 
   const handleConfirmDelete = () => {
@@ -60,12 +55,11 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
           </div>
 
           <div className="flex flex-col items-end gap-2">
+            {/* Просто показываем, сколько человек в составе */}
             {isLoading ? (
               <Skeleton className="h-6 w-20" />
             ) : (
-              <span className={`text-sm font-medium ${isFull ? 'text-red-400' : 'text-green-400'}`}>
-                Идут: {goingCount} / {training.max_players}
-              </span>
+              <span className="text-sm font-medium text-slate-300">В составе: {goingCount}</span>
             )}
 
             {isAdmin && (
@@ -92,27 +86,13 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
           </div>
         </div>
 
-        {session && !isPast && (
-          <div className="border-t border-slate-800 pt-4">
-            {isLoading ? (
-              // Скелетон для трех кнопок (Я иду, Может быть, Не иду)
-              <div className="flex flex-wrap gap-2">
-                <Skeleton className="h-9 flex-1" />
-                <Skeleton className="h-9 flex-1" />
-              </div>
-            ) : (
-              <SignupButtons
-                trainingId={training.id}
-                currentStatus={mySignup?.status ?? null}
-                isFull={isFull}
-              />
-            )}
-          </div>
-        )}
-
-        {isPast && (
+        {isPast ? (
           <div className="border-t border-slate-800/50 pt-4 text-sm text-slate-500">
             Тренировка завершена
+          </div>
+        ) : (
+          <div className="border-t border-slate-800 pt-4 text-sm text-slate-400">
+            Перейдите на страницу тренировки, чтобы посмотреть состав и матчи.
           </div>
         )}
       </div>
@@ -124,6 +104,7 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
         isLoading={deleteTraining.isPending}
         title="Удалить тренировку?"
         message={`Вы уверены, что хотите удалить «${training.title}»? Все результаты матчей и записи игроков будут безвозвратно стерты.`}
+        error={deleteTraining.error?.message}
       />
     </>
   );
