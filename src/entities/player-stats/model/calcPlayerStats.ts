@@ -20,7 +20,7 @@ export const calcPlayerStats = (
 ): PlayerStatSummary[] => {
   // 1. Заранее считаем счёт каждого матча (с учетом автоголов)
   const matchScores = new Map<string, { a: number; b: number }>();
-  
+
   matches.forEach((m) => {
     const matchStats = stats.filter((s) => s.match_id === m.id);
     const scoreA =
@@ -35,7 +35,7 @@ export const calcPlayerStats = (
   // 2. Считаем стату для каждого игрока
   return members.map((member) => {
     const playerStats = stats.filter((s) => s.user_id === member.user_id);
-    
+
     let games = 0;
     let goals = 0;
     let assists = 0;
@@ -47,12 +47,12 @@ export const calcPlayerStats = (
       const match = matches.find((m) => m.id === s.match_id);
       if (!match) return;
 
-      // Теперь games++ сработает для каждого матча, 
+      // Теперь games++ сработает для каждого матча,
       // в котором у игрока есть запись в player_match_stats
       games++;
       goals += s.goals;
       assists += s.assists;
-      ownGoals += (s.own_goals || 0);
+      ownGoals += s.own_goals || 0;
 
       const score = matchScores.get(match.id) || { a: 0, b: 0 };
       let teamGoals = 0;
