@@ -1,6 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 
-import { initializeMatchStats, useMatchStats, usePublishMatch, useUpdateStat } from 'entities/match';
+import {
+  initializeMatchStats,
+  useMatchStats,
+  usePublishMatch,
+  useUpdateStat,
+} from 'entities/match';
 import { useSignups } from 'entities/signup';
 
 import type { MatchRow, TrainingRow } from 'shared/api/database.types';
