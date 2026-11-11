@@ -6,8 +6,8 @@ export interface PlayerStatSummary {
   games: number;
   goals: number;
   assists: number;
-  ownGoals: number; // <-- Добавили
-  goalContributions: number; // <-- Добавили (Гол + Пас)
+  ownGoals: number;
+  goalContributions: number;
   utility: number;
   wins: number;
   winRate: number;
@@ -39,7 +39,7 @@ export const calcPlayerStats = (
     let games = 0;
     let goals = 0;
     let assists = 0;
-    let ownGoals = 0; // <-- Счетчик автоголов
+    let ownGoals = 0;
     let utility = 0;
     let wins = 0;
 
@@ -47,10 +47,12 @@ export const calcPlayerStats = (
       const match = matches.find((m) => m.id === s.match_id);
       if (!match) return;
 
+      // Теперь games++ сработает для каждого матча,
+      // в котором у игрока есть запись в player_match_stats
       games++;
       goals += s.goals;
       assists += s.assists;
-      ownGoals += s.own_goals || 0; // <-- Суммируем
+      ownGoals += s.own_goals || 0;
 
       const score = matchScores.get(match.id) || { a: 0, b: 0 };
       let teamGoals = 0;
@@ -65,8 +67,6 @@ export const calcPlayerStats = (
       }
 
       const diff = teamGoals - oppGoals;
-
-      // Полезность = разница мячей + голы + передачи - автоголы
       utility += diff + s.goals + s.assists - (s.own_goals || 0);
 
       if (diff > 0) wins++;
@@ -80,8 +80,8 @@ export const calcPlayerStats = (
       games,
       goals,
       assists,
-      ownGoals, // <-- Возвращаем
-      goalContributions: goals + assists, // <-- Считаем Г+П
+      ownGoals,
+      goalContributions: goals + assists,
       utility,
       wins,
       winRate,

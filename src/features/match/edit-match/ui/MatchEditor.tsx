@@ -1,6 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 
-import { useMatchStats, usePublishMatch, useUpdateStat } from 'entities/match';
+import {
+  initializeMatchStats,
+  useMatchStats,
+  usePublishMatch,
+  useUpdateStat,
+} from 'entities/match';
 import { useSignups } from 'entities/signup';
 
 import type { MatchRow, TrainingRow } from 'shared/api/database.types';
@@ -77,8 +82,22 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
     return (training[nameKey] as string) || `Команда ${teamKey}`;
   };
 
-  const handlePublishToggle = () => {
+  const handlePublishToggle = async () => {
     const isPublishing = !match.is_published;
+
+    // Если публикуем, инициализируем нули для всех, кто в командах
+    if (isPublishing) {
+      // teamAPlayers и teamBPlayers у вас уже есть в массивах,
+      // просто передайте их ID
+      await initializeMatchStats(
+        match.id,
+        teamAPlayers.map((p) => p.user_id),
+        teamBPlayers.map((p) => p.user_id),
+        match.team_a,
+        match.team_b,
+      );
+    }
+
     publishMatch.mutate(isPublishing, {
       onSuccess: () => {
         if (isPublishing) {
