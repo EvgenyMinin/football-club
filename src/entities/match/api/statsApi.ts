@@ -76,3 +76,39 @@ export const fetchTrainingStats = async (trainingId: string): Promise<PlayerMatc
   if (statsError) throw statsError;
   return stats || [];
 };
+
+export const initializeMatchStats = async (
+  matchId: string,
+  teamAPlayers: string[],
+  teamBPlayers: string[],
+  teamA: TeamKey,
+  teamB: TeamKey,
+): Promise<void> => {
+  const allPlayers = [
+    ...teamAPlayers.map((id) => ({
+      match_id: matchId,
+      user_id: id,
+      team: teamA,
+      goals: 0,
+      assists: 0,
+      own_goals: 0,
+    })),
+    ...teamBPlayers.map((id) => ({
+      match_id: matchId,
+      user_id: id,
+      team: teamB,
+      goals: 0,
+      assists: 0,
+      own_goals: 0,
+    })),
+  ];
+
+  if (allPlayers.length === 0) return;
+
+  // onConflict: 'match_id,user_id' гарантирует, что если у игрока уже есть голы в этом матче, они не перезапишутся нулями
+  const { error } = await supabase
+    .from('player_match_stats')
+    .upsert(allPlayers, { onConflict: 'match_id,user_id', ignoreDuplicates: true });
+
+  if (error) throw error;
+};
