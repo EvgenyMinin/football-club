@@ -7,7 +7,6 @@ import { AddMatchForm } from 'features/match/add-match';
 import { useGroupRole } from 'entities/group';
 import { useGenerateMatches, useMatches } from 'entities/match';
 
-
 import type { TeamKey, TrainingRow } from 'shared/api/database.types';
 import { isPastDate } from 'shared/lib';
 import { Button, ConfirmModal, Skeleton } from 'shared/ui';
