@@ -85,3 +85,21 @@ export const adminRemoveSignup = async (trainingId: string, userId: string): Pro
     .eq('user_id', userId);
   if (error) throw error;
 };
+
+export const adminAddSignupsBulk = async (trainingId: string, userIds: string[]): Promise<void> => {
+  if (userIds.length === 0) return;
+
+  // Формируем массив объектов для вставки
+  const rows = userIds.map((userId) => ({
+    training_id: trainingId,
+    user_id: userId,
+    status: 'going' as const,
+  }));
+
+  // Один запрос на всех
+  const { error } = await supabase
+    .from('training_signups')
+    .upsert(rows, { onConflict: 'training_id,user_id' });
+
+  if (error) throw error;
+};

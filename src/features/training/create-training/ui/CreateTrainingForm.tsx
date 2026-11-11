@@ -23,7 +23,7 @@ export const CreateTrainingForm = ({ groupId }: { groupId: string }) => {
       team_count: 3,
       team_a_name: 'Зеленые',
       team_b_name: 'Салатовые',
-      team_c_name: 'Бордовые',
+      team_c_name: 'Оранжевые',
     },
   });
 

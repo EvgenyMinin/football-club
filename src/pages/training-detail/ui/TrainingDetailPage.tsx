@@ -1,4 +1,6 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { useState } from 'react'; // <-- Добавили useEffect
+
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'; // <-- Добавили useLocation
 
 import { useSession } from 'app/providers';
 
@@ -10,19 +12,21 @@ import { useMatches, useTrainingStats } from 'entities/match';
 import { useTraining } from 'entities/training';
 
 import { formatDate } from 'shared/lib';
-import { Skeleton } from 'shared/ui';
+import { Skeleton, Tabs } from 'shared/ui';
 
 export const TrainingDetailPage = () => {
   const { groupId, trainingId } = useParams<{ groupId: string; trainingId: string }>();
   const { session, loading: authLoading } = useSession();
+  const location = useLocation(); // <-- Получаем location
 
   const { data: training, isLoading: trainingLoading } = useTraining(trainingId!);
   const { data: matches, isLoading: matchesLoading } = useMatches(trainingId!);
   const { data: stats, isLoading: statsLoading } = useTrainingStats(trainingId!);
 
-  if (authLoading) return null;
-  if (!session) return <Navigate to="/login" replace />;
-  if (!trainingId || !groupId) return <Navigate to="/groups" replace />;
+  // Если мы вернулись из матча (передали state), открываем вкладку матчей. Иначе - состав.
+  const [activeTab, setActiveTab] = useState<'teams' | 'matches'>(
+    location.state?.activeTab || 'teams',
+  );
 
   if (authLoading || trainingLoading) {
     return (
@@ -38,7 +42,7 @@ export const TrainingDetailPage = () => {
   if (!training) return <div className="p-8 text-center text-slate-400">Тренировка не найдена</div>;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-12 px-4 py-8">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
       <header className="flex items-center gap-4">
         <Link
           to={`/groups/${groupId}/trainings`}
@@ -52,15 +56,31 @@ export const TrainingDetailPage = () => {
         </div>
       </header>
 
-      <TeamsBoard training={training} />
+      <Tabs
+        tabs={[
+          { id: 'teams', label: '👥 Состав и команды' },
+          { id: 'matches', label: '⚽ Матчи и таблица' },
+        ]}
+        activeTab={activeTab}
+        onChange={(id) => setActiveTab(id as 'teams' | 'matches')}
+      />
 
-      {!matchesLoading && !statsLoading && matches && stats && (
-        <>
-          <MatchesBoard training={training} />
+      <div className="pt-2">
+        {activeTab === 'teams' && <TeamsBoard training={training} />}
 
-          <StandingsTable training={training} matches={matches} stats={stats} />
-        </>
-      )}
+        {activeTab === 'matches' && (
+          <>
+            {!matchesLoading && !statsLoading && matches && stats ? (
+              <div className="space-y-12">
+                <MatchesBoard training={training} />
+                <StandingsTable training={training} matches={matches} stats={stats} />
+              </div>
+            ) : (
+              <Skeleton className="h-64 w-full" />
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 };

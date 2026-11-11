@@ -36,6 +36,7 @@ export const MatchDetailPage = () => {
       <header className="flex items-center gap-4">
         <Link
           to={`/groups/${groupId}/trainings/${trainingId}`}
+          state={{ activeTab: 'matches' }}
           className="text-sm text-slate-400 hover:text-slate-200"
         >
           ← Назад к тренировке

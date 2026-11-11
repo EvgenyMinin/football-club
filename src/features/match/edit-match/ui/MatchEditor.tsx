@@ -101,7 +101,9 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
     publishMatch.mutate(isPublishing, {
       onSuccess: () => {
         if (isPublishing) {
-          navigate(`/groups/${training.group_id}/trainings/${training.id}`);
+          navigate(`/groups/${training.group_id}/trainings/${training.id}`, {
+            state: { activeTab: 'matches' },
+          });
         }
       },
     });
