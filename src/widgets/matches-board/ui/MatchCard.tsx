@@ -68,6 +68,7 @@ export const MatchCard = ({ match, isAdmin, groupId, teamAName, teamBName }: Mat
 
         <Link
           to={`/groups/${groupId}/trainings/${match.training_id}/matches/${match.id}`}
+          state={{ activeTab: 'matches' }}
           className="flex h-full flex-col gap-2 p-4"
         >
           <div className="flex items-center justify-between px-2 pt-2">

@@ -5,22 +5,13 @@ import { useSession } from 'app/providers';
 import { AddMatchForm } from 'features/match/add-match';
 
 import { useGroupRole } from 'entities/group';
-import { useMatches, useGenerateMatches } from 'entities/match';
+import { useGenerateMatches, useMatches } from 'entities/match';
 
-import type { TrainingRow, TeamKey } from 'shared/api/database.types';
+import type { TeamKey, TrainingRow } from 'shared/api/database.types';
+import { isPastDate } from 'shared/lib';
 import { Button, ConfirmModal, Skeleton } from 'shared/ui';
 
 import { MatchCard } from './MatchCard';
-
-// Вспомогательная функция для нарезки массива на части
-const chunkArray = <T,>(arr: T[], size: number): T[][] => {
-  if (size <= 0) return [arr];
-  const chunked: T[][] = [];
-  for (let i = 0; i < arr.length; i += size) {
-    chunked.push(arr.slice(i, i + size));
-  }
-  return chunked;
-};
 
 export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
   const { session } = useSession();
@@ -29,6 +20,9 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
 
   const generateMatches = useGenerateMatches(training.id);
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
+
+  const isPast = isPastDate(training.date);
+  const canManageMatches = isAdmin && !isPast;
 
   const allTeams: TeamKey[] = ['A', 'B', 'C', 'D'];
   const activeTeams = allTeams.slice(0, training.team_count);
@@ -40,18 +34,26 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
     );
   };
 
-  // Считаем, сколько матчей в одном круге (например, для 3 команд это 3 матча)
-  const matchesPerRound = (activeTeams.length * (activeTeams.length - 1)) / 2;
+  // Явно группируем матчи по полю round
+  const roundsMap = new Map<number, typeof matches>();
 
-  // Разбиваем все матчи на круги
-  const rounds = chunkArray(matches || [], matchesPerRound);
+  if (matches) {
+    matches.forEach((match) => {
+      const r = match.round || 1;
+      if (!roundsMap.has(r)) roundsMap.set(r, []);
+      roundsMap.get(r)!.push(match);
+    });
+  }
+
+  // Сортируем круги по возрастанию
+  const sortedRounds = Array.from(roundsMap.entries()).sort((a, b) => a[0] - b[0]);
 
   return (
     <div className="space-y-4 border-t border-slate-800 pt-8">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-slate-100">Матчи</h2>
 
-        {isAdmin && (
+        {canManageMatches && (
           <Button
             variant="secondary"
             onClick={() => setIsGenerateModalOpen(true)}
@@ -62,27 +64,25 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
         )}
       </div>
 
-      {isAdmin && <AddMatchForm training={training} />}
+      {canManageMatches && <AddMatchForm training={training} />}
 
       {isLoading ? (
         <div className="space-y-2">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-24 w-full" />
         </div>
-      ) : matches && matches.length > 0 ? (
+      ) : sortedRounds.length > 0 ? (
         <div className="space-y-8">
-          {/* Проходимся по каждому кругу */}
-          {rounds.map((roundMatches, roundIndex) => (
-            <div key={roundIndex} className="space-y-3">
-              {/* Заголовок круга (показываем, если матчей больше, чем на 1 круг) */}
-              {rounds.length > 1 && (
+          {sortedRounds.map(([roundNumber, roundMatches]) => (
+            <div key={roundNumber} className="space-y-3">
+              {sortedRounds.length > 1 && (
                 <h3 className="text-md border-b border-slate-800 pb-2 font-semibold text-slate-300">
-                  Круг {roundIndex + 1}
+                  Круг {roundNumber}
                 </h3>
               )}
 
               <div className="grid gap-3 sm:grid-cols-2">
-                {roundMatches.map((match) => {
+                {roundMatches?.map((match) => {
                   const nameA =
                     (training[
                       `team_${match.team_a.toLowerCase()}_name` as keyof TrainingRow
@@ -94,10 +94,10 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
 
                   return (
                     <MatchCard
-                      groupId={training.group_id}
                       key={match.id}
                       match={match}
-                      isAdmin={isAdmin}
+                      isAdmin={canManageMatches}
+                      groupId={training.group_id}
                       teamAName={nameA}
                       teamBName={nameB}
                     />
@@ -119,7 +119,7 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
         onConfirm={handleGenerate}
         isLoading={generateMatches.isPending}
         title="Сгенерировать сетку матчей?"
-        message={`Будут созданы ${matchesPerRound * 4} матчей (каждая команда сыграет с каждой 4 раза). Вы сможете удалить лишние матчи вручную.`}
+        message={`Будут созданы ${activeTeams.length * (activeTeams.length - 1) * 2} матчей.`}
         confirmText="Сгенерировать"
         variant="primary"
         error={generateMatches.error?.message}

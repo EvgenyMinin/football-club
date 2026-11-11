@@ -10,21 +10,26 @@ import { StatsPage } from 'pages/stats';
 import { TrainingDetailPage } from 'pages/training-detail';
 import { TrainingsPage } from 'pages/trainings';
 
+import { ScrollToTop } from './providers/ScrollToTop';
+
 export const App = () => (
-  <Routes>
-    <Route path="/login" element={<LoginPage />} />
-    <Route path="/groups" element={<GroupsPage />} />
-    <Route path="/groups/:groupId/trainings" element={<TrainingsPage />} />
-    <Route path="/groups/:groupId/trainings/:trainingId" element={<TrainingDetailPage />} />
-    <Route
-      path="/groups/:groupId/trainings/:trainingId/matches/:matchId"
-      element={<MatchDetailPage />}
-    />
-    <Route path="/groups/:groupId/stats" element={<StatsPage />} />
-    <Route path="/groups/:groupId/stats/:userId" element={<PlayerPage />} />
-    <Route path="/groups/:groupId/members" element={<GroupMembersPage />} />
-    <Route path="/groups/:groupId/players" element={<GroupPlayersPage />} />
-    <Route path="/" element={<Navigate to="/groups" replace />} />
-    <Route path="*" element={<Navigate to="/groups" replace />} />
-  </Routes>
+  <>
+    <ScrollToTop />
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/groups" element={<GroupsPage />} />
+      <Route path="/groups/:groupId/trainings" element={<TrainingsPage />} />
+      <Route path="/groups/:groupId/trainings/:trainingId" element={<TrainingDetailPage />} />
+      <Route
+        path="/groups/:groupId/trainings/:trainingId/matches/:matchId"
+        element={<MatchDetailPage />}
+      />
+      <Route path="/groups/:groupId/stats" element={<StatsPage />} />
+      <Route path="/groups/:groupId/stats/:userId" element={<PlayerPage />} />
+      <Route path="/groups/:groupId/members" element={<GroupMembersPage />} />
+      <Route path="/groups/:groupId/players" element={<GroupPlayersPage />} />
+      <Route path="/" element={<Navigate to="/groups" replace />} />
+      <Route path="*" element={<Navigate to="/groups" replace />} />
+    </Routes>
+  </>
 );

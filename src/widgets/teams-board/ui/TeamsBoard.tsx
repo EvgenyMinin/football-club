@@ -4,19 +4,22 @@ import { useSession } from 'app/providers';
 
 import { useGroupPlayers, useGroupRole } from 'entities/group';
 import {
-  useAdminAddSignup,
+  useAdminAddSignupsBulk,
   useAdminRemoveSignup,
   useSignups,
   useUpdateTeam,
 } from 'entities/signup';
 
 import type { TrainingRow, TeamKey } from 'shared/api/database.types';
-import { cn } from 'shared/lib';
-import { Input, Skeleton } from 'shared/ui';
+import { cn, isPastDate } from 'shared/lib'; // <-- Добавили isPastDate
+import { Button, Input, Skeleton } from 'shared/ui';
 
 export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   const { session } = useSession();
+
   const [searchQuery, setSearchQuery] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
 
   const { data: allPlayers, isLoading: playersLoading } = useGroupPlayers(training.group_id);
   const { data: signups, isLoading: signupsLoading } = useSignups(training.id);
@@ -24,8 +27,15 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   const { isAdmin, canManageTeams } = useGroupRole(training.group_id, session?.user.id);
 
   const { mutate: updateTeam } = useUpdateTeam(training.id);
-  const { mutate: addSignup, isPending: isAdding } = useAdminAddSignup(training.id);
+  const { mutate: addSignupsBulk, isPending: isAdding } = useAdminAddSignupsBulk(training.id);
   const { mutate: removeSignup } = useAdminRemoveSignup(training.id);
+
+  // Проверяем, прошла ли тренировка
+  const isPast = isPastDate(training.date);
+
+  // Если тренировка в прошлом, мы запрещаем редактирование (даже для админа)
+  const canEdit = isAdmin && !isPast;
+  const canDistribute = canManageTeams && !isPast;
 
   if (playersLoading || signupsLoading) {
     return (
@@ -47,8 +57,6 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
     }) || [];
 
   const allTeams: TeamKey[] = ['A', 'B', 'C', 'D'];
-
-  // Создаем массив команд с ключами и названиями
   const activeTeams = allTeams.slice(0, training.team_count).map((key) => {
     const nameKey = `team_${key.toLowerCase()}_name` as keyof TrainingRow;
     return {
@@ -63,7 +71,23 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
     updateTeam({ userId, team });
   };
 
-  // Теперь renderPlayerChip принимает массив команд с названиями
+  const handleAddSelected = () => {
+    if (selectedPlayers.length === 0) return;
+
+    addSignupsBulk(selectedPlayers, {
+      onSuccess: () => {
+        setSelectedPlayers([]);
+        setIsEditing(false);
+      },
+    });
+  };
+
+  const togglePlayerSelection = (userId: string) => {
+    setSelectedPlayers((prev) =>
+      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId],
+    );
+  };
+
   const renderPlayerChip = (userId: string, name: string, team: string | null) => (
     <div
       key={userId}
@@ -71,7 +95,8 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
     >
       <div className="flex items-center justify-between gap-2">
         <span className="truncate font-medium text-slate-200">{name}</span>
-        {isAdmin && (
+        {/* Кнопка удаления только если можно редактировать */}
+        {canEdit && (
           <button
             onClick={() => removeSignup(userId)}
             className="text-slate-500 hover:text-red-400"
@@ -82,15 +107,15 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
         )}
       </div>
 
-      {canManageTeams && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
+      {/* Кнопки распределения только если можно редактировать */}
+      {canDistribute && (
+        <div className="mt-1 flex flex-wrap gap-1.5">
           {activeTeams.map((t) => (
             <button
               key={t.key}
               onClick={() => handleAssign(userId, t.key)}
               disabled={team === t.key}
               className={cn(
-                // Заменили py-1 на py-2.5 и text-xs на text-sm
                 'flex-1 rounded-md bg-slate-700 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-600 disabled:opacity-50',
                 team === t.key && 'bg-green-600 hover:bg-green-600 disabled:opacity-100',
               )}
@@ -101,7 +126,6 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
           {team && (
             <button
               onClick={() => handleAssign(userId, null)}
-              // Сделали кнопку сброса тоже крупнее
               className="flex-1 rounded-md bg-red-900/50 py-2.5 text-sm font-medium text-red-200 transition-colors hover:bg-red-800"
             >
               Сброс
@@ -128,13 +152,27 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-slate-100">Состав на тренировку</h2>
+
+        {/* Показываем кнопку только если тренировка не прошла */}
+        {canEdit && !isEditing && (
+          <Button variant="secondary" onClick={() => setIsEditing(true)}>
+            ✏️ Редактировать состав
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        {/* Левая колонка: Все игроки группы */}
-        {isAdmin && (
+        {canEdit && isEditing && (
           <div className="flex flex-col gap-3 self-start rounded-xl border border-slate-800 bg-slate-900 p-4">
-            <h3 className="font-bold text-slate-200">Добавить игрока</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-slate-200">Выберите игроков</h3>
+              <button
+                onClick={() => setIsEditing(false)}
+                className="text-xs text-slate-400 hover:text-slate-200"
+              >
+                Отмена
+              </button>
+            </div>
 
             <Input
               placeholder="Поиск по имени..."
@@ -143,21 +181,20 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
               className="h-9 text-sm"
             />
 
-            <div className="flex max-h-[500px] flex-col gap-1 overflow-y-auto pr-1">
+            <div className="flex max-h-[400px] flex-col gap-1 overflow-y-auto pr-1">
               {availablePlayers.map((p) => (
-                <div
+                <label
                   key={p.id}
-                  className="flex items-center justify-between rounded border border-slate-800 p-2 text-sm"
+                  className="flex cursor-pointer items-center gap-3 rounded border border-transparent p-2 text-sm transition-colors hover:bg-slate-800/50"
                 >
+                  <input
+                    type="checkbox"
+                    checked={selectedPlayers.includes(p.id)}
+                    onChange={() => togglePlayerSelection(p.id)}
+                    className="h-4 w-4 rounded border-slate-600 bg-slate-700 text-green-600 focus:ring-green-500 focus:ring-offset-slate-900"
+                  />
                   <span className="truncate text-slate-300">{p.name}</span>
-                  <button
-                    onClick={() => addSignup(p.id)}
-                    disabled={isAdding}
-                    className="ml-2 shrink-0 rounded bg-green-900/30 px-2 py-1 text-xs text-green-400 hover:bg-green-900/50 disabled:opacity-50"
-                  >
-                    + Добавить
-                  </button>
-                </div>
+                </label>
               ))}
               {availablePlayers.length === 0 && (
                 <div className="py-2 text-center text-xs text-slate-500">
@@ -165,14 +202,24 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
                 </div>
               )}
             </div>
+
+            <Button
+              onClick={handleAddSelected}
+              disabled={selectedPlayers.length === 0 || isAdding}
+              isLoading={isAdding}
+              className="mt-2 w-full"
+            >
+              Добавить ({selectedPlayers.length})
+            </Button>
           </div>
         )}
 
-        {/* Правая часть: Команды */}
         <div
           className={cn(
             'grid gap-3',
-            activeTeams.length === 2 ? 'md:grid-cols-3' : 'md:grid-cols-2 xl:grid-cols-4',
+            canEdit && isEditing
+              ? 'md:grid-cols-2 xl:grid-cols-3'
+              : 'md:grid-cols-2 xl:grid-cols-4',
           )}
         >
           {renderColumn('Ожидают', pool)}
