@@ -44,3 +44,8 @@ export const fetchTrainingById = async (id: string): Promise<TrainingRow> => {
   if (error) throw error;
   return data;
 };
+
+export const completeTraining = async (id: string): Promise<void> => {
+  const { error } = await supabase.from('trainings').update({ is_completed: true }).eq('id', id);
+  if (error) throw error;
+};
