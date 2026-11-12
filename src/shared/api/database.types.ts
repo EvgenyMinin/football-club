@@ -37,6 +37,7 @@ export type TrainingRow = {
   team_b_name: string;
   team_c_name: string;
   team_d_name: string;
+  is_completed: boolean;
 };
 
 export type SignupRow = {
@@ -125,6 +126,7 @@ export interface Database {
           | 'team_b_name'
           | 'team_c_name'
           | 'team_d_name'
+          | 'is_completed'
         > & {
           id?: string;
           created_at?: string;
@@ -134,6 +136,7 @@ export interface Database {
           team_b_name?: string;
           team_c_name?: string;
           team_d_name?: string;
+          is_completed?: boolean;
         },
         Partial<TrainingRow>
       >;

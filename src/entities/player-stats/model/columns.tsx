@@ -59,6 +59,24 @@ export const getPlayerStatsColumns = (groupId: string): ColumnDef<PlayerStatSumm
   {
     accessorKey: 'utility',
     header: '✨',
+    // Добавляем кастомную сортировку
+    sortingFn: (rowA, rowB, columnId) => {
+      const utilA = rowA.getValue(columnId) as number;
+      const utilB = rowB.getValue(columnId) as number;
+
+      // 1. Сначала по полезности
+      if (utilA !== utilB) return utilA - utilB;
+
+      // 2. Если полезность равна, по голам
+      const goalsA = rowA.original.goals;
+      const goalsB = rowB.original.goals;
+      if (goalsA !== goalsB) return goalsA - goalsB;
+
+      // 3. Если и голы равны, по передачам
+      const assistsA = rowA.original.assists;
+      const assistsB = rowB.original.assists;
+      return assistsA - assistsB;
+    },
     cell: (info) => {
       const val = info.getValue() as number;
       return (

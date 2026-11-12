@@ -21,7 +21,7 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
   const generateMatches = useGenerateMatches(training.id);
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
 
-  const isPast = isPastDate(training.date);
+  const isPast = isPastDate(training.date) || training.is_completed;
   const canManageMatches = isAdmin && !isPast;
 
   const allTeams: TeamKey[] = ['A', 'B', 'C', 'D'];

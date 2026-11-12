@@ -21,7 +21,7 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const goingCount = signups?.filter((s) => s.status === 'going').length ?? 0;
-  const isPast = isPastDate(training.date);
+  const isPast = isPastDate(training.date) || training.is_completed;
 
   const handleConfirmDelete = () => {
     deleteTraining.mutate(training.id, {
