@@ -8,6 +8,7 @@ import { MatchDetailPage } from 'pages/match-detail';
 import { PlayerPage } from 'pages/player';
 import { StatsPage } from 'pages/stats';
 import { TrainingDetailPage } from 'pages/training-detail';
+import { TrainingsHistoryPage } from 'pages/training-history';
 import { TrainingsPage } from 'pages/trainings';
 
 import { ScrollToTop } from './providers/ScrollToTop';
@@ -28,6 +29,7 @@ export const App = () => (
       <Route path="/groups/:groupId/stats/:userId" element={<PlayerPage />} />
       <Route path="/groups/:groupId/members" element={<GroupMembersPage />} />
       <Route path="/groups/:groupId/players" element={<GroupPlayersPage />} />
+      <Route path="/groups/:groupId/trainings/history" element={<TrainingsHistoryPage />} />
       <Route path="/" element={<Navigate to="/groups" replace />} />
       <Route path="*" element={<Navigate to="/groups" replace />} />
     </Routes>

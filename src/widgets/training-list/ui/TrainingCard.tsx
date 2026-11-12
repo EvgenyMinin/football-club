@@ -55,14 +55,14 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
           </div>
 
           <div className="flex flex-col items-end gap-2">
-            {/* Просто показываем, сколько человек в составе */}
             {isLoading ? (
               <Skeleton className="h-6 w-20" />
             ) : (
               <span className="text-sm font-medium text-slate-300">В составе: {goingCount}</span>
             )}
 
-            {isAdmin && (
+            {/* Удалять можно только будущие тренировки */}
+            {isAdmin && !isPast && (
               <button
                 onClick={() => setIsDeleteModalOpen(true)}
                 className="text-slate-500 transition-colors hover:text-red-400"
