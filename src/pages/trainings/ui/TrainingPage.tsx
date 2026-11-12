@@ -9,7 +9,6 @@ import { CreateTrainingForm } from 'features/training/create-training';
 import { useGroupRole } from 'entities/group';
 import { useTrainings } from 'entities/training';
 
-
 import { isPastDate } from 'shared/lib';
 import { Skeleton } from 'shared/ui';
 
