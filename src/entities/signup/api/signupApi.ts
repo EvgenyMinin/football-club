@@ -103,3 +103,35 @@ export const adminAddSignupsBulk = async (trainingId: string, userIds: string[])
 
   if (error) throw error;
 };
+
+export const updateSignupTeamsBulk = async (
+  trainingId: string,
+  assignments: { userId: string; team: TeamKey | null }[],
+): Promise<void> => {
+  if (assignments.length === 0) return;
+
+  // Формируем массив строк для upsert
+  const rows = assignments.map((a) => ({
+    training_id: trainingId,
+    user_id: a.userId,
+    team: a.team,
+    // status не передаем, чтобы при конфликте он не перезаписался
+  }));
+
+  // Одним запросом обновляем/вставляем всё разом
+  const { error } = await supabase
+    .from('training_signups')
+    .upsert(rows, { onConflict: 'training_id,user_id' });
+
+  if (error) throw error;
+};
+
+export const resetAllTeams = async (trainingId: string): Promise<void> => {
+  const { error } = await supabase
+    .from('training_signups')
+    .update({ team: null })
+    .eq('training_id', trainingId)
+    .not('team', 'is', null); // Обновляем только тех, у кого есть команда
+
+  if (error) throw error;
+};
