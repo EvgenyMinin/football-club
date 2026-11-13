@@ -215,14 +215,14 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
           <div className="flex items-center gap-2">
             {isPast && sessionUtility !== 0 ? (
               <div className="flex items-center gap-1" title="Было → Стало">
-                <span className="text-[10px] text-slate-500">
+                <span className="text-slate-500">
                   {prev > 0 ? '+' : ''}
                   {prev}
                 </span>
-                <span className="text-[10px] text-slate-600">→</span>
+                <span className="text-slate-600">→</span>
                 <span
                   className={cn(
-                    'text-[11px] font-bold',
+                    'font-bold',
                     overall > 0
                       ? 'text-purple-400'
                       : overall < 0
@@ -237,7 +237,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
             ) : (
               <span
                 className={cn(
-                  'text-[11px] font-bold',
+                  'font-bold',
                   overall > 0 ? 'text-purple-400' : overall < 0 ? 'text-red-400' : 'text-slate-500',
                 )}
               >
@@ -274,7 +274,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
                 onClick={() => handleAssign(userId, t.key)}
                 disabled={team === t.key}
                 className={cn(
-                  'truncate rounded bg-slate-700 px-1.5 py-2 text-[12px] font-medium whitespace-nowrap text-white transition-colors hover:bg-slate-600 disabled:opacity-50',
+                  'truncate rounded bg-slate-700 px-1.5 py-2 font-medium whitespace-nowrap text-white transition-colors hover:bg-slate-600 disabled:opacity-50',
                   team === t.key && 'bg-green-600 hover:bg-green-600 disabled:opacity-100',
                 )}
               >
@@ -285,7 +285,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
               <button
                 onClick={() => handleAssign(userId, null)}
                 className={cn(
-                  'truncate rounded bg-red-900/40 px-1.5 py-2 text-[12px] font-medium whitespace-nowrap text-red-300 transition-colors hover:bg-red-800 hover:text-white',
+                  'truncate rounded bg-red-900/40 px-1.5 py-2 font-medium whitespace-nowrap text-red-300 transition-colors hover:bg-red-800 hover:text-white',
                   activeTeams.length % 2 !== 0 ? 'col-span-2' : 'col-span-1',
                 )}
               >
@@ -334,14 +334,14 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
               >
                 {isPast && avgOverall !== avgPrev ? (
                   <>
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-slate-500">
                       {avgPrev > 0 ? '+' : ''}
                       {avgPrev}
                     </span>
-                    <span className="text-[10px] text-slate-600">→</span>
+                    <span className="text-slate-600">→</span>
                     <span
                       className={cn(
-                        'text-xs font-bold',
+                        'font-bold',
                         avgOverall > 0
                           ? 'text-green-400'
                           : avgOverall < 0
@@ -356,7 +356,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
                 ) : (
                   <span
                     className={cn(
-                      'text-xs font-bold',
+                      'font-bold',
                       avgOverall > 0
                         ? 'text-green-400'
                         : avgOverall < 0
