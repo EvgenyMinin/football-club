@@ -10,6 +10,8 @@ export interface PlayerStatSummary {
   goalContributions: number;
   utility: number;
   wins: number;
+  draws: number; // <-- Добавили
+  losses: number; // <-- Добавили
   winRate: number;
 }
 
@@ -18,7 +20,6 @@ export const calcPlayerStats = (
   matches: MatchRow[],
   stats: PlayerMatchStatsRow[],
 ): PlayerStatSummary[] => {
-  // 1. Заранее считаем счёт каждого матча (с учетом автоголов)
   const matchScores = new Map<string, { a: number; b: number }>();
 
   matches.forEach((m) => {
@@ -32,7 +33,6 @@ export const calcPlayerStats = (
     matchScores.set(m.id, { a: scoreA, b: scoreB });
   });
 
-  // 2. Считаем стату для каждого игрока
   return members.map((member) => {
     const playerStats = stats.filter((s) => s.user_id === member.user_id);
 
@@ -42,13 +42,13 @@ export const calcPlayerStats = (
     let ownGoals = 0;
     let utility = 0;
     let wins = 0;
+    let draws = 0; // <--
+    let losses = 0; // <--
 
     playerStats.forEach((s) => {
       const match = matches.find((m) => m.id === s.match_id);
       if (!match) return;
 
-      // Теперь games++ сработает для каждого матча,
-      // в котором у игрока есть запись в player_match_stats
       games++;
       goals += s.goals;
       assists += s.assists;
@@ -70,6 +70,9 @@ export const calcPlayerStats = (
       utility += diff + s.goals + s.assists - (s.own_goals || 0);
 
       if (diff > 0) wins++;
+      else if (diff === 0)
+        draws++; // <--
+      else losses++; // <--
     });
 
     const winRate = games > 0 ? Math.round((wins / games) * 100) : 0;
@@ -84,6 +87,8 @@ export const calcPlayerStats = (
       goalContributions: goals + assists,
       utility,
       wins,
+      draws,
+      losses,
       winRate,
     };
   });

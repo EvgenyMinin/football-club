@@ -7,7 +7,7 @@ import { useSession } from 'app/providers';
 import { MatchesBoard } from 'widgets/matches-board';
 import { StandingsTable } from 'widgets/standings-table';
 import { TeamsBoard } from 'widgets/teams-board';
-import { TrainingHeroes } from 'widgets/training-heroes';
+import { TrainingStats } from 'widgets/training-stats';
 
 import { useGroupRole } from 'entities/group';
 import { useMatches, useTrainingStats } from 'entities/match';
@@ -83,8 +83,8 @@ export const TrainingDetailPage = () => {
         </div>
       )}
 
-      {/* Блок с героями (показывается только если завершено) */}
-      {isCompleted && matches && <TrainingHeroes training={training} matches={matches} />}
+      {/* Блок со статистикой сбора (показывается только если завершено) */}
+      {isCompleted && matches && <TrainingStats training={training} matches={matches} />}
 
       {/* Вкладки скрываются, если тренировка завершена */}
       {!isCompleted && (
