@@ -22,7 +22,6 @@ export const StatsPage = () => {
   const { session, loading: authLoading } = useSession();
   const { data: stats, isLoading } = useGroupStats(groupId!);
 
-  // По умолчанию сортируем по полезности (по убыванию)
   const [sorting, setSorting] = useState<SortingState>([{ id: 'utility', desc: true }]);
 
   const table = useReactTable({
@@ -39,7 +38,7 @@ export const StatsPage = () => {
   if (!groupId) return <Navigate to="/groups" replace />;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-4 py-8">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
           <Link
@@ -48,8 +47,9 @@ export const StatsPage = () => {
           >
             ← Назад к тренировкам
           </Link>
-          <h1 className="text-2xl font-bold text-slate-100">Статистика игроков</h1>
+          <h1 className="text-2xl font-bold text-slate-100">Зал славы</h1>
         </div>
+        <div className="text-sm text-slate-400">Нажмите на заголовок столбца для сортировки</div>
       </header>
 
       {isLoading ? (
@@ -65,17 +65,21 @@ export const StatsPage = () => {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
-          <table className="w-full text-left text-sm text-slate-300">
-            <thead className="bg-slate-950/50 text-xs text-slate-400 uppercase">
+          <table className="w-full min-w-[650px] text-left text-sm text-slate-300 sm:text-base">
+            <thead className="bg-slate-950/50 text-xs text-slate-400 uppercase sm:text-sm">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
-                  <th className="w-12 px-4 py-4 text-center font-medium">#</th>
+                  <th className="sticky left-0 z-20 w-8 bg-slate-900 px-1 py-3 text-center font-medium shadow-[inset_-1px_0_0_rgba(30,41,59,1)] sm:w-10 sm:px-2 sm:py-4">
+                    #
+                  </th>
                   {headerGroup.headers.map((header, index) => (
                     <th
                       key={header.id}
                       onClick={header.column.getToggleSortingHandler()}
-                      className={`cursor-pointer px-2 py-4 font-medium transition-colors select-none hover:text-slate-200 ${
-                        index === 0 ? 'text-left' : 'text-center'
+                      className={`cursor-pointer px-1.5 py-3 font-medium transition-colors select-none hover:text-slate-200 sm:px-3 sm:py-4 ${
+                        index === 0
+                          ? 'sticky left-8 z-20 w-[90px] bg-slate-900 text-left shadow-[inset_-1px_0_0_rgba(30,41,59,1)] sm:left-10 sm:w-auto sm:min-w-[130px] sm:whitespace-nowrap'
+                          : 'text-center'
                       }`}
                     >
                       <div
@@ -93,12 +97,18 @@ export const StatsPage = () => {
             </thead>
             <tbody className="divide-y divide-slate-800/50">
               {table.getRowModel().rows.map((row, index) => (
-                <tr key={row.id} className="transition-colors hover:bg-slate-800/20">
-                  <td className="px-4 py-4 text-center font-medium text-slate-500">{index + 1}</td>
+                <tr key={row.id} className="group transition-colors hover:bg-slate-800/20">
+                  <td className="sticky left-0 z-10 w-8 bg-slate-900 px-1 py-3 text-center font-medium text-slate-500 shadow-[inset_-1px_0_0_rgba(30,41,59,1)] group-hover:bg-slate-800/20 sm:w-10 sm:px-2 sm:py-4">
+                    {index + 1}
+                  </td>
                   {row.getVisibleCells().map((cell, cellIndex) => (
                     <td
                       key={cell.id}
-                      className={`px-2 py-4 ${cellIndex === 0 ? 'text-left' : 'text-center'}`}
+                      className={`px-1.5 py-3 sm:px-3 sm:py-4 ${
+                        cellIndex === 0
+                          ? 'sticky left-8 z-10 bg-slate-900 leading-snug font-medium break-words whitespace-normal text-slate-200 shadow-[inset_-1px_0_0_rgba(30,41,59,1)] group-hover:bg-slate-800/20 sm:left-10 sm:break-normal sm:whitespace-nowrap'
+                          : 'text-center'
+                      }`}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
