@@ -16,12 +16,15 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
   const { session } = useSession();
   const { data: signups, isLoading } = useSignups(training.id);
 
-  const { isAdmin } = useGroupRole(training.group_id, session?.user.id);
+  const { isAdmin, isOwner } = useGroupRole(training.group_id, session?.user.id);
   const deleteTraining = useDeleteTraining(training.group_id);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const goingCount = signups?.filter((s) => s.status === 'going').length ?? 0;
   const isPast = isPastDate(training.date) || training.is_completed;
+
+  // Логика: админ может удалять только будущие, а владелец — вообще любые
+  const canDelete = isAdmin && (!isPast || isOwner);
 
   const handleConfirmDelete = () => {
     deleteTraining.mutate(training.id, {
@@ -61,8 +64,8 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
               <span className="text-sm font-medium text-slate-300">В составе: {goingCount}</span>
             )}
 
-            {/* Удалять можно только будущие тренировки */}
-            {isAdmin && !isPast && (
+            {/* Показываем корзину, если canDelete === true */}
+            {canDelete && (
               <button
                 onClick={() => setIsDeleteModalOpen(true)}
                 className="text-slate-500 transition-colors hover:text-red-400"
@@ -103,7 +106,7 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
         onConfirm={handleConfirmDelete}
         isLoading={deleteTraining.isPending}
         title="Удалить тренировку?"
-        message={`Вы уверены, что хотите удалить «${training.title}»? Все результаты матчей и записи игроков будут безвозвратно стерты.`}
+        message={`Вы уверены, что хотите удалить «${training.title}»? Все результаты матчей, статистика и записи игроков будут безвозвратно стерты.`}
         error={deleteTraining.error?.message}
       />
     </>

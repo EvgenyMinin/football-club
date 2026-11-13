@@ -37,7 +37,6 @@ export const TrainingDetailPage = () => {
   // Тренировка считается завершенной, если стоит флаг или дата уже прошла
   const isCompleted = training?.is_completed || (training ? isPastDate(training.date) : false);
 
-  // Условие для показа желтого баннера
   const canCompleteTraining =
     isAdmin &&
     !isCompleted &&
@@ -47,7 +46,7 @@ export const TrainingDetailPage = () => {
 
   if (authLoading || trainingLoading) {
     return (
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
+      <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-[400px] w-full" />
       </div>
@@ -59,7 +58,7 @@ export const TrainingDetailPage = () => {
   if (!training) return <div className="p-8 text-center text-slate-400">Тренировка не найдена</div>;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
       <header className="flex items-center gap-4">
         <Link
           to={`/groups/${groupId}/trainings`}
@@ -83,38 +82,61 @@ export const TrainingDetailPage = () => {
         </div>
       )}
 
-      {/* Блок со статистикой сбора (показывается только если завершено) */}
-      {isCompleted && matches && <TrainingStats training={training} matches={matches} />}
+      {/* 
+        ЕСЛИ ТРЕНИРОВКА ЗАВЕРШЕНА: 
+        Показываем всё в одну колонку без вкладок 
+      */}
+      {isCompleted && (
+        <div className="space-y-12">
+          {/* 1. Статистика сбора */}
+          {matches && <TrainingStats training={training} matches={matches} />}
 
-      {/* Вкладки скрываются, если тренировка завершена */}
-      {!isCompleted && (
-        <Tabs
-          tabs={[
-            { id: 'teams', label: '👥 Состав' },
-            { id: 'matches', label: '⚽ Матчи и таблица' },
-          ]}
-          activeTab={activeTab}
-          onChange={(id) => setActiveTab(id as 'teams' | 'matches')}
-        />
+          {/* 2. Составы команд (только для чтения) */}
+          <TeamsBoard training={training} />
+
+          {/* 3. Матчи и таблица */}
+          {!matchesLoading && !statsLoading && matches && stats && (
+            <>
+              <MatchesBoard training={training} />
+              <StandingsTable training={training} matches={matches} stats={stats} />
+            </>
+          )}
+        </div>
       )}
 
-      <div className="pt-2">
-        {/* Если тренировка завершена, всегда показываем матчи и таблицу, скрывая состав */}
-        {!isCompleted && activeTab === 'teams' ? (
-          <TeamsBoard training={training} />
-        ) : (
-          <>
-            {!matchesLoading && !statsLoading && matches && stats ? (
-              <div className="space-y-12">
-                <MatchesBoard training={training} />
-                <StandingsTable training={training} matches={matches} stats={stats} />
-              </div>
+      {/* 
+        ЕСЛИ ТРЕНИРОВКА АКТИВНА: 
+        Используем вкладки для удобства 
+      */}
+      {!isCompleted && (
+        <>
+          <Tabs
+            tabs={[
+              { id: 'teams', label: '👥 Состав' },
+              { id: 'matches', label: '⚽ Матчи и таблица' },
+            ]}
+            activeTab={activeTab}
+            onChange={(id) => setActiveTab(id as 'teams' | 'matches')}
+          />
+
+          <div className="pt-2">
+            {activeTab === 'teams' ? (
+              <TeamsBoard training={training} />
             ) : (
-              <Skeleton className="h-64 w-full" />
+              <>
+                {!matchesLoading && !statsLoading && matches && stats ? (
+                  <div className="space-y-12">
+                    <MatchesBoard training={training} />
+                    <StandingsTable training={training} matches={matches} stats={stats} />
+                  </div>
+                ) : (
+                  <Skeleton className="h-64 w-full" />
+                )}
+              </>
             )}
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
 
       <ConfirmModal
         isOpen={isCompleteModalOpen}
