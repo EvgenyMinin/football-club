@@ -405,7 +405,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-xl font-bold text-slate-100">Состав на тренировку</h2>
+        <h2 className="text-xl font-bold text-slate-100">Состав</h2>
 
         <div className="flex flex-wrap items-center gap-2">
           {canDistribute && hasAssignedPlayers && (
