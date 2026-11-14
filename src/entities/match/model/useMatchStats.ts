@@ -1,9 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { TeamKey } from 'shared/api/database.types';
-import { qk } from 'shared/api/queryKeys';
 
-import { fetchMatchStats, upsertMatchStats, updateMatchStatus } from '../api/statsApi';
+import {
+  fetchMatchStats,
+  upsertMatchStats,
+  updateMatchStatus,
+  type MatchStatsWithProfile,
+} from '../api/statsApi';
 
 export const qkStats = {
   stats: (matchId: string) => ['match', matchId, 'stats'] as const,
@@ -32,18 +36,52 @@ export const useUpdateStat = (matchId: string) => {
       assists: number;
       own_goals: number;
     }) => upsertMatchStats(matchId, userId, team, goals, assists, own_goals),
-    onSuccess: () => {
+
+    // ОПТИМИСТИЧНОЕ ОБНОВЛЕНИЕ
+    onMutate: async (newStat) => {
+      await qc.cancelQueries({ queryKey: qkStats.stats(matchId) });
+      const previousStats = qc.getQueryData<MatchStatsWithProfile[]>(qkStats.stats(matchId));
+
+      qc.setQueryData<MatchStatsWithProfile[]>(qkStats.stats(matchId), (old = []) => {
+        const existing = old.find((s) => s.user_id === newStat.userId);
+        if (existing) {
+          return old.map((s) => (s.user_id === newStat.userId ? { ...s, ...newStat } : s));
+        } else {
+          return [
+            ...old,
+            {
+              match_id: matchId,
+              user_id: newStat.userId,
+              team: newStat.team,
+              goals: newStat.goals,
+              assists: newStat.assists,
+              own_goals: newStat.own_goals,
+              profile: null,
+            },
+          ];
+        }
+      });
+
+      return { previousStats };
+    },
+    onError: (err, newStat, context) => {
+      if (context?.previousStats) {
+        qc.setQueryData(qkStats.stats(matchId), context.previousStats);
+      }
+    },
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: qkStats.stats(matchId) });
     },
   });
 };
 
-export const usePublishMatch = (matchId: string, trainingId: string) => {
+// Теперь функция принимает ТОЛЬКО matchId
+export const usePublishMatch = (matchId: string) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (isPublished: boolean) => updateMatchStatus(matchId, isPublished),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: qk.match.byTraining(trainingId) });
+      qc.invalidateQueries({ queryKey: ['match'] }); // Обновляем всё, что связано с матчами
     },
   });
 };
