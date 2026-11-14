@@ -64,7 +64,7 @@ export const useUpdateStat = (matchId: string) => {
 
       return { previousStats };
     },
-    onError: (err, newStat, context) => {
+    onError: (_err, _newStat, context) => {
       if (context?.previousStats) {
         qc.setQueryData(qkStats.stats(matchId), context.previousStats);
       }
