@@ -8,6 +8,7 @@ import { useGroupRole } from 'entities/group';
 import { useGenerateMatches, useMatches } from 'entities/match';
 
 import type { TeamKey, TrainingRow } from 'shared/api/database.types';
+import { useRealtimeTraining } from 'shared/api/useRealtimeTraining';
 import { isPastDate } from 'shared/lib';
 import { Button, ConfirmModal, Skeleton } from 'shared/ui';
 
@@ -20,6 +21,9 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
 
   const generateMatches = useGenerateMatches(training.id);
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
+
+  // Просто подписываемся на Realtime, без индикаторов
+  useRealtimeTraining(training.id);
 
   const isPast = isPastDate(training.date) || training.is_completed;
   const canManageMatches = isAdmin && !isPast;
@@ -34,9 +38,7 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
     );
   };
 
-  // Явно группируем матчи по полю round
   const roundsMap = new Map<number, typeof matches>();
-
   if (matches) {
     matches.forEach((match) => {
       const r = match.round || 1;
@@ -44,13 +46,11 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
       roundsMap.get(r)!.push(match);
     });
   }
-
-  // Сортируем круги по возрастанию
   const sortedRounds = Array.from(roundsMap.entries()).sort((a, b) => a[0] - b[0]);
 
   return (
-    <div className="space-y-4 border-t border-slate-800 pt-8">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-xl font-bold text-slate-100">Матчи</h2>
 
         {canManageMatches && (
@@ -58,6 +58,7 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
             variant="secondary"
             onClick={() => setIsGenerateModalOpen(true)}
             disabled={generateMatches.isPending}
+            className="w-full whitespace-nowrap sm:w-auto"
           >
             ⚡️ Сгенерировать 4 круга
           </Button>
@@ -119,7 +120,7 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
         onConfirm={handleGenerate}
         isLoading={generateMatches.isPending}
         title="Сгенерировать сетку матчей?"
-        message={`Будут созданы ${activeTeams.length * (activeTeams.length - 1) * 2} матчей.`}
+        message={`Будут созданы ${activeTeams.length * (activeTeams.length - 1) * 2} матчей (как черновики).`}
         confirmText="Сгенерировать"
         variant="primary"
         error={generateMatches.error?.message}
