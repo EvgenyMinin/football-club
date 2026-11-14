@@ -21,7 +21,6 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
   const updateStat = useUpdateStat(match.id);
   const publishMatch = usePublishMatch(match.id);
 
-  // Просто слушаем обновления
   useRealtimeTraining(training.id);
 
   if (signupsLoading || statsLoading) {
@@ -67,6 +66,9 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
     type: 'goals' | 'assists' | 'own_goals',
     delta: number,
   ) => {
+    // Защита на уровне функции (на всякий случай)
+    if (match.is_published) return;
+
     const current = getStat(userId);
     const newValue = Math.max(0, current[type] + delta);
 
@@ -117,6 +119,8 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
   const renderPlayerRow = (userId: string, name: string, team: 'A' | 'B' | 'C' | 'D') => {
     const stat = getStat(userId);
     const isUpdating = updateStat.isPending && updateStat.variables?.userId === userId;
+    // Флаг, можно ли редактировать (матч не опубликован)
+    const isEditable = !match.is_published;
 
     return (
       <div
@@ -128,15 +132,20 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
       >
         <span className="truncate pr-2 font-medium text-slate-200 sm:w-1/3 sm:pt-2">{name}</span>
 
-        {/* Сетка для кнопок */}
         <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-3 gap-y-2 rounded-lg bg-slate-950/50 p-3 sm:w-2/3">
+          {/* Голы */}
           <span className="text-sm font-medium text-slate-400">Голы ⚽</span>
-          <button
-            onClick={() => handleStatChange(userId, team, 'goals', -1)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-xl text-slate-300 transition-colors hover:bg-slate-700 active:scale-95"
-          >
-            −
-          </button>
+          {isEditable ? (
+            <button
+              onClick={() => handleStatChange(userId, team, 'goals', -1)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-xl text-slate-300 transition-colors hover:bg-slate-700 active:scale-95"
+            >
+              −
+            </button>
+          ) : (
+            <div className="h-10 w-10 shrink-0" /> // Пустое место для выравнивания
+          )}
+
           <span
             className={cn(
               'w-6 text-center text-lg font-bold text-slate-100',
@@ -145,20 +154,31 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           >
             {stat.goals}
           </span>
-          <button
-            onClick={() => handleStatChange(userId, team, 'goals', 1)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-900/40 text-xl text-green-400 transition-colors hover:bg-green-900/60 active:scale-95"
-          >
-            +
-          </button>
 
+          {isEditable ? (
+            <button
+              onClick={() => handleStatChange(userId, team, 'goals', 1)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-900/40 text-xl text-green-400 transition-colors hover:bg-green-900/60 active:scale-95"
+            >
+              +
+            </button>
+          ) : (
+            <div className="h-10 w-10 shrink-0" />
+          )}
+
+          {/* Передачи */}
           <span className="text-sm font-medium text-slate-400">Передачи 🅰</span>
-          <button
-            onClick={() => handleStatChange(userId, team, 'assists', -1)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-xl text-slate-300 transition-colors hover:bg-slate-700 active:scale-95"
-          >
-            −
-          </button>
+          {isEditable ? (
+            <button
+              onClick={() => handleStatChange(userId, team, 'assists', -1)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-xl text-slate-300 transition-colors hover:bg-slate-700 active:scale-95"
+            >
+              −
+            </button>
+          ) : (
+            <div className="h-10 w-10 shrink-0" />
+          )}
+
           <span
             className={cn(
               'w-6 text-center text-lg font-bold text-slate-100',
@@ -167,20 +187,31 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           >
             {stat.assists}
           </span>
-          <button
-            onClick={() => handleStatChange(userId, team, 'assists', 1)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-900/40 text-xl text-blue-400 transition-colors hover:bg-blue-900/60 active:scale-95"
-          >
-            +
-          </button>
 
+          {isEditable ? (
+            <button
+              onClick={() => handleStatChange(userId, team, 'assists', 1)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-900/40 text-xl text-blue-400 transition-colors hover:bg-blue-900/60 active:scale-95"
+            >
+              +
+            </button>
+          ) : (
+            <div className="h-10 w-10 shrink-0" />
+          )}
+
+          {/* Автоголы */}
           <span className="text-sm font-medium text-slate-400">Автогол 🥅</span>
-          <button
-            onClick={() => handleStatChange(userId, team, 'own_goals', -1)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-xl text-slate-300 transition-colors hover:bg-slate-700 active:scale-95"
-          >
-            −
-          </button>
+          {isEditable ? (
+            <button
+              onClick={() => handleStatChange(userId, team, 'own_goals', -1)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-xl text-slate-300 transition-colors hover:bg-slate-700 active:scale-95"
+            >
+              −
+            </button>
+          ) : (
+            <div className="h-10 w-10 shrink-0" />
+          )}
+
           <span
             className={cn(
               'w-6 text-center text-lg font-bold text-slate-100',
@@ -189,12 +220,17 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           >
             {stat.own_goals || 0}
           </span>
-          <button
-            onClick={() => handleStatChange(userId, team, 'own_goals', 1)}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-900/40 text-xl text-red-400 transition-colors hover:bg-red-900/60 active:scale-95"
-          >
-            +
-          </button>
+
+          {isEditable ? (
+            <button
+              onClick={() => handleStatChange(userId, team, 'own_goals', 1)}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-900/40 text-xl text-red-400 transition-colors hover:bg-red-900/60 active:scale-95"
+            >
+              +
+            </button>
+          ) : (
+            <div className="h-10 w-10 shrink-0" />
+          )}
         </div>
       </div>
     );
@@ -256,7 +292,9 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           {match.is_published ? 'Отменить публикацию (в черновик)' : '✅ Опубликовать результат'}
         </Button>
         <p className="mt-3 text-xs text-slate-500">
-          Опубликованные матчи попадают в общую статистику игроков.
+          {match.is_published
+            ? 'Матч опубликован. Чтобы внести изменения, верните его в черновик.'
+            : 'Опубликованные матчи попадают в общую статистику игроков.'}
         </p>
       </div>
     </div>
