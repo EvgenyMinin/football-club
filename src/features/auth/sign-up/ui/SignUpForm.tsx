@@ -22,7 +22,7 @@ export const SignUpForm = () => {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
-      <Input placeholder="Имя" autoComplete="name" {...register('name')} />
+      <Input placeholder="Имя Фамилия" autoComplete="name" {...register('name')} />
       {errors.name && <div className="text-xs text-red-400">{errors.name.message}</div>}
 
       <Input placeholder="Email" autoComplete="email" {...register('email')} />
