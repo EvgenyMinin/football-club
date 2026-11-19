@@ -180,8 +180,7 @@ export const GroupPlayers = ({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-slate-100">
-          {activeTab === 'real' ? 'Реальные игроки' : 'Вирт. игроки'} (
-          {filteredPlayers.length})
+          {activeTab === 'real' ? 'Реальные игроки' : 'Вирт. игроки'} ({filteredPlayers.length})
         </h2>
 
         {/* Добавлять виртуальных игроков можно на любой вкладке, если ты админ */}
