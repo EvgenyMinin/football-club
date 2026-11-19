@@ -193,6 +193,10 @@ export interface Database {
         Args: { gid: string; uid?: string };
         Returns: boolean;
       };
+      merge_profiles: {
+        Args: { source_id: string; target_id: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       member_role: MemberRole;

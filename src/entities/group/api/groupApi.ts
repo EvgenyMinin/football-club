@@ -135,3 +135,12 @@ export const updatePlayerName = async (userId: string, name: string): Promise<vo
 
   if (error) throw error;
 };
+
+export const mergeProfiles = async (sourceId: string, targetId: string): Promise<void> => {
+  const { error } = await supabase.rpc('merge_profiles', {
+    source_id: sourceId,
+    target_id: targetId,
+  });
+
+  if (error) throw error;
+};
