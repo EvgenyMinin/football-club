@@ -10,32 +10,40 @@ import { JoinGroupForm } from 'features/group/join-group';
 
 import { useGroups, useGroupRole, type GroupSummary } from 'entities/group';
 
-import { CopyButton } from 'shared/ui';
-
-import { GroupSkeleton } from './GroupSkeleton';
-import { PageLoading } from './PageLoading';
+import { CopyButton, Skeleton } from 'shared/ui';
 
 export const GroupsPage = () => {
   const { session, loading } = useSession();
   const { data: groups, isLoading } = useGroups();
-
   const [isDonateOpen, setIsDonateOpen] = useState(false);
 
   if (loading) {
-    return <PageLoading />;
+    return (
+      <div className="mx-auto max-w-3xl space-y-8 px-4 py-8">
+        <header className="flex items-center justify-between">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-9 w-24" />
+        </header>
+        <div className="space-y-2">
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full" />
+        </div>
+        <div className="grid gap-6 md:grid-cols-2">
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </div>
+    );
   }
 
   if (!session) return <Navigate to="/login" replace />;
 
   return (
-    // Добавили min-h-screen и flex flex-col, чтобы растянуть страницу на весь экран
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 py-8">
-      {/* Верхняя часть: шапка и список групп */}
       <div className="space-y-8">
         <header className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-slate-100">Мои группы</h1>
+
           <div className="flex items-center gap-3">
-            {/* Кнопка поддержки */}
             <button
               onClick={() => setIsDonateOpen(true)}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 transition-colors hover:bg-amber-500/20 active:scale-95"
@@ -80,19 +88,18 @@ export const GroupsPage = () => {
         </section>
       </div>
 
-      {/* Форма ввода кода: mt-auto прижимает её к низу экрана */}
-      <div className="mt-auto pt-12">
-        <div className="rounded-xl border border-slate-800 bg-slate-900 p-6 shadow-lg">
-          <JoinGroupForm />
-        </div>
+      <div className="mt-auto pt-12 pb-4">
+        <JoinGroupForm />
       </div>
+
       <DonateModal isOpen={isDonateOpen} onClose={() => setIsDonateOpen(false)} />
     </div>
   );
 };
 
 const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) => {
-  const { role, isOwner } = useGroupRole(group.id, userId);
+  // Достаем isAdmin и isOwner
+  const { role, isAdmin, isOwner } = useGroupRole(group.id, userId);
 
   return (
     <li className="flex flex-col gap-3 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -111,7 +118,8 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
       </div>
 
       <div className="flex flex-wrap items-center gap-4 text-sm text-slate-400">
-        {isOwner && (
+        {/* Ссылки на управление видны админам и владельцам */}
+        {isAdmin && (
           <div className="flex gap-4">
             <Link
               to={`/groups/${group.id}/players`}
@@ -119,16 +127,21 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
             >
               Игроки
             </Link>
-            <Link
-              to={`/groups/${group.id}/members`}
-              className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
-            >
-              Роли
-            </Link>
+
+            {/* Ссылку на Роли видит только Владелец */}
+            {isOwner && (
+              <Link
+                to={`/groups/${group.id}/members`}
+                className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
+              >
+                Роли
+              </Link>
+            )}
           </div>
         )}
 
-        {isOwner && (
+        {/* Код видят админы и владельцы */}
+        {isAdmin && (
           <div className="flex items-center gap-2">
             <span>Код:</span>
             <code className="rounded bg-slate-950 px-2 py-1 font-mono text-slate-200">
@@ -141,3 +154,16 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
     </li>
   );
 };
+
+const GroupSkeleton = () => (
+  <div className="flex flex-col gap-2 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex items-center gap-3">
+      <Skeleton className="h-5 w-32" />
+      <Skeleton className="h-5 w-16 rounded-full" />
+    </div>
+    <div className="flex items-center gap-2">
+      <Skeleton className="h-5 w-28" />
+      <Skeleton className="h-6 w-20" />
+    </div>
+  </div>
+);

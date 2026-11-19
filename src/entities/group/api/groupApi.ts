@@ -9,6 +9,13 @@ export type GroupMemberWithProfile = {
   profile: { name: string } | null;
 };
 
+export type GroupPlayerWithRole = {
+  id: string;
+  name: string;
+  role: MemberRole;
+  is_virtual: boolean;
+};
+
 export const fetchGroups = async (): Promise<GroupSummary[]> => {
   const { data, error } = await supabase
     .from('groups')
@@ -74,12 +81,10 @@ export const updateMemberRole = async (
 };
 
 // Получить всех игроков группы
-export const fetchGroupPlayers = async (
-  groupId: string,
-): Promise<{ id: string; name: string }[]> => {
+export const fetchGroupPlayers = async (groupId: string): Promise<GroupPlayerWithRole[]> => {
   const { data: members, error: membersError } = await supabase
     .from('group_members')
-    .select('user_id')
+    .select('user_id, role')
     .eq('group_id', groupId);
 
   if (membersError) throw membersError;
@@ -88,27 +93,34 @@ export const fetchGroupPlayers = async (
   const userIds = members.map((m) => m.user_id);
   const { data: profiles, error: profilesError } = await supabase
     .from('profiles')
-    .select('id, name')
+    .select('id, name, is_virtual')
     .in('id', userIds);
 
   if (profilesError) throw profilesError;
-  return profiles || [];
+
+  return profiles.map((p) => {
+    const member = members.find((m) => m.user_id === p.id);
+    return {
+      id: p.id,
+      name: p.name,
+      role: member?.role || 'player',
+      is_virtual: p.is_virtual ?? false, // <-- Добавили это поле
+    };
+  });
 };
 
 // Создать нового игрока (без регистрации)
-export const createPlayer = async (
-  groupId: string,
-  name: string,
-): Promise<{ id: string; name: string }> => {
-  // 1. Создаем профиль
+export const createPlayer = async (groupId: string, name: string) => {
+  // 1. Создаем профиль (помечаем как виртуального)
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
-    .insert({ name })
-    .select('id, name')
+    .insert({ name, is_virtual: true })
+    .select('id, name, is_virtual')
     .single();
 
   if (profileError) throw profileError;
 
+  // 2. Добавляем в группу с ролью player
   const { error: memberError } = await supabase
     .from('group_members')
     .insert({ group_id: groupId, user_id: profile.id, role: 'player' });
