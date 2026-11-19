@@ -66,7 +66,6 @@ const PlayerRow = ({
     setIsEditing(false);
   };
 
-  // Владелец может редактировать всех, админ - только виртуальных
   const canEditThisPlayer = isOwner || (isAdmin && player.is_virtual);
 
   if (isEditing) {
@@ -141,7 +140,13 @@ const PlayerRow = ({
   );
 };
 
-export const GroupPlayers = ({ groupId }: { groupId: string }) => {
+export const GroupPlayers = ({
+  groupId,
+  activeTab,
+}: {
+  groupId: string;
+  activeTab: 'real' | 'virtual';
+}) => {
   const { session } = useSession();
   const { data: players, isLoading } = useGroupPlayers(groupId);
   const createPlayer = useCreatePlayer(groupId);
@@ -167,18 +172,27 @@ export const GroupPlayers = ({ groupId }: { groupId: string }) => {
 
   if (isLoading) return <Skeleton className="h-64 w-full" />;
 
+  // Фильтруем игроков по вкладке
+  const filteredPlayers =
+    players?.filter((p) => (activeTab === 'real' ? !p.is_virtual : p.is_virtual)) || [];
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-slate-100">Игроки ({players?.length || 0})</h2>
-        {isAdmin && (
+        <h2 className="text-xl font-bold text-slate-100">
+          {activeTab === 'real' ? 'Реальные игроки' : 'Вирт. игроки'} (
+          {filteredPlayers.length})
+        </h2>
+
+        {/* Добавлять виртуальных игроков можно на любой вкладке, если ты админ */}
+        {isAdmin && activeTab === 'virtual' && (
           <Button variant="secondary" onClick={() => setIsAdding(!isAdding)}>
-            {isAdding ? 'Отмена' : '+ Добавить игрока'}
+            {isAdding ? 'Отмена' : '+ Добавить'}
           </Button>
         )}
       </div>
 
-      {isAdding && isAdmin && (
+      {isAdding && isAdmin && activeTab === 'virtual' && (
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:flex-row sm:items-start"
@@ -194,12 +208,12 @@ export const GroupPlayers = ({ groupId }: { groupId: string }) => {
       )}
 
       <div className="divide-y divide-slate-800/50 rounded-xl border border-slate-800 bg-slate-900">
-        {players?.map((p) => (
+        {filteredPlayers.map((p) => (
           <PlayerRow key={p.id} player={p} groupId={groupId} isAdmin={isAdmin} isOwner={isOwner} />
         ))}
-        {players?.length === 0 && (
+        {filteredPlayers.length === 0 && (
           <div className="p-6 text-center text-slate-400">
-            Список пуст. Добавьте первого игрока.
+            {activeTab === 'real' ? 'Нет реальных игроков.' : 'Нет виртуальных игроков.'}
           </div>
         )}
       </div>
