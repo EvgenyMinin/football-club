@@ -12,21 +12,27 @@ export const MergeProfiles = ({ groupId }: { groupId: string }) => {
   const [sourceId, setSourceId] = useState('');
   const [targetId, setTargetId] = useState('');
 
-  // Стейты для поиска
   const [searchSource, setSearchSource] = useState('');
   const [searchTarget, setSearchTarget] = useState('');
 
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  // Фильтрация списков по поиску
-  const filteredSources = useMemo(() => {
-    if (!players) return [];
-    return players.filter((p) => p.name.toLowerCase().includes(searchSource.toLowerCase()));
+  // Источники: ТОЛЬКО виртуальные
+  const virtualPlayers = useMemo(() => {
+    return (
+      players?.filter(
+        (p) => p.is_virtual && p.name.toLowerCase().includes(searchSource.toLowerCase()),
+      ) || []
+    );
   }, [players, searchSource]);
 
-  const filteredTargets = useMemo(() => {
-    if (!players) return [];
-    return players.filter((p) => p.name.toLowerCase().includes(searchTarget.toLowerCase()));
+  // Цели: ТОЛЬКО реальные
+  const realPlayers = useMemo(() => {
+    return (
+      players?.filter(
+        (p) => !p.is_virtual && p.name.toLowerCase().includes(searchTarget.toLowerCase()),
+      ) || []
+    );
   }, [players, searchTarget]);
 
   if (isLoading) return <Skeleton className="h-40 w-full" />;
@@ -55,25 +61,26 @@ export const MergeProfiles = ({ groupId }: { groupId: string }) => {
       <div>
         <h3 className="text-lg font-bold text-slate-100">Объединение профилей</h3>
         <p className="text-sm text-slate-400">
-          Перенесите всю статистику с виртуального профиля на зарегистрированный.
+          Перенесите всю статистику с виртуального профиля (без email) на реальный
+          (зарегистрированный).
         </p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Левая колонка: Откуда переносим */}
+        {/* Левая колонка: Откуда переносим (Только виртуальные) */}
         <div className="flex flex-col gap-2">
-          <label htmlFor="search-source" className="text-sm font-medium text-slate-300">
-            Кого удалить (откуда берем статы):
+          <label htmlFor="search-source" className="text-sm font-medium text-red-400">
+            Откуда (удалить виртуального):
           </label>
           <Input
             id="search-source"
-            placeholder="Поиск по имени..."
+            placeholder="Поиск виртуального игрока..."
             value={searchSource}
             onChange={(e) => setSearchSource(e.target.value)}
             className="h-10 text-base"
           />
           <div className="flex max-h-[250px] flex-col gap-1 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950/50 p-2">
-            {filteredSources.map((p) => (
+            {virtualPlayers.map((p) => (
               <button
                 key={p.id}
                 onClick={() => setSourceId(p.id)}
@@ -85,31 +92,29 @@ export const MergeProfiles = ({ groupId }: { groupId: string }) => {
                 )}
               >
                 <span className="truncate">{p.name}</span>
-                <span className="text-[10px] uppercase opacity-50">
-                  {p.is_virtual ? 'вирт' : 'реал'}
-                </span>
+                <span className="text-[10px] uppercase opacity-50">вирт</span>
               </button>
             ))}
-            {filteredSources.length === 0 && (
-              <div className="py-4 text-center text-xs text-slate-500">Не найдено</div>
+            {virtualPlayers.length === 0 && (
+              <div className="py-4 text-center text-xs text-slate-500">Нет виртуальных игроков</div>
             )}
           </div>
         </div>
 
-        {/* Правая колонка: Куда переносим */}
+        {/* Правая колонка: Куда переносим (Только реальные) */}
         <div className="flex flex-col gap-2">
-          <label htmlFor="search-target" className="text-sm font-medium text-slate-300">
-            Кому оставить (куда переносим):
+          <label htmlFor="search-target" className="text-sm font-medium text-green-400">
+            Куда (оставить реального):
           </label>
           <Input
             id="search-target"
-            placeholder="Поиск по имени..."
+            placeholder="Поиск реального игрока..."
             value={searchTarget}
             onChange={(e) => setSearchTarget(e.target.value)}
             className="h-10 text-base"
           />
           <div className="flex max-h-[250px] flex-col gap-1 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950/50 p-2">
-            {filteredTargets.map((p) => (
+            {realPlayers.map((p) => (
               <button
                 key={p.id}
                 onClick={() => setTargetId(p.id)}
@@ -122,13 +127,11 @@ export const MergeProfiles = ({ groupId }: { groupId: string }) => {
                 )}
               >
                 <span className="truncate">{p.name}</span>
-                <span className="text-[10px] uppercase opacity-50">
-                  {p.is_virtual ? 'вирт' : 'реал'}
-                </span>
+                <span className="text-[10px] uppercase opacity-50">реал</span>
               </button>
             ))}
-            {filteredTargets.length === 0 && (
-              <div className="py-4 text-center text-xs text-slate-500">Не найдено</div>
+            {realPlayers.length === 0 && (
+              <div className="py-4 text-center text-xs text-slate-500">Нет реальных игроков</div>
             )}
           </div>
         </div>
@@ -138,8 +141,8 @@ export const MergeProfiles = ({ groupId }: { groupId: string }) => {
         {sourcePlayer && targetPlayer ? (
           <>
             Статистика перейдет с{' '}
-            <span className="font-bold text-red-400">{sourcePlayer.name}</span> на{' '}
-            <span className="font-bold text-green-400">{targetPlayer.name}</span>
+            <span className="font-bold text-red-400">{sourcePlayer.name}</span> (вирт) на{' '}
+            <span className="font-bold text-green-400">{targetPlayer.name}</span> (реал)
           </>
         ) : (
           'Выберите профили для объединения'
@@ -161,7 +164,7 @@ export const MergeProfiles = ({ groupId }: { groupId: string }) => {
         onConfirm={handleMerge}
         isLoading={mergeProfiles.isPending}
         title="Объединить профили?"
-        message={`Вся статистика (голы, передачи, матчи) будет перенесена с профиля «${sourcePlayer?.name}» на «${targetPlayer?.name}». Профиль «${sourcePlayer?.name}» будет безвозвратно удален.`}
+        message={`Вся статистика (голы, передачи, матчи) будет перенесена с виртуального профиля «${sourcePlayer?.name}» на реальный аккаунт «${targetPlayer?.name}». Виртуальный профиль «${sourcePlayer?.name}» будет безвозвратно удален.`}
         confirmText="Объединить"
         variant="danger"
         error={mergeProfiles.error?.message}
