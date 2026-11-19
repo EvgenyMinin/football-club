@@ -11,6 +11,7 @@ export const useGroupPlayers = (groupId: string) =>
 
 export const useCreatePlayer = (groupId: string) => {
   const qc = useQueryClient();
+
   return useMutation({
     mutationFn: (name: string) => createPlayer(groupId, name),
     onSuccess: () => {

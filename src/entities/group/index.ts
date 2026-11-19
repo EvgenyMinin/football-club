@@ -1,9 +1,25 @@
+// Модели (Хуки)
 export { useGroups } from './model/useGroups';
 export { useGroupRole } from './model/useGroupRole';
 export type { GroupRoleInfo } from './model/useGroupRole';
-export { fetchGroups, fetchGroupRole } from './api/groupApi';
-export type { GroupSummary } from './api/groupApi';
+
 export { useGroupMembers, useUpdateMemberRole } from './model/useGroupMembers';
-export type { GroupMemberWithProfile } from './api/groupApi';
-export { useCreatePlayer, useGroupPlayers } from './model/useGroupPlayers';
+
+export { useGroupPlayers, useCreatePlayer } from './model/useGroupPlayers';
 export { useUpdatePlayerName } from './model/useUpdatePlayer';
+
+// API функции
+export {
+  fetchGroups,
+  fetchGroupRole,
+  fetchGroupMembers,
+  updateMemberRole,
+  fetchGroupPlayers,
+  createPlayer,
+  updatePlayerName,
+} from './api/groupApi';
+
+// Типы
+export type { GroupSummary } from './api/groupApi';
+export type { GroupMemberWithProfile } from './api/groupApi';
+export type { GroupPlayerWithRole } from './api/groupApi';

@@ -7,6 +7,7 @@ export type ProfileRow = {
   id: string;
   name: string;
   avatar_url: string | null;
+  is_virtual: boolean;
   created_at: string;
 };
 
@@ -89,10 +90,11 @@ export interface Database {
     Tables: {
       profiles: TableDef<
         ProfileRow,
-        Omit<ProfileRow, 'id' | 'created_at' | 'avatar_url'> & {
+        Omit<ProfileRow, 'id' | 'created_at' | 'avatar_url' | 'is_virtual'> & {
           id?: string;
           avatar_url?: string | null;
           created_at?: string;
+          is_virtual?: boolean;
         },
         Partial<ProfileRow>
       >;

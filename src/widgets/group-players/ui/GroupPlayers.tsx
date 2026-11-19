@@ -5,8 +5,17 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-import { useGroupPlayers, useCreatePlayer, useUpdatePlayerName } from 'entities/group';
+import { useSession } from 'app/providers';
 
+import {
+  useGroupPlayers,
+  useCreatePlayer,
+  useUpdatePlayerName,
+  useGroupRole,
+} from 'entities/group';
+
+import type { MemberRole } from 'shared/api/database.types';
+import { cn } from 'shared/lib';
 import { Button, Input, Skeleton } from 'shared/ui';
 
 const playerSchema = z.object({
@@ -14,13 +23,23 @@ const playerSchema = z.object({
 });
 type PlayerInput = z.infer<typeof playerSchema>;
 
-// Компонент строки игрока с возможностью редактирования
+const roleLabels: Record<MemberRole, string> = {
+  owner: 'Владелец',
+  admin: 'Админ',
+  captain: 'Капитан',
+  player: 'Игрок',
+};
+
 const PlayerRow = ({
   player,
   groupId,
+  isAdmin,
+  isOwner,
 }: {
-  player: { id: string; name: string };
+  player: { id: string; name: string; role: MemberRole; is_virtual: boolean };
   groupId: string;
+  isAdmin: boolean;
+  isOwner: boolean;
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const updateName = useUpdatePlayerName(groupId);
@@ -47,17 +66,18 @@ const PlayerRow = ({
     setIsEditing(false);
   };
 
+  // Владелец может редактировать всех, админ - только виртуальных
+  const canEditThisPlayer = isOwner || (isAdmin && player.is_virtual);
+
   if (isEditing) {
     return (
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="flex flex-col gap-2 border-b border-slate-800/50 p-4 last:border-0"
       >
-        <div className="flex items-start gap-2">
-          <div className="flex-1">
-            <Input placeholder="Имя игрока" {...register('name')} />
-            {errors.name && <div className="mt-1 text-xs text-red-400">{errors.name.message}</div>}
-          </div>
+        <div className="flex-1">
+          <Input placeholder="Имя игрока" {...register('name')} />
+          {errors.name && <div className="mt-1 text-xs text-red-400">{errors.name.message}</div>}
         </div>
         <div className="flex gap-2">
           <Button type="submit" isLoading={updateName.isPending} className="flex-1">
@@ -73,40 +93,61 @@ const PlayerRow = ({
 
   return (
     <div className="flex items-center justify-between border-b border-slate-800/50 p-4 last:border-0">
-      <div className="flex items-center gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-400">
+      <div className="flex flex-wrap items-center gap-3">
+        <div
+          className={cn(
+            'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+            player.is_virtual ? 'bg-blue-900/50 text-blue-300' : 'bg-slate-800 text-slate-400',
+          )}
+        >
           {player.name.slice(0, 2).toUpperCase()}
         </div>
+
         <span className="font-medium text-slate-200">{player.name}</span>
+
+        {player.is_virtual && (
+          <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400 uppercase">
+            👻 вирт.
+          </span>
+        )}
+
+        <span className="text-xs text-slate-500">{roleLabels[player.role]}</span>
       </div>
 
-      <button
-        onClick={() => setIsEditing(true)}
-        className="text-slate-500 transition-colors hover:text-slate-200"
-        title="Редактировать имя"
-      >
-        <svg
-          className="h-4 w-4"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-          />
-        </svg>
-      </button>
+      <div className="flex items-center gap-3">
+        {canEditThisPlayer && (
+          <button
+            onClick={() => setIsEditing(true)}
+            className="text-slate-500 transition-colors hover:text-slate-200"
+            title="Редактировать имя"
+          >
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+              />
+            </svg>
+          </button>
+        )}
+      </div>
     </div>
   );
 };
 
 export const GroupPlayers = ({ groupId }: { groupId: string }) => {
+  const { session } = useSession();
   const { data: players, isLoading } = useGroupPlayers(groupId);
   const createPlayer = useCreatePlayer(groupId);
   const [isAdding, setIsAdding] = useState(false);
+
+  const { isAdmin, isOwner } = useGroupRole(groupId, session?.user.id);
 
   const {
     register,
@@ -130,21 +171,23 @@ export const GroupPlayers = ({ groupId }: { groupId: string }) => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-slate-100">Игроки ({players?.length || 0})</h2>
-        <Button variant="secondary" onClick={() => setIsAdding(!isAdding)}>
-          {isAdding ? 'Отмена' : '+ Добавить игрока'}
-        </Button>
+        {isAdmin && (
+          <Button variant="secondary" onClick={() => setIsAdding(!isAdding)}>
+            {isAdding ? 'Отмена' : '+ Добавить игрока'}
+          </Button>
+        )}
       </div>
 
-      {isAdding && (
+      {isAdding && isAdmin && (
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="flex items-start gap-2 rounded-xl border border-slate-800 bg-slate-900 p-4"
+          className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:flex-row sm:items-start"
         >
           <div className="flex-1">
-            <Input placeholder="Имя игрока" {...register('name')} />
+            <Input placeholder="Имя и Фамилия" {...register('name')} />
             {errors.name && <div className="mt-1 text-xs text-red-400">{errors.name.message}</div>}
           </div>
-          <Button type="submit" isLoading={createPlayer.isPending}>
+          <Button type="submit" isLoading={createPlayer.isPending} className="w-full sm:w-auto">
             Сохранить
           </Button>
         </form>
@@ -152,7 +195,7 @@ export const GroupPlayers = ({ groupId }: { groupId: string }) => {
 
       <div className="divide-y divide-slate-800/50 rounded-xl border border-slate-800 bg-slate-900">
         {players?.map((p) => (
-          <PlayerRow key={p.id} player={p} groupId={groupId} />
+          <PlayerRow key={p.id} player={p} groupId={groupId} isAdmin={isAdmin} isOwner={isOwner} />
         ))}
         {players?.length === 0 && (
           <div className="p-6 text-center text-slate-400">
