@@ -7,6 +7,12 @@ interface GroupStatsResponse {
   stats: PlayerMatchStatsRow[];
 }
 
+export type PlayerAward = {
+  month: string;
+  award_type: 'top_scorer' | 'top_assister' | 'top_g_plus_a' | 'top_utility';
+  value: number;
+};
+
 export interface PlayerMatchHistoryItem {
   matchId: string;
   date: string;
@@ -178,4 +184,16 @@ export const fetchPlayerHistory = async (
       .filter((item): item is PlayerMatchHistoryItem => item !== null)
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
   );
+};
+
+export const fetchPlayerAwards = async (groupId: string, userId: string): Promise<PlayerAward[]> => {
+  const { data, error } = await supabase
+    .from('monthly_awards')
+    .select('month, award_type, value')
+    .eq('group_id', groupId)
+    .eq('user_id', userId)
+    .order('month', { ascending: false });
+
+  if (error) throw error;
+  return data || [];
 };

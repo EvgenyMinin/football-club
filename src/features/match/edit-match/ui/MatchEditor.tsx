@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -6,6 +8,7 @@ import {
   usePublishMatch,
   useUpdateStat,
 } from 'entities/match';
+import { useGroupAwards } from 'entities/player-stats';
 import { useSignups } from 'entities/signup';
 
 import type { MatchRow, TrainingRow } from 'shared/api/database.types';
@@ -20,6 +23,20 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
 
   const updateStat = useUpdateStat(match.id);
   const publishMatch = usePublishMatch(match.id);
+
+  // Загружаем награды игроков группы
+  const { data: allAwards } = useGroupAwards(training.group_id);
+
+  // Группируем награды по игрокам (Map<userId, Map<award_type, count>>)
+  const awardsMap = useMemo(() => {
+    const map = new Map<string, Map<string, number>>();
+    allAwards?.forEach((a) => {
+      if (!map.has(a.user_id)) map.set(a.user_id, new Map());
+      const userAwards = map.get(a.user_id)!;
+      userAwards.set(a.award_type, (userAwards.get(a.award_type) || 0) + 1);
+    });
+    return map;
+  }, [allAwards]);
 
   useRealtimeTraining(training.id);
 
@@ -66,7 +83,6 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
     type: 'goals' | 'assists' | 'own_goals',
     delta: number,
   ) => {
-    // Защита на уровне функции (на всякий случай)
     if (match.is_published) return;
 
     const current = getStat(userId);
@@ -119,8 +135,10 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
   const renderPlayerRow = (userId: string, name: string, team: 'A' | 'B' | 'C' | 'D') => {
     const stat = getStat(userId);
     const isUpdating = updateStat.isPending && updateStat.variables?.userId === userId;
-    // Флаг, можно ли редактировать (матч не опубликован)
     const isEditable = !match.is_published;
+
+    // Получаем награды игрока
+    const playerAwards = awardsMap.get(userId);
 
     return (
       <div
@@ -130,10 +148,37 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           isUpdating ? 'pointer-events-none opacity-50' : 'opacity-100',
         )}
       >
-        <span className="truncate pr-2 font-medium text-slate-200 sm:w-1/3 sm:pt-2">{name}</span>
+        <div className="flex min-w-0 items-center gap-2 sm:w-1/3 sm:pt-2">
+          <span className="truncate font-medium text-slate-200">{name}</span>
+
+          {/* Вывод иконок достижений */}
+          {playerAwards && (
+            <div className="flex shrink-0 items-center gap-1 text-[12px]">
+              {playerAwards.has('top_scorer') && (
+                <span title="Лучший бомбардир" className="flex items-center">
+                  ⚽<span className="ml-0.5 text-[9px]">{playerAwards.get('top_scorer')}</span>
+                </span>
+              )}
+              {playerAwards.has('top_assister') && (
+                <span title="Лучший ассистент" className="flex items-center">
+                  🎯<span className="ml-0.5 text-[9px]">{playerAwards.get('top_assister')}</span>
+                </span>
+              )}
+              {playerAwards.has('top_g_plus_a') && (
+                <span title="Лучший по Г+П" className="flex items-center">
+                  ⚡<span className="ml-0.5 text-[9px]">{playerAwards.get('top_g_plus_a')}</span>
+                </span>
+              )}
+              {playerAwards.has('top_utility') && (
+                <span title="Самый полезный" className="flex items-center">
+                  👑<span className="ml-0.5 text-[9px]">{playerAwards.get('top_utility')}</span>
+                </span>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-3 gap-y-2 rounded-lg bg-slate-950/50 p-3 sm:w-2/3">
-          {/* Голы */}
           <span className="text-sm font-medium text-slate-400">Голы ⚽</span>
           {isEditable ? (
             <button
@@ -143,9 +188,8 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
               −
             </button>
           ) : (
-            <div className="h-10 w-10 shrink-0" /> // Пустое место для выравнивания
+            <div className="h-10 w-10 shrink-0" />
           )}
-
           <span
             className={cn(
               'w-6 text-center text-lg font-bold text-slate-100',
@@ -154,7 +198,6 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           >
             {stat.goals}
           </span>
-
           {isEditable ? (
             <button
               onClick={() => handleStatChange(userId, team, 'goals', 1)}
@@ -166,7 +209,6 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
             <div className="h-10 w-10 shrink-0" />
           )}
 
-          {/* Передачи */}
           <span className="text-sm font-medium text-slate-400">Передачи 🅰</span>
           {isEditable ? (
             <button
@@ -178,7 +220,6 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           ) : (
             <div className="h-10 w-10 shrink-0" />
           )}
-
           <span
             className={cn(
               'w-6 text-center text-lg font-bold text-slate-100',
@@ -187,7 +228,6 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           >
             {stat.assists}
           </span>
-
           {isEditable ? (
             <button
               onClick={() => handleStatChange(userId, team, 'assists', 1)}
@@ -199,7 +239,6 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
             <div className="h-10 w-10 shrink-0" />
           )}
 
-          {/* Автоголы */}
           <span className="text-sm font-medium text-slate-400">Автогол 🥅</span>
           {isEditable ? (
             <button
@@ -211,7 +250,6 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           ) : (
             <div className="h-10 w-10 shrink-0" />
           )}
-
           <span
             className={cn(
               'w-6 text-center text-lg font-bold text-slate-100',
@@ -220,7 +258,6 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           >
             {stat.own_goals || 0}
           </span>
-
           {isEditable ? (
             <button
               onClick={() => handleStatChange(userId, team, 'own_goals', 1)}
@@ -291,11 +328,6 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
         >
           {match.is_published ? 'Отменить публикацию (в черновик)' : '✅ Опубликовать результат'}
         </Button>
-        <p className="mt-3 text-xs text-slate-500">
-          {match.is_published
-            ? 'Матч опубликован. Чтобы внести изменения, верните его в черновик.'
-            : 'Опубликованные матчи попадают в общую статистику игроков.'}
-        </p>
       </div>
     </div>
   );
