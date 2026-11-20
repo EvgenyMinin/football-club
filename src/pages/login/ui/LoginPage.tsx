@@ -4,12 +4,13 @@ import { Navigate } from 'react-router-dom';
 
 import { useSession } from 'app/providers';
 
+import { ResetPasswordForm } from 'features/auth/reset-password';
 import { SignInForm } from 'features/auth/sign-in';
 import { SignUpForm } from 'features/auth/sign-up';
 
-import { Button, Skeleton } from 'shared/ui';
+import { Button } from 'shared/ui';
 
-type Mode = 'signin' | 'signup';
+type Mode = 'signin' | 'signup' | 'reset';
 
 export const LoginPage = () => {
   const { session, loading } = useSession();
@@ -17,16 +18,7 @@ export const LoginPage = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4">
-        <div className="w-full max-w-sm space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
-          <Skeleton className="mx-auto h-8 w-3/4" /> {/* Заголовок */}
-          <div className="space-y-4">
-            <Skeleton className="h-10 w-full" /> {/* Поле 1 */}
-            <Skeleton className="h-10 w-full" /> {/* Поле 2 */}
-            <Skeleton className="h-10 w-full" /> {/* Кнопка */}
-          </div>
-        </div>
-      </div>
+      <div className="flex min-h-screen items-center justify-center text-slate-400">Загрузка…</div>
     );
   }
   if (session) return <Navigate to="/groups" replace />;
@@ -34,16 +26,24 @@ export const LoginPage = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4">
       <div className="w-full max-w-sm space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
-        <h1 className="text-center text-2xl font-bold text-slate-100">⚽ Футбольный клуб</h1>
+        <h1 className="text-center text-2xl font-bold text-slate-100">⚽ Футбольные тренировки</h1>
 
-        {mode === 'signin' ? (
+        {mode === 'signin' && (
           <div className="space-y-4">
             <SignInForm />
+            <button
+              onClick={() => setMode('reset')}
+              className="w-full text-center text-sm text-slate-400 hover:text-slate-200"
+            >
+              Забыли пароль?
+            </button>
             <Button variant="secondary" className="w-full" onClick={() => setMode('signup')}>
               Зарегистрироваться
             </Button>
           </div>
-        ) : (
+        )}
+
+        {mode === 'signup' && (
           <div className="space-y-4">
             <SignUpForm />
             <Button variant="secondary" className="w-full" onClick={() => setMode('signin')}>
@@ -51,6 +51,8 @@ export const LoginPage = () => {
             </Button>
           </div>
         )}
+
+        {mode === 'reset' && <ResetPasswordForm onCancel={() => setMode('signin')} />}
       </div>
     </div>
   );
