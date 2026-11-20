@@ -156,22 +156,22 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
             <div className="flex shrink-0 items-center gap-1 text-[12px]">
               {playerAwards.has('top_scorer') && (
                 <span title="Лучший бомбардир" className="flex items-center">
-                  ⚽<span className="ml-0.5 text-[9px]">{playerAwards.get('top_scorer')}</span>
+                  ⚽<span className="ml-0.5">{playerAwards.get('top_scorer')}</span>
                 </span>
               )}
               {playerAwards.has('top_assister') && (
                 <span title="Лучший ассистент" className="flex items-center">
-                  🎯<span className="ml-0.5 text-[9px]">{playerAwards.get('top_assister')}</span>
+                  🎯<span className="ml-0.5">{playerAwards.get('top_assister')}</span>
                 </span>
               )}
               {playerAwards.has('top_g_plus_a') && (
                 <span title="Лучший по Г+П" className="flex items-center">
-                  ⚡<span className="ml-0.5 text-[9px]">{playerAwards.get('top_g_plus_a')}</span>
+                  ⚡<span className="ml-0.5">{playerAwards.get('top_g_plus_a')}</span>
                 </span>
               )}
               {playerAwards.has('top_utility') && (
                 <span title="Самый полезный" className="flex items-center">
-                  👑<span className="ml-0.5 text-[9px]">{playerAwards.get('top_utility')}</span>
+                  👑<span className="ml-0.5">{playerAwards.get('top_utility')}</span>
                 </span>
               )}
             </div>

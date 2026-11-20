@@ -19,6 +19,8 @@ export {
   createPlayer,
   updatePlayerName,
 } from './api/groupApi';
+export { updateProfileName } from './api/updateProfileName';
+export { uploadAvatar } from './api/uploadAvatarApi';
 
 // Типы
 export type { GroupSummary } from './api/groupApi';
