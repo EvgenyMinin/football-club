@@ -10,11 +10,12 @@ interface ConfirmModalProps {
   onConfirm: () => void;
   title: string;
   message: string;
-  variant?: 'danger' | 'primary' | 'secondary';
   confirmText?: string;
   cancelText?: string;
   isLoading?: boolean;
   error?: string | null;
+  variant?: 'danger' | 'primary';
+  hideCancel?: boolean; // <-- Добавили новый пропс
 }
 
 export const ConfirmModal = ({
@@ -28,8 +29,8 @@ export const ConfirmModal = ({
   isLoading = false,
   error,
   variant = 'danger',
+  hideCancel = false, // <-- По умолчанию false
 }: ConfirmModalProps) => {
-  // Закрытие по нажатию на Esc
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen && !isLoading) onClose();
@@ -38,7 +39,6 @@ export const ConfirmModal = ({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isLoading, onClose]);
 
-  // Блокировка скролла body, пока модалка открыта
   useEffect(() => {
     if (isOpen) document.body.style.overflow = 'hidden';
     else document.body.style.overflow = 'unset';
@@ -51,18 +51,16 @@ export const ConfirmModal = ({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      {/* Затемнение фона */}
       <div
         className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity"
         onClick={() => !isLoading && onClose()}
         aria-hidden="true"
       />
 
-      {/* Сама модалка */}
       <div
         role="dialog"
         aria-modal="true"
-        className="animate-in fade-in zoom-in-95 relative w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl duration-200"
+        className="relative w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl"
       >
         <h3 className="mb-2 text-lg font-bold text-slate-100">{title}</h3>
         <p className="mb-6 text-sm text-slate-400">{message}</p>
@@ -72,10 +70,18 @@ export const ConfirmModal = ({
         )}
 
         <div className="flex justify-end gap-3">
-          <Button variant="secondary" onClick={onClose} disabled={isLoading}>
-            {cancelText}
-          </Button>
-          <Button variant={variant} onClick={onConfirm} isLoading={isLoading}>
+          {/* Показываем кнопку отмены только если hideCancel === false */}
+          {!hideCancel && (
+            <Button variant="secondary" onClick={onClose} disabled={isLoading}>
+              {cancelText}
+            </Button>
+          )}
+          <Button
+            variant={variant}
+            onClick={onConfirm}
+            isLoading={isLoading}
+            className={hideCancel ? 'w-full' : ''}
+          >
             {confirmText}
           </Button>
         </div>
