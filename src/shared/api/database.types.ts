@@ -85,6 +85,16 @@ type TableDef<Row, Insert, Update> = {
   Relationships: [];
 };
 
+export type MonthlyAwardRow = {
+  id: string;
+  group_id: string;
+  user_id: string;
+  month: string;
+  award_type: 'top_scorer' | 'top_assister' | 'top_g_plus_a' | 'top_utility';
+  value: number;
+  created_at: string;
+};
+
 export interface Database {
   public: {
     Tables: {
@@ -169,6 +179,14 @@ export interface Database {
           assists?: number;
         },
         Partial<PlayerMatchStatsRow>
+      >;
+      monthly_awards: TableDef<
+        MonthlyAwardRow,
+        Omit<MonthlyAwardRow, 'id' | 'created_at'> & {
+          id?: string;
+          created_at?: string;
+        },
+        Partial<MonthlyAwardRow>
       >;
     };
     Views: Record<string, never>;

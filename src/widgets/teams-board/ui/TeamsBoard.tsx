@@ -4,7 +4,7 @@ import { useSession } from 'app/providers';
 
 import { useGroupPlayers, useGroupRole } from 'entities/group';
 import { useMatches, useTrainingStats } from 'entities/match';
-import { useGroupStats } from 'entities/player-stats';
+import { useGroupAwards, useGroupStats } from 'entities/player-stats';
 import {
   useAdminAddSignupsBulk,
   useAdminRemoveSignup,
@@ -39,6 +39,9 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   const { data: stats } = useTrainingStats(training.id);
 
   const { isAdmin, canManageTeams } = useGroupRole(training.group_id, session?.user.id);
+
+  // награды
+  const { data: allAwards } = useGroupAwards(training.group_id);
 
   // Мутации
   const { mutate: updateTeam } = useUpdateTeam(training.id);
@@ -105,6 +108,17 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
 
     return utils;
   }, [matches, stats]);
+
+  // 3. Группируем награды по игрокам: Map<userId, Map<award_type, count>>
+  const awardsMap = useMemo(() => {
+    const map = new Map<string, Map<string, number>>();
+    allAwards?.forEach((a) => {
+      if (!map.has(a.user_id)) map.set(a.user_id, new Map());
+      const userAwards = map.get(a.user_id)!;
+      userAwards.set(a.award_type, (userAwards.get(a.award_type) || 0) + 1);
+    });
+    return map;
+  }, [allAwards]);
 
   // Сначала считаем данные (до early return)
   const goingSignups = signups?.filter((s) => s.status === 'going') || [];
@@ -201,6 +215,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   const renderPlayerChip = (userId: string, name: string, team: string | null) => {
     const overall = overallUtilities.get(userId) || 0;
     const sessionUtility = sessionUtilities.get(userId) || 0;
+    const playerAwards = awardsMap.get(userId);
     const prev = overall - sessionUtility; // Рейтинг ДО сбора
 
     return (
@@ -212,6 +227,35 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
           <span className="truncate font-semibold text-slate-200" title={name}>
             {name}
           </span>
+
+          {/* Вывод иконок и количества */}
+          {playerAwards && (
+            <div className="flex shrink-0 items-center gap-1 text-[11px]">
+              {playerAwards.has('top_scorer') && (
+                <span title="Лучший бомбардир" className="flex items-center">
+                  ⚽<span className="ml-0.5">{playerAwards.get('top_scorer')}</span>
+                </span>
+              )}
+              {playerAwards.has('top_assister') && (
+                <span title="Лучший ассистент" className="flex items-center">
+                  🎯
+                  <span className="ml-0.5">{playerAwards.get('top_assister')}</span>
+                </span>
+              )}
+              {playerAwards.has('top_g_plus_a') && (
+                <span title="Лучший по Г+П" className="flex items-center">
+                  ⚡<span className="ml-0.5">{playerAwards.get('top_g_plus_a')}</span>
+                </span>
+              )}
+              {playerAwards.has('top_utility') && (
+                <span title="Самый полезный" className="flex items-center">
+                  👑
+                  <span className="ml-0.5">{playerAwards.get('top_utility')}</span>
+                </span>
+              )}
+            </div>
+          )}
+
           <div className="flex items-center gap-2">
             {isPast && sessionUtility !== 0 ? (
               <div className="flex items-center gap-1" title="Было → Стало">
@@ -458,20 +502,51 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
             />
 
             <div className="mt-2 flex max-h-[400px] flex-col gap-2 overflow-y-auto pr-1">
-              {availablePlayers.map((p) => (
-                <label
-                  key={p.id}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-700 bg-slate-800/50 p-3 text-base transition-colors hover:bg-slate-700"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedPlayers.includes(p.id)}
-                    onChange={() => togglePlayerSelection(p.id)}
-                    className="h-5 w-5 shrink-0 rounded border-slate-500 bg-slate-700 text-green-600 focus:ring-green-500 focus:ring-offset-slate-900"
-                  />
-                  <span className="truncate font-medium text-slate-200">{p.name}</span>
-                </label>
-              ))}
+              {availablePlayers.map((p) => {
+                const playerAwards = awardsMap.get(p.id);
+
+                return (
+                  <label
+                    key={p.id}
+                    className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-700 bg-slate-800/50 p-3 text-base transition-colors hover:bg-slate-700"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedPlayers.includes(p.id)}
+                      onChange={() => togglePlayerSelection(p.id)}
+                      className="h-5 w-5 shrink-0 rounded border-slate-500 bg-slate-700 text-green-600 focus:ring-green-500 focus:ring-offset-slate-900"
+                    />
+                    <span className="truncate font-medium text-slate-200">{p.name}</span>
+
+                    {playerAwards && (
+                      <div className="flex shrink-0 items-center gap-1.5 text-xs">
+                        {playerAwards.has('top_scorer') && (
+                          <span className="flex items-center">
+                            ⚽<span className="ml-0.5">{playerAwards.get('top_scorer')}</span>
+                          </span>
+                        )}
+                        {playerAwards.has('top_assister') && (
+                          <span className="flex items-center">
+                            🎯
+                            <span className="ml-0.5">{playerAwards.get('top_assister')}</span>
+                          </span>
+                        )}
+                        {playerAwards.has('top_g_plus_a') && (
+                          <span className="flex items-center">
+                            ⚡<span className="ml-0.5">{playerAwards.get('top_g_plus_a')}</span>
+                          </span>
+                        )}
+                        {playerAwards.has('top_utility') && (
+                          <span className="flex items-center">
+                            👑
+                            <span className="ml-0.5">{playerAwards.get('top_utility')}</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </label>
+                );
+              })}
               {availablePlayers.length === 0 && (
                 <div className="py-4 text-center text-sm text-slate-500">
                   {searchQuery ? 'Не найдено' : 'Все добавлены'}
