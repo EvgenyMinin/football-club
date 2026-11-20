@@ -186,7 +186,10 @@ export const fetchPlayerHistory = async (
   );
 };
 
-export const fetchPlayerAwards = async (groupId: string, userId: string): Promise<PlayerAward[]> => {
+export const fetchPlayerAwards = async (
+  groupId: string,
+  userId: string,
+): Promise<PlayerAward[]> => {
   const { data, error } = await supabase
     .from('monthly_awards')
     .select('month, award_type, value')
