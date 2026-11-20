@@ -8,10 +8,10 @@ export const usePlayerProfile = (groupId: string, userId: string) =>
   useQuery({
     queryKey: ['group', groupId, 'player', userId],
     queryFn: async () => {
-      // 1. Получаем имя игрока
+      // 1. Получаем имя и аватарку
       const { data: profile } = await supabase
         .from('profiles')
-        .select('name')
+        .select('name, avatar_url')
         .eq('id', userId)
         .single();
 
@@ -20,6 +20,7 @@ export const usePlayerProfile = (groupId: string, userId: string) =>
 
       return {
         name: profile?.name || 'Игрок',
+        avatar_url: profile?.avatar_url || null,
         history,
       };
     },

@@ -1,11 +1,15 @@
+import { useState } from 'react';
+
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { useSession } from 'app/providers';
 
-import { usePlayerAwards, usePlayerProfile } from 'entities/player-stats';
+import { EditProfileModal } from 'features/profile/edit-profile';
+
+import { usePlayerProfile, usePlayerAwards } from 'entities/player-stats';
 
 import { cn, pluralize } from 'shared/lib';
-import { Skeleton } from 'shared/ui';
+import { Button, Skeleton } from 'shared/ui';
 
 export const PlayerPage = () => {
   const { groupId, userId } = useParams<{ groupId: string; userId: string }>();
@@ -15,6 +19,10 @@ export const PlayerPage = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  const isMyProfile = session?.user.id === userId;
 
   if (authLoading) return null;
   if (!session) return <Navigate to="/login" replace />;
@@ -52,12 +60,11 @@ export const PlayerPage = () => {
     return sum + diff + m.goals + m.assists - m.ownGoals;
   }, 0);
 
-  // Берем последние 8 матчей для формы
   const last8Matches = data.history.slice(0, 8);
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-8">
-      <header className="flex items-center gap-4">
+      <header className="flex items-center justify-between gap-4">
         <button
           onClick={() => navigate(-1)}
           className="text-sm text-slate-400 transition-colors hover:text-slate-200"
@@ -66,13 +73,27 @@ export const PlayerPage = () => {
         </button>
       </header>
 
-      {/* Шапка профиля */}
-      <div className="flex flex-col items-center gap-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center sm:flex-row sm:items-start sm:text-left">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-slate-800 text-2xl font-bold text-slate-400">
-          {data.name.slice(0, 2).toUpperCase()}
+      <div className="relative flex flex-col items-center gap-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
+        {isMyProfile && (
+          <Button
+            variant="secondary"
+            onClick={() => setIsEditModalOpen(true)}
+            className="absolute top-4 right-4 h-9 w-9 !p-0"
+          >
+            ✏️
+          </Button>
+        )}
+
+        <div className="flex h-30 w-30 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-2xl font-bold text-slate-400">
+          {data.avatar_url ? (
+            <img src={data.avatar_url} alt={data.name} className="h-full w-full object-cover" />
+          ) : (
+            data.name.slice(0, 2).toUpperCase()
+          )}
         </div>
+
         <div>
-          <h1 className="text-3xl font-bold text-slate-100">{data.name}</h1>
+          <h1 className="text-2xl font-bold text-slate-100">{data.name}</h1>
           <p className="mt-1 text-slate-400">
             {pluralize(totalGames, ['матч', 'матча', 'матчей'])} ·{' '}
             {pluralize(totalWins, ['победа', 'победы', 'побед'])} · {winRate}% побед
@@ -80,15 +101,12 @@ export const PlayerPage = () => {
         </div>
       </div>
 
-      {/* Блок Формы (квадратики без рамки и заголовка) */}
       {last8Matches.length > 0 && (
         <div className="flex flex-wrap justify-center gap-1.5 px-2 sm:gap-2">
           {last8Matches.map((match) => (
             <div
               key={match.matchId}
               className={cn(
-                // Уменьшили до 7x7 (28px на мобильных), чтобы все 8 влезали в один ряд
-                // На sm (планшет/ПК) возвращаем 8x8 (32px)
                 'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[11px] font-bold text-white shadow-sm sm:h-8 sm:w-8 sm:text-xs',
                 match.result === 'win'
                   ? 'bg-green-600'
@@ -103,7 +121,6 @@ export const PlayerPage = () => {
         </div>
       )}
 
-      {/* Блок с цифрами статистики */}
       <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-5">
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
           <div className="text-xs text-slate-400">Голы</div>
@@ -118,9 +135,7 @@ export const PlayerPage = () => {
           <div className="mt-1 text-2xl font-bold text-amber-400">{totalGoalContributions}</div>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-          <div className="text-xs text-slate-400" title="Забитые в свои ворота">
-            Автоголы
-          </div>
+          <div className="text-xs text-slate-400">Автоголы</div>
           <div className="mt-1 text-2xl font-bold text-red-400">{totalOwnGoals}</div>
         </div>
         <div className="col-span-2 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:col-span-1">
@@ -151,7 +166,6 @@ export const PlayerPage = () => {
               const typeAwards = awards.filter((a) => a.award_type === type);
               if (typeAwards.length === 0) return null;
 
-              // Настраиваем цвет, фон и иконку для каждой награды
               let icon, label, colorClass, bgClass;
               if (type === 'top_scorer') {
                 icon = '⚽';
@@ -194,7 +208,6 @@ export const PlayerPage = () => {
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-center justify-between gap-2">
                       <span className={cn('text-sm font-medium', colorClass)}>{label}</span>
-                      {/* Вернули прежний янтарный стиль для счетчика */}
                       <span className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-400">
                         ×{typeAwards.length}
                       </span>
@@ -202,7 +215,7 @@ export const PlayerPage = () => {
 
                     <div className="mt-1.5 flex flex-col gap-0.5">
                       {sortedAwards.map((a) => (
-                        <span key={a.month} className="text-sm text-slate-500">
+                        <span key={a.month} className="text-xs text-slate-500">
                           {a.month} <span className="text-slate-400">({a.value})</span>
                         </span>
                       ))}
@@ -213,6 +226,17 @@ export const PlayerPage = () => {
             })}
           </div>
         </div>
+      )}
+
+      {/* Модалка редактирования */}
+      {isMyProfile && (
+        <EditProfileModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          userId={userId}
+          currentName={data.name}
+          currentAvatarUrl={data.avatar_url}
+        />
       )}
     </div>
   );
