@@ -93,7 +93,7 @@ export const fetchGroupPlayers = async (groupId: string): Promise<GroupPlayerWit
   const userIds = members.map((m) => m.user_id);
   const { data: profiles, error: profilesError } = await supabase
     .from('profiles')
-    .select('id, name, is_virtual')
+    .select('id, name, is_virtual, avatar_url')
     .in('id', userIds);
 
   if (profilesError) throw profilesError;
@@ -105,6 +105,7 @@ export const fetchGroupPlayers = async (groupId: string): Promise<GroupPlayerWit
       name: p.name,
       role: member?.role || 'player',
       is_virtual: p.is_virtual ?? false, // <-- Добавили это поле
+      avatar_url: p.avatar_url || null,
     };
   });
 };
