@@ -7,6 +7,8 @@ import { z } from 'zod';
 
 import { useSession } from 'app/providers';
 
+import { AvatarUploader } from 'features/profile/upload-avatar';
+
 import {
   useGroupPlayers,
   useCreatePlayer,
@@ -15,7 +17,6 @@ import {
 } from 'entities/group';
 
 import type { MemberRole } from 'shared/api/database.types';
-import { cn } from 'shared/lib';
 import { Button, Input, Skeleton } from 'shared/ui';
 
 const playerSchema = z.object({
@@ -36,7 +37,13 @@ const PlayerRow = ({
   isAdmin,
   isOwner,
 }: {
-  player: { id: string; name: string; role: MemberRole; is_virtual: boolean };
+  player: {
+    id: string;
+    name: string;
+    role: MemberRole;
+    is_virtual: boolean;
+    avatar_url?: string | null;
+  };
   groupId: string;
   isAdmin: boolean;
   isOwner: boolean;
@@ -72,12 +79,29 @@ const PlayerRow = ({
     return (
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-2 border-b border-slate-800/50 p-4 last:border-0"
+        className="flex flex-col gap-4 border-b border-slate-800/50 p-4 last:border-0"
       >
-        <div className="flex-1">
-          <Input placeholder="Имя игрока" {...register('name')} />
-          {errors.name && <div className="mt-1 text-xs text-red-400">{errors.name.message}</div>}
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-sm font-bold text-slate-400">
+            {player.avatar_url ? (
+              <img
+                src={player.avatar_url}
+                alt={player.name}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              player.name.slice(0, 2).toUpperCase()
+            )}
+          </div>
+
+          <div className="flex-1">
+            <Input placeholder="Имя игрока" {...register('name')} />
+            {errors.name && <div className="mt-1 text-xs text-red-400">{errors.name.message}</div>}
+          </div>
         </div>
+
+        <AvatarUploader userId={player.id} />
+
         <div className="flex gap-2">
           <Button type="submit" isLoading={updateName.isPending} className="flex-1">
             Сохранить
@@ -93,13 +117,14 @@ const PlayerRow = ({
   return (
     <div className="flex items-center justify-between border-b border-slate-800/50 p-4 last:border-0">
       <div className="flex flex-wrap items-center gap-3">
-        <div
-          className={cn(
-            'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold',
-            player.is_virtual ? 'bg-blue-900/50 text-blue-300' : 'bg-slate-800 text-slate-400',
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-xs font-bold text-slate-400">
+          {player.avatar_url ? (
+            <img src={player.avatar_url} alt={player.name} className="h-full w-full object-cover" />
+          ) : player.is_virtual ? (
+            <span className="text-blue-300">{player.name.slice(0, 2).toUpperCase()}</span>
+          ) : (
+            player.name.slice(0, 2).toUpperCase()
           )}
-        >
-          {player.name.slice(0, 2).toUpperCase()}
         </div>
 
         <span className="font-medium text-slate-200">{player.name}</span>
@@ -118,7 +143,7 @@ const PlayerRow = ({
           <button
             onClick={() => setIsEditing(true)}
             className="text-slate-500 transition-colors hover:text-slate-200"
-            title="Редактировать имя"
+            title="Редактировать"
           >
             <svg
               className="h-4 w-4"
