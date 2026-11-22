@@ -183,8 +183,8 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
 
           <h4 className="text-base font-bold text-slate-200">Доступ ограничен</h4>
           <p className="mt-1 text-sm text-slate-400">
-            Голосование за MVP доступно только участникам сбора. Итоги появятся здесь после
-            закрытия голосования.
+            Голосование за MVP доступно только участникам сбора. Итоги появятся здесь после закрытия
+            голосования.
           </p>
         </div>
       )}

@@ -17,7 +17,6 @@ import { useCompleteTraining, useTraining } from 'entities/training';
 import { formatDate, isPastDate } from 'shared/lib';
 import { Button, ConfirmModal, Skeleton, Tabs } from 'shared/ui';
 
-
 // Типы для вкладок
 type CompletedTab = 'voting' | 'stats' | 'teams' | 'matches';
 type ActiveTab = 'teams' | 'matches';
