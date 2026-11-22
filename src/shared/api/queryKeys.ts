@@ -7,6 +7,8 @@ export const qk = {
     all: ['group'] as const,
     list: () => [...qk.group.all, 'list'] as const,
     role: (groupId: string, userId: string) => [...qk.group.all, groupId, 'role', userId] as const,
+    stats: (groupId: string, startDate?: string, endDate?: string) =>
+      [...qk.group.all, groupId, 'stats', { startDate, endDate }] as const,
   },
   training: {
     all: ['training'] as const,

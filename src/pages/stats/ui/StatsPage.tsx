@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { Link, Navigate, useParams } from 'react-router-dom';
 
@@ -9,6 +9,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table';
+import dayjs from 'dayjs';
 
 import { useSession } from 'app/providers';
 
@@ -17,12 +18,38 @@ import { getPlayerStatsColumns } from 'entities/player-stats/model/columns';
 
 import { Skeleton } from 'shared/ui';
 
+type Period = 'all' | 'current_month' | 'custom_month';
+
 export const StatsPage = () => {
   const { groupId } = useParams<{ groupId: string }>();
   const { session, loading: authLoading } = useSession();
-  const { data: stats, isLoading } = useGroupStats(groupId!);
 
   const [sorting, setSorting] = useState<SortingState>([{ id: 'utility', desc: true }]);
+
+  // Стейты для фильтрации
+  const [period, setPeriod] = useState<Period>('current_month');
+  const [selectedMonth, setSelectedMonth] = useState(dayjs().format('YYYY-MM'));
+
+  // Вычисляем даты на основе выбранного периода
+  const { startDate, endDate } = useMemo(() => {
+    if (period === 'current_month') {
+      return {
+        startDate: dayjs().startOf('month').format('YYYY-MM-DD'),
+        endDate: dayjs().endOf('month').format('YYYY-MM-DD'),
+      };
+    }
+    if (period === 'custom_month') {
+      const d = dayjs(selectedMonth);
+      return {
+        startDate: d.startOf('month').format('YYYY-MM-DD'),
+        endDate: d.endOf('month').format('YYYY-MM-DD'),
+      };
+    }
+    return { startDate: undefined, endDate: undefined };
+  }, [period, selectedMonth]);
+
+  // Передаем даты в хук
+  const { data: stats, isLoading } = useGroupStats(groupId!, startDate, endDate);
 
   const table = useReactTable({
     data: stats || [],
@@ -33,13 +60,35 @@ export const StatsPage = () => {
     getSortedRowModel: getSortedRowModel(),
   });
 
+  // Генерируем последние 12 месяцев для выпадающего списка
+  const recentMonths = useMemo(() => {
+    const months = [];
+    // Начальная точка: 1 ноября 2026
+    let current = dayjs('2026-11-01');
+    // Конечная точка: текущий месяц
+    const end = dayjs().endOf('month');
+
+    // Идем от старого к новому, пока не дойдем до текущего месяца
+    while (current.isBefore(end)) {
+      months.push({
+        value: current.format('YYYY-MM'),
+        label: current.format('MMMM YYYY'), // Например: Ноябрь 2026
+      });
+      current = current.add(1, 'month');
+    }
+
+    // Возвращаем в обратном порядке (чтобы сверху были самые свежие месяцы)
+    return months.reverse();
+  }, []);
+
   if (authLoading) return null;
   if (!session) return <Navigate to="/login" replace />;
   if (!groupId) return <Navigate to="/groups" replace />;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <header className="space-y-4">
+        {/* Верхняя строка: Назад и Заголовок */}
         <div className="flex items-center gap-4">
           <Link
             to={`/groups/${groupId}/trainings`}
@@ -49,8 +98,61 @@ export const StatsPage = () => {
           </Link>
           <h1 className="text-2xl font-bold text-slate-100">Зал славы</h1>
         </div>
-        <div className="text-sm text-slate-400">Нажмите на заголовок столбца для сортировки</div>
+
+        {/* Нижняя строка: Фильтры */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Переключатель периодов */}
+            <div className="flex rounded-lg border border-slate-700 bg-slate-800 p-1">
+              {/* Сначала Текущий месяц */}
+              <button
+                onClick={() => setPeriod('current_month')}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  period === 'current_month'
+                    ? 'bg-green-600 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Текущий месяц
+              </button>
+              {/* Потом За всё время */}
+              <button
+                onClick={() => setPeriod('all')}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  period === 'all'
+                    ? 'bg-slate-600 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                За всё время
+              </button>
+            </div>
+
+            {/* Выбор конкретного месяца */}
+            <select
+              value={period === 'custom_month' ? selectedMonth : ''}
+              onChange={(e) => {
+                setSelectedMonth(e.target.value);
+                setPeriod('custom_month');
+              }}
+              className={`rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-200 focus:border-green-500 focus:outline-none ${
+                period === 'custom_month' ? 'ring-1 ring-green-500' : ''
+              }`}
+            >
+              <option value="" disabled>
+                Выбрать месяц...
+              </option>
+              {recentMonths.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </header>
+
+      <div className="text-sm text-slate-400">Нажмите на заголовок столбца для сортировки</div>
 
       {isLoading ? (
         <div className="space-y-2">
@@ -61,11 +163,12 @@ export const StatsPage = () => {
         </div>
       ) : table.getRowModel().rows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-700 p-8 text-center text-slate-400">
-          Статистика появится после того, как будут опубликованы первые матчи.
+          За выбранный период статистики нет. Попробуйте выбрать другой месяц.
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
           <table className="w-full min-w-[650px] text-left text-sm text-slate-300 sm:text-base">
+            {/* ... (код таблицы остается без изменений, как в вашем файле) ... */}
             <thead className="bg-slate-950/50 text-xs text-slate-400 uppercase sm:text-sm">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
@@ -83,9 +186,7 @@ export const StatsPage = () => {
                       }`}
                     >
                       <div
-                        className={`flex items-center gap-1 ${
-                          index === 0 ? 'justify-start' : 'justify-center'
-                        }`}
+                        className={`flex items-center gap-1 ${index === 0 ? 'justify-start' : 'justify-center'}`}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
                         {{ asc: ' 🔼', desc: ' 🔽' }[header.column.getIsSorted() as string] ?? null}
