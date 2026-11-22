@@ -18,7 +18,7 @@ export const TrainingsHistoryPage = () => {
   if (!session) return <Navigate to="/login" replace />;
   if (!groupId) return <Navigate to="/groups" replace />;
 
-  // Берем только прошедшие тренировки
+  // Берем только прошедшие сборы
   const pastTrainings = trainings?.filter((t) => isPastDate(t.date)) || [];
 
   return (
@@ -28,9 +28,9 @@ export const TrainingsHistoryPage = () => {
           to={`/groups/${groupId}/trainings`}
           className="text-sm text-slate-400 hover:text-slate-200"
         >
-          ← Назад к тренировкам
+          ← Назад к сборам
         </Link>
-        <h1 className="text-2xl font-bold text-slate-100">История тренировок</h1>
+        <h1 className="text-2xl font-bold text-slate-100">История сборов</h1>
       </header>
 
       <section>
@@ -42,7 +42,7 @@ export const TrainingsHistoryPage = () => {
         ) : (
           <TrainingList
             trainings={pastTrainings}
-            emptyText="История пока пуста. Сыграйте первую тренировку!"
+            emptyText="История пока пуста. Сыграйте первый сбор!"
           />
         )}
       </section>

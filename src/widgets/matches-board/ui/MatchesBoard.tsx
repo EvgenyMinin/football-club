@@ -110,7 +110,7 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
         </div>
       ) : (
         <div className="rounded-xl border border-dashed border-slate-700 p-6 text-center text-slate-400">
-          На этой тренировке еще не было матчей.
+          На этом сборе еще не было матчей.
         </div>
       )}
 

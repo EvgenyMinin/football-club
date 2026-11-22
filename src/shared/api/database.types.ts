@@ -26,6 +26,14 @@ export type GroupMemberRow = {
   joined_at: string;
 };
 
+export type TrainingMvpVoteRow = {
+  id: string;
+  training_id: string;
+  voter_id: string;
+  candidate_id: string;
+  created_at: string;
+};
+
 export type TrainingRow = {
   id: string;
   group_id: string;
@@ -39,6 +47,8 @@ export type TrainingRow = {
   team_c_name: string;
   team_d_name: string;
   is_completed: boolean;
+  updated_at: string;
+  completed_at: string | null;
 };
 
 export type SignupRow = {
@@ -151,6 +161,14 @@ export interface Database {
           is_completed?: boolean;
         },
         Partial<TrainingRow>
+      >;
+      training_mvp_votes: TableDef<
+        TrainingMvpVoteRow,
+        Omit<TrainingMvpVoteRow, 'id' | 'created_at'> & {
+          id?: string;
+          created_at?: string;
+        },
+        Partial<TrainingMvpVoteRow>
       >;
       training_signups: TableDef<
         SignupRow,

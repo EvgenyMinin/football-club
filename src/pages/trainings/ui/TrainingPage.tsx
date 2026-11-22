@@ -22,7 +22,7 @@ export const TrainingsPage = () => {
   if (!session) return <Navigate to="/login" replace />;
   if (!groupId) return <Navigate to="/groups" replace />;
 
-  // Берем только предстоящие тренировки
+  // Берем только предстоящие сборы
   const upcomingTrainings = trainings?.filter((t) => !isPastDate(t.date)) || [];
 
   return (
@@ -32,7 +32,7 @@ export const TrainingsPage = () => {
           <Link to="/groups" className="text-sm text-slate-400 hover:text-slate-200">
             ← Назад к группам
           </Link>
-          <h1 className="text-2xl font-bold text-slate-100">Тренировки</h1>
+          <h1 className="text-2xl font-bold text-slate-100">Сборы</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -112,7 +112,7 @@ export const TrainingsPage = () => {
           ) : (
             <TrainingList
               trainings={upcomingTrainings}
-              emptyText="Нет предстоящих тренировок. Создайте новую или загляните в Историю."
+              emptyText="Нет предстоящих сборов. Создайте новый или загляните в Историю."
             />
           )}
         </section>

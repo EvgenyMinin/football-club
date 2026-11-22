@@ -23,7 +23,7 @@ export const useRealtimeTraining = (trainingId: string, onUpdate?: () => void) =
         { event: '*', schema: 'public', table: 'matches', filter: `training_id=eq.${trainingId}` },
         () => {
           qc.invalidateQueries({ queryKey: ['match'] });
-          qc.invalidateQueries({ queryKey: qk.training.all }); // <-- Обновляем данные тренировки
+          qc.invalidateQueries({ queryKey: qk.training.all }); // <-- Обновляем данные сбора
           if (onUpdateRef.current) onUpdateRef.current();
         },
       )

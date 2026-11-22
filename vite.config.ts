@@ -16,7 +16,7 @@ export default defineConfig({
       manifest: {
         name: 'Football club',
         short_name: 'Футбол', // Короткое имя для иконки на рабочем столе
-        description: 'Запись на тренировки и статистика игроков',
+        description: 'Запись на сборы и статистика игроков',
         theme_color: '#0f172a', // Цвет статус-бара (в тон вашему тёмному дизайну)
         background_color: '#0f172a', // Цвет фона при загрузке (splash screen)
         display: 'standalone', // Открывать как отдельное приложение (без адресной строки)

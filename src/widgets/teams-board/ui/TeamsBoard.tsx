@@ -294,7 +294,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
               <button
                 onClick={() => removeSignup(userId)}
                 className="shrink-0 text-slate-500 hover:text-red-400"
-                title="Убрать с тренировки"
+                title="Убрать со сбора"
               >
                 <svg
                   className="h-4 w-4"

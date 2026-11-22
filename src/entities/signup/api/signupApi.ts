@@ -65,7 +65,7 @@ export const updateSignupTeam = async (
   if (error) throw error;
 };
 
-// Добавить игрока на тренировку (от имени админа)
+// Добавить игрока на сбор (от имени админа)
 export const adminAddSignup = async (trainingId: string, userId: string): Promise<void> => {
   const { error } = await supabase
     .from('training_signups')
@@ -76,7 +76,7 @@ export const adminAddSignup = async (trainingId: string, userId: string): Promis
   if (error) throw error;
 };
 
-// Убрать игрока с тренировки
+// Убрать игрока со сбора
 export const adminRemoveSignup = async (trainingId: string, userId: string): Promise<void> => {
   const { error } = await supabase
     .from('training_signups')

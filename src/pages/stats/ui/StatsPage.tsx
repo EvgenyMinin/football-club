@@ -94,7 +94,7 @@ export const StatsPage = () => {
             to={`/groups/${groupId}/trainings`}
             className="text-sm text-slate-400 hover:text-slate-200"
           >
-            ← Назад к тренировкам
+            ← Назад к сборам
           </Link>
           <h1 className="text-2xl font-bold text-slate-100">Зал славы</h1>
         </div>
