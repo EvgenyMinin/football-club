@@ -30,7 +30,7 @@ export const PlayerPage = () => {
 
   let backText = '← Назад';
   if (location.state?.from === 'trainings') {
-    backText = '← Назад к тренировкам';
+    backText = '← Назад к сборам';
   } else if (location.state?.from === 'stats') {
     backText = '← Назад к статистике';
   }

@@ -10,7 +10,7 @@ export const useDeleteTraining = (groupId: string) => {
   return useMutation({
     mutationFn: deleteTraining,
     onSuccess: () => {
-      // Обновляем список тренировок после удаления
+      // Обновляем список сборов после удаления
       qc.invalidateQueries({ queryKey: qk.training.byGroup(groupId) });
     },
   });

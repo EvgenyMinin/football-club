@@ -5,6 +5,7 @@ import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useSession } from 'app/providers';
 
 import { MatchesBoard } from 'widgets/matches-board';
+import { TrainingMvpVoting } from 'widgets/mvp-voting';
 import { StandingsTable } from 'widgets/standings-table';
 import { TeamsBoard } from 'widgets/teams-board';
 import { TrainingStats } from 'widgets/training-stats';
@@ -15,6 +16,10 @@ import { useCompleteTraining, useTraining } from 'entities/training';
 
 import { formatDate, isPastDate } from 'shared/lib';
 import { Button, ConfirmModal, Skeleton, Tabs } from 'shared/ui';
+
+// Типы для вкладок
+type CompletedTab = 'voting' | 'stats' | 'teams' | 'matches';
+type ActiveTab = 'teams' | 'matches';
 
 export const TrainingDetailPage = () => {
   const { groupId, trainingId } = useParams<{ groupId: string; trainingId: string }>();
@@ -28,13 +33,12 @@ export const TrainingDetailPage = () => {
   const { isAdmin } = useGroupRole(groupId, session?.user.id);
   const completeTraining = useCompleteTraining(trainingId!, groupId!);
 
-  const [activeTab, setActiveTab] = useState<'teams' | 'matches'>(
-    location.state?.activeTab || 'teams',
-  );
+  // Состояние для активных вкладок
+  const [activeTab, setActiveTab] = useState<ActiveTab>(location.state?.activeTab || 'teams');
+  const [completedTab, setCompletedTab] = useState<CompletedTab>('voting');
 
   const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
 
-  // Тренировка считается завершенной, если стоит флаг или дата уже прошла
   const isCompleted = training?.is_completed || (training ? isPastDate(training.date) : false);
 
   const canCompleteTraining =
@@ -55,7 +59,7 @@ export const TrainingDetailPage = () => {
 
   if (!session) return <Navigate to="/login" replace />;
   if (!trainingId || !groupId) return <Navigate to="/groups" replace />;
-  if (!training) return <div className="p-8 text-center text-slate-400">Тренировка не найдена</div>;
+  if (!training) return <div className="p-8 text-center text-slate-400">Сбор не найден</div>;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
@@ -72,43 +76,55 @@ export const TrainingDetailPage = () => {
         </div>
       </header>
 
-      {/* Желтый баннер с кнопкой завершения (появляется, когда все матчи опубликованы) */}
+      {/* Желтый баннер завершения (только для активных) */}
       {canCompleteTraining && (
         <div className="flex items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
           <p className="text-sm text-amber-200">Все матчи опубликованы. Пора подвести итоги!</p>
           <Button variant="primary" onClick={() => setIsCompleteModalOpen(true)}>
-            Завершить тренировку
+            Завершить сбор
           </Button>
         </div>
       )}
 
-      {/* 
-        ЕСЛИ ТРЕНИРОВКА ЗАВЕРШЕНА: 
-        Показываем всё в одну колонку без вкладок 
-      */}
-      {isCompleted && (
-        <div className="space-y-12">
-          {/* 1. Статистика сбора */}
-          {matches && <TrainingStats training={training} matches={matches} />}
+      {/* ЕСЛИ СБОР ЗАВЕРШЕН - ПОКАЗЫВАЕМ 4 ВКЛАДКИ */}
+      {isCompleted ? (
+        <>
+          <Tabs
+            tabs={[
+              { id: 'voting', label: 'MVP' },
+              { id: 'stats', label: 'Статистика' },
+              { id: 'teams', label: 'Составы' },
+              { id: 'matches', label: 'Матчи' },
+            ]}
+            activeTab={completedTab}
+            onChange={(id) => setCompletedTab(id as CompletedTab)}
+          />
 
-          {/* 2. Составы команд (только для чтения) */}
-          <TeamsBoard training={training} />
+          <div className="pt-4">
+            {completedTab === 'voting' && <TrainingMvpVoting training={training} />}
 
-          {/* 3. Матчи и таблица */}
-          {!matchesLoading && !statsLoading && matches && stats && (
-            <>
-              <MatchesBoard training={training} />
-              <StandingsTable training={training} matches={matches} stats={stats} />
-            </>
-          )}
-        </div>
-      )}
+            {completedTab === 'stats' && matches && (
+              <TrainingStats training={training} matches={matches} />
+            )}
 
-      {/* 
-        ЕСЛИ ТРЕНИРОВКА АКТИВНА: 
-        Используем вкладки для удобства 
-      */}
-      {!isCompleted && (
+            {completedTab === 'teams' && <TeamsBoard training={training} />}
+
+            {completedTab === 'matches' && (
+              <>
+                {!matchesLoading && !statsLoading && matches && stats ? (
+                  <div className="space-y-12">
+                    <MatchesBoard training={training} />
+                    <StandingsTable training={training} matches={matches} stats={stats} />
+                  </div>
+                ) : (
+                  <Skeleton className="h-64 w-full" />
+                )}
+              </>
+            )}
+          </div>
+        </>
+      ) : (
+        /* ЕСЛИ АКТИВНА - ОСТАВЛЯЕМ 2 ВКЛАДКИ */
         <>
           <Tabs
             tabs={[
@@ -116,7 +132,7 @@ export const TrainingDetailPage = () => {
               { id: 'matches', label: '⚽ Матчи и таблица' },
             ]}
             activeTab={activeTab}
-            onChange={(id) => setActiveTab(id as 'teams' | 'matches')}
+            onChange={(id) => setActiveTab(id as ActiveTab)}
           />
 
           <div className="pt-2">
@@ -147,7 +163,7 @@ export const TrainingDetailPage = () => {
           })
         }
         isLoading={completeTraining.isPending}
-        title="Завершить тренировку?"
+        title="Завершить сбор?"
         message="Вы уверены, что хотите завершить сбор? После этого состав и матчи будут заблокированы для редактирования, а результаты попадут в историю."
         confirmText="Завершить"
         error={completeTraining.error?.message}

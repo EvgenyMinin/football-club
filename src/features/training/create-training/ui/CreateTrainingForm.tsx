@@ -42,14 +42,14 @@ export const CreateTrainingForm = ({ groupId }: { groupId: string }) => {
       noValidate
       className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-6"
     >
-      <h3 className="text-lg font-semibold text-slate-100">Создать тренировку</h3>
+      <h3 className="text-lg font-semibold text-slate-100">Создать сбор</h3>
 
       <Input placeholder="Название (напр. Вторник, 20:00)" {...register('title')} />
       {errors.title && <div className="text-xs text-red-400">{errors.title.message}</div>}
 
       <div>
         <label htmlFor="training-date" className="mb-1 block text-xs text-slate-400">
-          Дата тренировки
+          Дата сбора
         </label>
         <Input id="training-date" type="date" min={getTodayISO()} {...register('date')} />
         {errors.date && <div className="text-xs text-red-400">{errors.date.message}</div>}

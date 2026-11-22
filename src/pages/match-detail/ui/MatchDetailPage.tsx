@@ -25,7 +25,7 @@ export const MatchDetailPage = () => {
   if (authLoading || trainingLoading || matchesLoading)
     return <Skeleton className="m-8 h-96 w-full" />;
   if (!session) return <Navigate to="/login" replace />;
-  if (!training) return <div className="p-8">Тренировка не найдена</div>;
+  if (!training) return <div className="p-8">Сбор не найден</div>;
 
   const match = matches?.find((m) => m.id === matchId);
 
@@ -39,7 +39,7 @@ export const MatchDetailPage = () => {
           state={{ activeTab: 'matches' }}
           className="text-sm text-slate-400 hover:text-slate-200"
         >
-          ← Назад к тренировке
+          ← Назад к сбору
         </Link>
         <h1 className="text-2xl font-bold text-slate-100">Редактирование матча</h1>
       </header>

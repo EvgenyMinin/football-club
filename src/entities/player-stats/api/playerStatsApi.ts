@@ -49,7 +49,7 @@ export const fetchGroupPlayersStats = async (groupId: string): Promise<GroupStat
 
   const members = profiles?.map((p) => ({ user_id: p.id, name: p.name })) || [];
 
-  // 2. Получаем все тренировки группы
+  // 2. Получаем все сборы группы
   const { data: trainings, error: trainingsError } = await supabase
     .from('trainings')
     .select('id')
@@ -60,7 +60,7 @@ export const fetchGroupPlayersStats = async (groupId: string): Promise<GroupStat
 
   const trainingIds = trainings.map((t) => t.id);
 
-  // 3. Получаем ВСЕ ОПУБЛИКОВАННЫЕ матчи этих тренировок
+  // 3. Получаем ВСЕ ОПУБЛИКОВАННЫЕ матчи этих сборов
   const { data: matches, error: matchesError } = await supabase
     .from('matches')
     .select('*')
@@ -87,7 +87,7 @@ export const fetchPlayerHistory = async (
   groupId: string,
   userId: string,
 ): Promise<PlayerMatchHistoryItem[]> => {
-  // 1. Получаем все тренировки группы
+  // 1. Получаем все сборы группы
   const { data: trainings } = await supabase
     .from('trainings')
     .select('id, title, team_a_name, team_b_name, team_c_name, team_d_name')
@@ -150,7 +150,7 @@ export const fetchPlayerHistory = async (
         const teamKey = playerStat.team.toLowerCase();
         const oppKey = isTeamA ? m.team_b.toLowerCase() : m.team_a.toLowerCase();
 
-        // Достаем названия команд из тренировки
+        // Достаем названия команд из сбора
         const teamName = training
           ? (training[`team_${teamKey}_name` as keyof typeof training] as string) ||
             `Команда ${playerStat.team}`

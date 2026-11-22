@@ -69,7 +69,7 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
               <button
                 onClick={() => setIsDeleteModalOpen(true)}
                 className="text-slate-500 transition-colors hover:text-red-400"
-                title="Удалить тренировку"
+                title="Удалить сбор"
               >
                 <svg
                   className="h-4 w-4"
@@ -91,11 +91,11 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
 
         {isPast ? (
           <div className="border-t border-slate-800/50 pt-4 text-sm text-slate-500">
-            Тренировка завершена
+            Сбор завершен
           </div>
         ) : (
           <div className="border-t border-slate-800 pt-4 text-sm text-slate-400">
-            Перейдите на страницу тренировки, чтобы посмотреть состав и матчи.
+            Перейдите на страницу сбора, чтобы посмотреть состав и матчи.
           </div>
         )}
       </div>
@@ -105,7 +105,7 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={handleConfirmDelete}
         isLoading={deleteTraining.isPending}
-        title="Удалить тренировку?"
+        title="Удалить сбор?"
         message={`Вы уверены, что хотите удалить «${training.title}»? Все результаты матчей, статистика и записи игроков будут безвозвратно стерты.`}
         error={deleteTraining.error?.message}
       />

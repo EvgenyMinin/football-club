@@ -20,6 +20,7 @@ export const useCreateTraining = (groupId: string) => {
           team_a_name: values.team_a_name,
           team_b_name: values.team_b_name,
           team_c_name: values.team_c_name || 'Оранжевые',
+          completed_at: null,
         })
         .select()
         .single();
