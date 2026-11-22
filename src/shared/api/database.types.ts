@@ -47,7 +47,6 @@ export type TrainingRow = {
   team_c_name: string;
   team_d_name: string;
   is_completed: boolean;
-  updated_at: string;
   completed_at: string | null;
 };
 
