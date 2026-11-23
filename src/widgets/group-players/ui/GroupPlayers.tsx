@@ -17,19 +17,13 @@ import {
 } from 'entities/group';
 
 import type { MemberRole } from 'shared/api/database.types';
+import { convertRole } from 'shared/lib';
 import { Button, Input, Skeleton } from 'shared/ui';
 
 const playerSchema = z.object({
   name: z.string().min(2, 'Минимум 2 символа'),
 });
 type PlayerInput = z.infer<typeof playerSchema>;
-
-const roleLabels: Record<MemberRole, string> = {
-  owner: 'Владелец',
-  admin: 'Админ',
-  captain: 'Капитан',
-  player: 'Игрок',
-};
 
 const PlayerRow = ({
   player,
@@ -130,12 +124,14 @@ const PlayerRow = ({
         <span className="font-medium text-slate-200">{player.name}</span>
 
         {player.is_virtual && (
-          <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400 uppercase">
-            👻 вирт.
+          <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">
+            👻 {convertRole(player.role)}
           </span>
         )}
 
-        <span className="text-xs text-slate-500">{roleLabels[player.role]}</span>
+        {!player.is_virtual && (
+          <span className="text-xs text-slate-500">{convertRole(player.role)}</span>
+        )}
       </div>
 
       <div className="flex items-center gap-3">

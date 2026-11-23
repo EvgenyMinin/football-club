@@ -10,6 +10,7 @@ import { JoinGroupForm } from 'features/group/join-group';
 
 import { useGroups, useGroupRole, type GroupSummary } from 'entities/group';
 
+import { convertRole } from 'shared/lib';
 import { CopyButton, Skeleton } from 'shared/ui';
 
 export const GroupsPage = () => {
@@ -112,7 +113,7 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
         </Link>
         {role && (
           <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
-            {role}
+            {convertRole(role)}
           </span>
         )}
       </div>
