@@ -12,6 +12,7 @@ import { pluralize } from 'shared/lib';
 import { ConfirmModal, Skeleton } from 'shared/ui';
 
 const VOTE_FORMS: [string, string, string] = ['голос', 'голоса', 'голосов'];
+const VOTE_WINDOW_HOURS = 12;
 
 type Candidate = {
   id: string;
@@ -28,9 +29,9 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
 
   const [candidateToVote, setCandidateToVote] = useState<Candidate | null>(null);
 
-  // Голосование закрывается через 24 часа после завершения сборов
+  // Голосование закрывается через 12 часов после завершения сборов
   const isTimeOver = training.completed_at
-    ? dayjs().isAfter(dayjs(training.completed_at).add(24, 'hour'))
+    ? dayjs().isAfter(dayjs(training.completed_at).add(VOTE_WINDOW_HOURS, 'hour'))
     : true;
 
   if (votesLoading || signupsLoading) return <Skeleton className="h-40 w-full" />;
@@ -81,7 +82,7 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
       {!isTimeOver && (
         <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-center text-sm">
           <p className="text-slate-300">
-            Голосование завершится через 24 часа с момента окончания сбора.
+            Голосование завершится через 12 часов с момента окончания сбора.
           </p>
         </div>
       )}
@@ -91,7 +92,7 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
         <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-center">
           <p className="text-sm font-medium text-slate-300">Голосование закрыто</p>
           <p className="mt-1 text-xs text-slate-500">
-            Прошло более 24 часов с момента завершения сбора.
+            Прошло более 12 часов с момента завершения сбора.
           </p>
         </div>
       )}
