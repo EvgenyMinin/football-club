@@ -232,6 +232,10 @@ export interface Database {
         Args: { source_id: string; target_id: string };
         Returns: undefined;
       };
+      delete_player_profile: {
+        Args: { target_id: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       member_role: MemberRole;
