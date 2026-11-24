@@ -13,11 +13,11 @@ export interface PlayerStatSummary {
   draws: number; // <-- Добавили
   losses: number; // <-- Добавили
   winRate: number;
-  is_virtual: boolean
+  is_virtual: boolean;
 }
 
 export const calcPlayerStats = (
-  members: { user_id: string; name: string, is_virtual: boolean }[],
+  members: { user_id: string; name: string; is_virtual: boolean }[],
   matches: MatchRow[],
   stats: PlayerMatchStatsRow[],
 ): PlayerStatSummary[] => {
