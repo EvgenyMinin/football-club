@@ -2,7 +2,7 @@ import type { MatchRow, PlayerMatchStatsRow } from 'shared/api/database.types';
 import { supabase } from 'shared/api/supabase';
 
 interface GroupStatsResponse {
-  members: { user_id: string; name: string }[];
+  members: { user_id: string; name: string; is_virtual: boolean }[];
   matches: MatchRow[];
   stats: PlayerMatchStatsRow[];
 }
