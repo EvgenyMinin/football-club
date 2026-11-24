@@ -126,7 +126,9 @@ export const MergeProfiles = ({ groupId }: { groupId: string }) => {
                     : 'text-slate-300 hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent',
                 )}
               >
-                <span className="truncate">{p.name}</span>
+                <span className="truncate">
+                  {p.name} {p.is_virtual && '👻'}
+                </span>
                 <span className="text-[10px] uppercase opacity-50">реал</span>
               </button>
             ))}

@@ -2,7 +2,7 @@ import type { SignupRow, SignupStatus, TeamKey } from 'shared/api/database.types
 import { supabase } from 'shared/api/supabase';
 
 export type SignupWithProfile = SignupRow & {
-  profile: { name: string } | null;
+  profile: { name: string; is_virtual: boolean } | null;
 };
 
 export const fetchSignups = async (trainingId: string): Promise<SignupWithProfile[]> => {
@@ -19,7 +19,7 @@ export const fetchSignups = async (trainingId: string): Promise<SignupWithProfil
   const userIds = signups.map((s) => s.user_id);
   const { data: profiles, error: profilesError } = await supabase
     .from('profiles')
-    .select('id, name')
+    .select('id, name, is_virtual')
     .in('id', userIds);
 
   if (profilesError) throw profilesError;

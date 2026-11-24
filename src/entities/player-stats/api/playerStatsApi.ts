@@ -2,7 +2,7 @@ import type { MatchRow, PlayerMatchStatsRow } from 'shared/api/database.types';
 import { supabase } from 'shared/api/supabase';
 
 interface GroupStatsResponse {
-  members: { user_id: string; name: string }[];
+  members: { user_id: string; name: string; is_virtual: boolean }[];
   matches: MatchRow[];
   stats: PlayerMatchStatsRow[];
 }
@@ -42,12 +42,13 @@ export const fetchGroupPlayersStats = async (groupId: string): Promise<GroupStat
 
   const { data: profiles, error: profilesError } = await supabase
     .from('profiles')
-    .select('id, name')
+    .select('id, name, is_virtual')
     .in('id', userIds);
 
   if (profilesError) throw profilesError;
 
-  const members = profiles?.map((p) => ({ user_id: p.id, name: p.name })) || [];
+  const members =
+    profiles?.map((p) => ({ user_id: p.id, name: p.name, is_virtual: p.is_virtual })) || [];
 
   // 2. Получаем все сборы группы
   const { data: trainings, error: trainingsError } = await supabase
