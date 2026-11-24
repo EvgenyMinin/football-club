@@ -132,12 +132,15 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
     });
   };
 
-  const renderPlayerRow = (userId: string, name: string, team: 'A' | 'B' | 'C' | 'D') => {
+  const renderPlayerRow = (
+    userId: string,
+    name: string,
+    team: 'A' | 'B' | 'C' | 'D',
+    is_virtual: boolean,
+  ) => {
     const stat = getStat(userId);
     const isUpdating = updateStat.isPending && updateStat.variables?.userId === userId;
     const isEditable = !match.is_published;
-
-    // Получаем награды игрока
     const playerAwards = awardsMap.get(userId);
 
     return (
@@ -148,36 +151,44 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           isUpdating ? 'pointer-events-none opacity-50' : 'opacity-100',
         )}
       >
-        <div className="flex min-w-0 items-center gap-2 sm:w-1/3 sm:pt-2">
-          <span className="truncate font-medium text-slate-200">{name}</span>
+        {/* ЛЕВАЯ ЧАСТЬ: Имя и достижения друг под другом */}
+        <div className="flex min-w-0 flex-col gap-1.5 sm:w-1/3 sm:pt-2">
+          <div className="flex items-center gap-1.5">
+            <span className="truncate font-medium text-slate-200">{name}</span>
+            {is_virtual && (
+              <span title="Виртуальный игрок" className="shrink-0 text-xs text-slate-500">
+                👻
+              </span>
+            )}
+          </div>
 
-          {/* Вывод иконок достижений */}
           {playerAwards && (
-            <div className="flex shrink-0 items-center gap-1 text-[12px]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
               {playerAwards.has('top_scorer') && (
                 <span title="Лучший бомбардир" className="flex items-center">
-                  ⚽<span className="ml-0.5">{playerAwards.get('top_scorer')}</span>
+                  ⚽ {playerAwards.get('top_scorer')}
                 </span>
               )}
               {playerAwards.has('top_assister') && (
                 <span title="Лучший ассистент" className="flex items-center">
-                  🎯<span className="ml-0.5">{playerAwards.get('top_assister')}</span>
+                  🎯 {playerAwards.get('top_assister')}
                 </span>
               )}
               {playerAwards.has('top_g_plus_a') && (
                 <span title="Лучший по Г+П" className="flex items-center">
-                  ⚡<span className="ml-0.5">{playerAwards.get('top_g_plus_a')}</span>
+                  ⚡ {playerAwards.get('top_g_plus_a')}
                 </span>
               )}
               {playerAwards.has('top_utility') && (
                 <span title="Самый полезный" className="flex items-center">
-                  👑<span className="ml-0.5">{playerAwards.get('top_utility')}</span>
+                  👑 {playerAwards.get('top_utility')}
                 </span>
               )}
             </div>
           )}
         </div>
 
+        {/* ПРАВАЯ ЧАСТЬ: Кнопки статистики */}
         <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-3 gap-y-2 rounded-lg bg-slate-950/50 p-3 sm:w-2/3">
           <span className="text-sm font-medium text-slate-400">Голы ⚽</span>
           {isEditable ? (
@@ -295,7 +306,12 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           <div>
             {teamAPlayers.length > 0 ? (
               teamAPlayers.map((p) =>
-                renderPlayerRow(p.user_id, p.profile?.name || 'Игрок', match.team_a),
+                renderPlayerRow(
+                  p.user_id,
+                  p.profile?.name || 'Игрок',
+                  match.team_a,
+                  p.profile?.is_virtual ?? true,
+                ),
               )
             ) : (
               <div className="text-sm text-slate-500 italic">Нет игроков в команде</div>
@@ -310,7 +326,12 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           <div>
             {teamBPlayers.length > 0 ? (
               teamBPlayers.map((p) =>
-                renderPlayerRow(p.user_id, p.profile?.name || 'Игрок', match.team_b),
+                renderPlayerRow(
+                  p.user_id,
+                  p.profile?.name || 'Игрок',
+                  match.team_b,
+                  p.profile?.is_virtual ?? true,
+                ),
               )
             ) : (
               <div className="text-sm text-slate-500 italic">Нет игроков в команде</div>

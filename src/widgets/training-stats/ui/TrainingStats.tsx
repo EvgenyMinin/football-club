@@ -36,7 +36,11 @@ export const TrainingStats = ({
 
     const members = signups
       .filter((s) => s.status === 'going' && s.team)
-      .map((s) => ({ user_id: s.user_id, name: s.profile?.name || 'Игрок' }));
+      .map((s) => ({
+        user_id: s.user_id,
+        name: s.profile?.name || 'Игрок',
+        is_virtual: s.profile?.is_virtual ?? false,
+      }));
 
     const publishedMatchIds = publishedMatches.map((m) => m.id);
     const relevantStats = stats.filter((s) => publishedMatchIds.includes(s.match_id));

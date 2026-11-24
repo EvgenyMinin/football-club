@@ -19,6 +19,7 @@ type Candidate = {
   name: string;
   votes: number;
   isMe: boolean;
+  isVirtual: boolean;
 };
 
 export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
@@ -57,6 +58,7 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
         name: s.profile?.name || 'Игрок',
         votes: voteCounts[s.user_id] || 0,
         isMe: s.user_id === session?.user.id,
+        isVirtual: s.profile?.is_virtual ?? true,
       }))
       .sort((a, b) => b.votes - a.votes) || [];
 
@@ -111,7 +113,12 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
           <div className="w-full space-y-1 text-center">
             {leaders.map((c) => (
               <div key={c.id} className="text-lg font-bold text-slate-100">
-                {c.name}
+                <span>{c.name}</span>
+                {c.isVirtual && (
+                  <span className="text-sm text-slate-400" title="Виртуальный игрок">
+                    👻
+                  </span>
+                )}
               </div>
             ))}
           </div>
@@ -130,7 +137,14 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
               className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-left transition-colors hover:border-slate-600 disabled:opacity-50"
             >
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-slate-200">{c.name}</span>
+                <span className="text-sm font-medium text-slate-200">
+                  {c.name}{' '}
+                  {c.isVirtual && (
+                    <span className="text-xs text-slate-400" title="Виртуальный игрок">
+                      👻
+                    </span>
+                  )}
+                </span>
                 {c.isMe && <span className="text-[10px] text-slate-500">(Вы)</span>}
               </div>
             </button>
@@ -151,7 +165,14 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-slate-200">{c.name}</span>
+                  <span className="text-sm font-medium text-slate-200">
+                    {c.name}{' '}
+                    {c.isVirtual && (
+                      <span className="text-xs text-slate-400" title="Виртуальный игрок">
+                        👻
+                      </span>
+                    )}
+                  </span>
                   {c.isMe && <span className="text-[10px] text-slate-500">(Вы)</span>}
                   {isMyPick && <span className="text-[10px] text-green-400">Ваш выбор</span>}
                 </div>

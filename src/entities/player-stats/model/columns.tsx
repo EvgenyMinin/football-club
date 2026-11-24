@@ -11,13 +11,20 @@ export const getPlayerStatsColumns = (groupId: string): ColumnDef<PlayerStatSumm
     accessorKey: 'name',
     header: 'Игрок',
     cell: (info) => (
-      <Link
-        to={`/groups/${groupId}/stats/${info.row.original.userId}`}
-        state={{ from: 'stats' }}
-        className="font-medium text-green-400 transition-colors hover:text-green-300 hover:underline"
-      >
-        {info.getValue() as string}
-      </Link>
+      <div className="flex items-center gap-1.5">
+        <Link
+          to={`/groups/${groupId}/stats/${info.row.original.userId}`}
+          state={{ from: 'stats' }}
+          className="font-medium text-green-400 transition-colors hover:text-green-300 hover:underline"
+        >
+          {info.getValue() as string}
+        </Link>
+        {info.row.original.is_virtual && (
+          <span title="Виртуальный" className="text-xs">
+            👻
+          </span>
+        )}
+      </div>
     ),
   },
   {
