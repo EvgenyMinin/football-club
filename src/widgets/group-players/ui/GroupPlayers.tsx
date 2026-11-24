@@ -14,11 +14,12 @@ import {
   useCreatePlayer,
   useUpdatePlayerName,
   useGroupRole,
+  useDeletePlayer,
 } from 'entities/group';
 
 import type { MemberRole } from 'shared/api/database.types';
 import { convertRole } from 'shared/lib';
-import { Button, Input, Skeleton } from 'shared/ui';
+import { Button, ConfirmModal, Input, Skeleton } from 'shared/ui';
 
 const playerSchema = z.object({
   name: z.string().min(2, 'Минимум 2 символа'),
@@ -43,7 +44,9 @@ const PlayerRow = ({
   isOwner: boolean;
 }) => {
   const [isEditing, setIsEditing] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const updateName = useUpdatePlayerName(groupId);
+  const deletePlayer = useDeletePlayer(groupId);
 
   const {
     register,
@@ -68,6 +71,7 @@ const PlayerRow = ({
   };
 
   const canEditThisPlayer = isOwner || (isAdmin && player.is_virtual);
+  const canDeleteThisPlayer = canEditThisPlayer;
 
   if (isEditing) {
     return (
@@ -109,55 +113,98 @@ const PlayerRow = ({
   }
 
   return (
-    <div className="flex items-center justify-between border-b border-slate-800/50 p-4 last:border-0">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-xs font-bold text-slate-400">
-          {player.avatar_url ? (
-            <img src={player.avatar_url} alt={player.name} className="h-full w-full object-cover" />
-          ) : player.is_virtual ? (
-            <span className="text-blue-300">{player.name.slice(0, 2).toUpperCase()}</span>
-          ) : (
-            player.name.slice(0, 2).toUpperCase()
+    <>
+      <div className="flex items-center justify-between border-b border-slate-800/50 p-4 last:border-0">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-xs font-bold text-slate-400">
+            {player.avatar_url ? (
+              <img
+                src={player.avatar_url}
+                alt={player.name}
+                className="h-full w-full object-cover"
+              />
+            ) : player.is_virtual ? (
+              <span className="text-blue-300">{player.name.slice(0, 2).toUpperCase()}</span>
+            ) : (
+              player.name.slice(0, 2).toUpperCase()
+            )}
+          </div>
+
+          <span className="font-medium text-slate-200">{player.name}</span>
+
+          {player.is_virtual && (
+            <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">
+              👻 {convertRole(player.role)}
+            </span>
+          )}
+
+          {!player.is_virtual && (
+            <span className="text-xs text-slate-500">{convertRole(player.role)}</span>
           )}
         </div>
 
-        <span className="font-medium text-slate-200">{player.name}</span>
-
-        {player.is_virtual && (
-          <span className="rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">
-            👻 {convertRole(player.role)}
-          </span>
-        )}
-
-        {!player.is_virtual && (
-          <span className="text-xs text-slate-500">{convertRole(player.role)}</span>
-        )}
-      </div>
-
-      <div className="flex items-center gap-3">
-        {canEditThisPlayer && (
-          <button
-            onClick={() => setIsEditing(true)}
-            className="text-slate-500 transition-colors hover:text-slate-200"
-            title="Редактировать"
-          >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="2"
+        <div className="flex items-center gap-3">
+          {canEditThisPlayer && (
+            <button
+              onClick={() => setIsEditing(true)}
+              className="text-slate-500 transition-colors hover:text-slate-200"
+              title="Редактировать"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-              />
-            </svg>
-          </button>
-        )}
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                />
+              </svg>
+            </button>
+          )}
+          {canDeleteThisPlayer && (
+            <button
+              onClick={() => setIsDeleteModalOpen(true)}
+              className="text-slate-500 transition-colors hover:text-red-400"
+              title="Удалить игрока"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                />
+              </svg>
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+
+      <ConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={() => {
+          deletePlayer.mutate(player.id, {
+            onSuccess: () => setIsDeleteModalOpen(false),
+          });
+        }}
+        isLoading={deletePlayer.isPending}
+        title="Удалить игрока?"
+        message={`Вы уверены, что хотите удалить профиль «${player.name}»? Вся его статистика (голы, передачи) будет безвозвратно стерта.`}
+        confirmText="Удалить"
+        variant="danger"
+        error={deletePlayer.error?.message}
+      />
+    </>
   );
 };
 

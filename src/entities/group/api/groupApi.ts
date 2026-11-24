@@ -145,3 +145,8 @@ export const mergeProfiles = async (sourceId: string, targetId: string): Promise
 
   if (error) throw error;
 };
+
+export const deletePlayerProfile = async (userId: string): Promise<void> => {
+  const { error } = await supabase.rpc('delete_player_profile', { target_id: userId });
+  if (error) throw error;
+};
