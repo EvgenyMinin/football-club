@@ -16,6 +16,7 @@ export type PlayerAward = {
 export interface PlayerMatchHistoryItem {
   matchId: string;
   date: string;
+  trainingId: string;
   trainingTitle: string;
   team: string;
   teamName: string;
@@ -169,6 +170,7 @@ export const fetchPlayerHistory = async (
         return {
           matchId: m.id,
           date: m.created_at,
+          trainingId: m.training_id,
           trainingTitle: training?.title || '',
           team: playerStat.team,
           teamName,
