@@ -1,0 +1,176 @@
+import {
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  ReferenceLine,
+} from 'recharts';
+
+import type { PlayerMatchHistoryItem } from 'entities/player-stats';
+
+export type ChartMetric = 'utility' | 'goals' | 'assists';
+
+const METRIC_CONFIG: Record<ChartMetric, { title: string; label: string; color: string }> = {
+  utility: {
+    title: 'Полезность: 10 последних сборов',
+    label: 'Полезность',
+    color: '#c084fc',
+  },
+  goals: {
+    title: 'Голы: 10 последних сборов',
+    label: 'Голы',
+    color: '#4ade80',
+  },
+  assists: {
+    title: 'Передачи: 10 последних сборов',
+    label: 'Передачи',
+    color: '#38bdf8',
+  },
+};
+
+interface PlayerFormChartProps {
+  history: PlayerMatchHistoryItem[];
+  metric: ChartMetric;
+}
+
+export const PlayerFormChart = ({ history, metric }: PlayerFormChartProps) => {
+  const config = METRIC_CONFIG[metric];
+
+  // 1. Группируем матчи по тренировкам
+  const byTraining = new Map<string, PlayerMatchHistoryItem[]>();
+
+  for (const m of history) {
+    const key = m.trainingId;
+    const bucket = byTraining.get(key);
+    if (bucket) {
+      bucket.push(m);
+    } else {
+      byTraining.set(key, [m]);
+    }
+  }
+
+  // 2. Считаем метрики за тренировку, сортируем, берём последние 15
+  const data = [...byTraining.entries()]
+    .map(([, matches]) => {
+      const sum = matches.reduce(
+        (acc, m) => ({
+          goals: acc.goals + m.goals,
+          assists: acc.assists + m.assists,
+          ownGoals: acc.ownGoals + m.ownGoals,
+          scoreFor: acc.scoreFor + m.scoreFor,
+          scoreAgainst: acc.scoreAgainst + m.scoreAgainst,
+        }),
+        { goals: 0, assists: 0, ownGoals: 0, scoreFor: 0, scoreAgainst: 0 },
+      );
+
+      const utility = sum.scoreFor - sum.scoreAgainst + sum.goals + sum.assists - sum.ownGoals;
+
+      const lastTime = matches
+        .map((m) => new Date(m.date).getTime())
+        .reduce((a, b) => (a > b ? a : b));
+
+      return {
+        time: lastTime,
+        name: new Date(lastTime).toLocaleDateString('ru-RU', {
+          day: '2-digit',
+          month: '2-digit',
+          year: '2-digit',
+        }),
+        utility,
+        goals: sum.goals,
+        assists: sum.assists,
+        matches: matches.length,
+      };
+    })
+    .sort((a, b) => a.time - b.time)
+    .slice(-10);
+
+  if (data.length === 0) return null;
+
+  const average = data.reduce((sum, d) => sum + d[metric], 0) / (data.length || 1);
+
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+      <h3 className="mb-4 text-sm font-bold tracking-wider text-slate-400 uppercase">
+        {config.title}
+      </h3>
+
+      <div className="h-[200px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+
+            <XAxis
+              dataKey="name"
+              tick={{ fill: '#64748b', fontSize: 10 }}
+              tickLine={false}
+              axisLine={false}
+              dy={10}
+            />
+
+            <YAxis
+              tick={{ fill: '#64748b', fontSize: 10 }}
+              tickLine={false}
+              axisLine={false}
+              allowDecimals={false}
+            />
+
+            <Tooltip
+              content={({ active, payload }) => {
+                if (active && payload && payload.length) {
+                  const point = payload[0].payload;
+                  return (
+                    <div className="rounded-lg border border-slate-700 bg-slate-800 p-2 text-xs shadow-xl">
+                      <p className="mb-1 font-bold text-slate-200">{point.name}</p>
+                      <p
+                        className={
+                          point[metric] > 0
+                            ? 'text-green-400'
+                            : point[metric] < 0
+                              ? 'text-red-400'
+                              : 'text-slate-400'
+                        }
+                      >
+                        {config.label}: {point[metric] > 0 ? '+' : ''}
+                        {point[metric]}
+                      </p>
+                      <p className="text-slate-500">
+                        ⚽ {point.goals} | 🅰 {point.assists} | Матчей: {point.matches}
+                      </p>
+                    </div>
+                  );
+                }
+                return null;
+              }}
+            />
+
+            <Line
+              type="monotone"
+              dataKey={metric}
+              stroke={config.color}
+              strokeWidth={3}
+              dot={{ r: 4, fill: config.color, strokeWidth: 0 }}
+              activeDot={{ r: 6, strokeWidth: 0 }}
+            />
+
+            <ReferenceLine
+              y={average}
+              stroke="#fbbf24"
+              strokeDasharray="4 4"
+              strokeWidth={1.5}
+              label={{
+                value: `Среднее: ${average.toFixed(1)}`,
+                position: 'insideTopRight',
+                fill: '#fbbf24',
+                fontSize: 12,
+              }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+};

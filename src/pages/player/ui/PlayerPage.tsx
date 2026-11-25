@@ -4,12 +4,14 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { useSession } from 'app/providers';
 
+import { PlayerFormChart, type ChartMetric } from 'widgets/player-form-chart';
+
 import { EditProfileModal } from 'features/profile/edit-profile';
 
 import { usePlayerProfile, usePlayerAwards } from 'entities/player-stats';
 
 import { cn, pluralize } from 'shared/lib';
-import { Button, Skeleton } from 'shared/ui';
+import { Button, Skeleton, Tabs } from 'shared/ui';
 
 export const PlayerPage = () => {
   const { groupId, userId } = useParams<{ groupId: string; userId: string }>();
@@ -21,6 +23,13 @@ export const PlayerPage = () => {
   const location = useLocation();
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [chartTab, setChartTab] = useState<ChartMetric>('goals');
+
+  const chartTabs = [
+    { id: 'goals', label: 'Голы' },
+    { id: 'assists', label: 'Передачи' },
+    { id: 'utility', label: 'Полезность' },
+  ];
 
   const isMyProfile = session?.user.id === userId;
 
@@ -155,6 +164,17 @@ export const PlayerPage = () => {
           </div>
         </div>
       </div>
+
+      {data.history.length > 0 && (
+        <div className="space-y-3">
+          <Tabs
+            tabs={chartTabs}
+            activeTab={chartTab}
+            onChange={(id) => setChartTab(id as ChartMetric)}
+          />
+          <PlayerFormChart history={data.history} metric={chartTab} />
+        </div>
+      )}
 
       {/* Блок Достижения */}
       {awards && awards.length > 0 && (
