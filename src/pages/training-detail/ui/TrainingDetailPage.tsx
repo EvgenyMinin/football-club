@@ -17,9 +17,9 @@ import { useCompleteTraining, useTraining } from 'entities/training';
 import { formatDate, isPastDate } from 'shared/lib';
 import { Button, ConfirmModal, Skeleton, Tabs } from 'shared/ui';
 
-// Типы для вкладок
-type CompletedTab = 'voting' | 'stats' | 'teams' | 'matches';
-type ActiveTab = 'teams' | 'matches';
+// Типы для вкладок (добавили 'standings')
+type CompletedTab = 'voting' | 'stats' | 'teams' | 'matches' | 'standings';
+type ActiveTab = 'teams' | 'matches' | 'standings';
 
 export const TrainingDetailPage = () => {
   const { groupId, trainingId } = useParams<{ groupId: string; trainingId: string }>();
@@ -33,7 +33,6 @@ export const TrainingDetailPage = () => {
   const { isAdmin } = useGroupRole(groupId, session?.user.id);
   const completeTraining = useCompleteTraining(trainingId!, groupId!);
 
-  // Состояние для активных вкладок
   const [activeTab, setActiveTab] = useState<ActiveTab>(location.state?.activeTab || 'teams');
   const [completedTab, setCompletedTab] = useState<CompletedTab>('voting');
 
@@ -76,7 +75,6 @@ export const TrainingDetailPage = () => {
         </div>
       </header>
 
-      {/* Желтый баннер завершения (только для активных) */}
       {canCompleteTraining && (
         <div className="flex items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
           <p className="text-sm text-amber-200">Все матчи опубликованы. Пора подвести итоги!</p>
@@ -86,7 +84,7 @@ export const TrainingDetailPage = () => {
         </div>
       )}
 
-      {/* ЕСЛИ СБОР ЗАВЕРШЕН - ПОКАЗЫВАЕМ 4 ВКЛАДКИ */}
+      {/* ЕСЛИ СБОР ЗАВЕРШЕН */}
       {isCompleted ? (
         <>
           <Tabs
@@ -95,6 +93,7 @@ export const TrainingDetailPage = () => {
               { id: 'stats', label: 'Статистика' },
               { id: 'teams', label: 'Составы' },
               { id: 'matches', label: 'Матчи' },
+              { id: 'standings', label: 'Таблица' }, // <-- Новая вкладка
             ]}
             activeTab={completedTab}
             onChange={(id) => setCompletedTab(id as CompletedTab)}
@@ -102,20 +101,27 @@ export const TrainingDetailPage = () => {
 
           <div className="pt-4">
             {completedTab === 'voting' && <TrainingMvpVoting training={training} />}
-
             {completedTab === 'stats' && matches && (
               <TrainingStats training={training} matches={matches} />
             )}
-
             {completedTab === 'teams' && <TeamsBoard training={training} />}
 
+            {/* Вкладка МАТЧИ (только матчи) */}
             {completedTab === 'matches' && (
               <>
+                {!matchesLoading && matches ? (
+                  <MatchesBoard training={training} />
+                ) : (
+                  <Skeleton className="h-64 w-full" />
+                )}
+              </>
+            )}
+
+            {/* Вкладка ТАБЛИЦА (только таблица) */}
+            {completedTab === 'standings' && (
+              <>
                 {!matchesLoading && !statsLoading && matches && stats ? (
-                  <div className="space-y-12">
-                    <MatchesBoard training={training} />
-                    <StandingsTable training={training} matches={matches} stats={stats} />
-                  </div>
+                  <StandingsTable training={training} matches={matches} stats={stats} />
                 ) : (
                   <Skeleton className="h-64 w-full" />
                 )}
@@ -124,27 +130,35 @@ export const TrainingDetailPage = () => {
           </div>
         </>
       ) : (
-        /* ЕСЛИ АКТИВНА - ОСТАВЛЯЕМ 2 ВКЛАДКИ */
+        /* ЕСЛИ АКТИВНА */
         <>
           <Tabs
             tabs={[
               { id: 'teams', label: '👥 Состав' },
-              { id: 'matches', label: '⚽ Матчи и таблица' },
+              { id: 'matches', label: '⚽ Матчи' },
+              { id: 'standings', label: '🏆 Таблица' }, // <-- Новая вкладка
             ]}
             activeTab={activeTab}
             onChange={(id) => setActiveTab(id as ActiveTab)}
           />
 
           <div className="pt-2">
-            {activeTab === 'teams' ? (
-              <TeamsBoard training={training} />
-            ) : (
+            {activeTab === 'teams' && <TeamsBoard training={training} />}
+
+            {activeTab === 'matches' && (
+              <>
+                {!matchesLoading && matches ? (
+                  <MatchesBoard training={training} />
+                ) : (
+                  <Skeleton className="h-64 w-full" />
+                )}
+              </>
+            )}
+
+            {activeTab === 'standings' && (
               <>
                 {!matchesLoading && !statsLoading && matches && stats ? (
-                  <div className="space-y-12">
-                    <MatchesBoard training={training} />
-                    <StandingsTable training={training} matches={matches} stats={stats} />
-                  </div>
+                  <StandingsTable training={training} matches={matches} stats={stats} />
                 ) : (
                   <Skeleton className="h-64 w-full" />
                 )}
