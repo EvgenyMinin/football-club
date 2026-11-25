@@ -14,7 +14,7 @@ import {
   useCreatePlayer,
   useUpdatePlayerName,
   useGroupRole,
-  useDeletePlayer,
+  useRemovePlayer,
 } from 'entities/group';
 
 import type { MemberRole } from 'shared/api/database.types';
@@ -46,7 +46,7 @@ const PlayerRow = ({
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const updateName = useUpdatePlayerName(groupId);
-  const deletePlayer = useDeletePlayer(groupId);
+  const removePlayer = useRemovePlayer(groupId);
 
   const {
     register,
@@ -193,16 +193,16 @@ const PlayerRow = ({
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={() => {
-          deletePlayer.mutate(player.id, {
+          removePlayer.mutate(player.id, {
             onSuccess: () => setIsDeleteModalOpen(false),
           });
         }}
-        isLoading={deletePlayer.isPending}
+        isLoading={removePlayer.isPending}
         title="Удалить игрока?"
         message={`Вы уверены, что хотите удалить профиль «${player.name}»? Вся его статистика (голы, передачи) будет безвозвратно стерта.`}
         confirmText="Удалить"
         variant="danger"
-        error={deletePlayer.error?.message}
+        error={removePlayer.error?.message}
       />
     </>
   );

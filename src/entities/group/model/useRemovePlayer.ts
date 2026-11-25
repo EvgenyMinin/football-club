@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { deletePlayerProfile } from '../api/groupApi';
+import { removePlayerFromGroup } from '../api/groupApi';
 
-export const useDeletePlayer = (groupId: string) => {
+export const useRemovePlayer = (groupId: string) => {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: (userId: string) => deletePlayerProfile(userId),
+    mutationFn: (userId: string) => removePlayerFromGroup(groupId, userId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['group', groupId, 'players'] });
       qc.invalidateQueries({ queryKey: ['group', groupId, 'stats'] });

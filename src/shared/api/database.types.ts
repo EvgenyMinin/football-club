@@ -232,8 +232,8 @@ export interface Database {
         Args: { source_id: string; target_id: string };
         Returns: undefined;
       };
-      delete_player_profile: {
-        Args: { target_id: string };
+      remove_player_from_group: {
+        Args: { target_id: string; g_id: string };
         Returns: undefined;
       };
     };

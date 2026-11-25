@@ -42,7 +42,15 @@ export const StandingsTable = ({
   });
 
   if (!hasPublishedMatches) {
-    return null;
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-900/50 p-8 text-center">
+        <div className="mb-3 text-4xl">🏆</div>
+        <h3 className="text-lg font-bold text-slate-200">Таблица пока пуста</h3>
+        <p className="mt-1 max-w-xs text-sm text-slate-400">
+          Здесь появятся результаты команд, как только будут опубликованы первые матчи.
+        </p>
+      </div>
+    );
   }
 
   return (

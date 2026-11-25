@@ -7,7 +7,7 @@ export { useGroupMembers, useUpdateMemberRole } from './model/useGroupMembers';
 
 export { useGroupPlayers, useCreatePlayer } from './model/useGroupPlayers';
 export { useUpdatePlayerName } from './model/useUpdatePlayer';
-export { useDeletePlayer } from './model/useDeletePlayer';
+export { useRemovePlayer } from './model/useRemovePlayer';
 export { useMergeProfiles } from './model/useMergeProfiles';
 
 // API функции
