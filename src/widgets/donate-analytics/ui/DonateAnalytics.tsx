@@ -1,6 +1,5 @@
 import dayjs from 'dayjs';
 
-
 import { useDonateClicks } from 'entities/group';
 
 import { pluralize } from 'shared/lib';
