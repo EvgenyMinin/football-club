@@ -161,9 +161,9 @@ export const removePlayerFromGroup = async (groupId: string, userId: string): Pr
   if (error) throw error;
 };
 
-export const fetchDonateClicks = async (groupId: string): Promise<DonateClickStats[]> => {
-  const { data, error } = await supabase.rpc('get_donate_stats', { g_id: groupId });
+export const fetchDonateClicks = async (): Promise<DonateClickStats[]> => {
+  const { data, error } = await supabase.rpc('get_donate_stats');
 
   if (error) throw error;
-  return data || [];
+  return (data as DonateClickStats[]) || [];
 };
