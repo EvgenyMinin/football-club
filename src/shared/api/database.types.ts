@@ -11,6 +11,12 @@ export type ProfileRow = {
   created_at: string;
 };
 
+export type DonateClickRow = {
+  id: string;
+  user_id: string;
+  created_at: string;
+};
+
 export type GroupRow = {
   id: string;
   name: string;
@@ -116,6 +122,14 @@ export interface Database {
           is_virtual?: boolean;
         },
         Partial<ProfileRow>
+      >;
+      donate_clicks: TableDef<
+        DonateClickRow,
+        Omit<DonateClickRow, 'id' | 'created_at'> & {
+          id?: string;
+          created_at?: string;
+        },
+        Partial<DonateClickRow>
       >;
       groups: TableDef<
         GroupRow,
@@ -235,6 +249,15 @@ export interface Database {
       remove_player_from_group: {
         Args: { target_id: string; g_id: string };
         Returns: undefined;
+      };
+      get_donate_stats: {
+        Args: { g_id: string };
+        Returns: {
+          user_id: string;
+          name: string;
+          clicks: number;
+          last_click: string;
+        }[];
       };
     };
     Enums: {

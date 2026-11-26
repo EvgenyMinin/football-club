@@ -9,6 +9,7 @@ export { useGroupPlayers, useCreatePlayer } from './model/useGroupPlayers';
 export { useUpdatePlayerName } from './model/useUpdatePlayer';
 export { useRemovePlayer } from './model/useRemovePlayer';
 export { useMergeProfiles } from './model/useMergeProfiles';
+export { useDonateClicks } from './model/useDonateClicks';
 
 // API функции
 export {

@@ -16,6 +16,13 @@ export type GroupPlayerWithRole = {
   is_virtual: boolean;
 };
 
+export type DonateClickStats = {
+  user_id: string;
+  name: string;
+  clicks: number;
+  last_click: string;
+};
+
 export const fetchGroups = async (): Promise<GroupSummary[]> => {
   const { data, error } = await supabase
     .from('groups')
@@ -152,4 +159,11 @@ export const removePlayerFromGroup = async (groupId: string, userId: string): Pr
     g_id: groupId,
   });
   if (error) throw error;
+};
+
+export const fetchDonateClicks = async (groupId: string): Promise<DonateClickStats[]> => {
+  const { data, error } = await supabase.rpc('get_donate_stats', { g_id: groupId });
+
+  if (error) throw error;
+  return data || [];
 };

@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 
 import { useSession } from 'app/providers';
 
+import { DonateAnalytics } from 'widgets/donate-analytics';
 import { GroupPlayers } from 'widgets/group-players';
 import { MergeProfiles } from 'widgets/merge-profiles';
 
@@ -18,7 +19,7 @@ export const GroupPlayersPage = () => {
   const { isAdmin, isOwner, isLoading: roleLoading } = useGroupRole(groupId, session?.user.id);
 
   // Состояние для вкладок
-  const [activeTab, setActiveTab] = useState<'real' | 'virtual' | 'merge'>('real');
+  const [activeTab, setActiveTab] = useState<'real' | 'virtual' | 'merge' | 'donates'>('real');
 
   if (authLoading || roleLoading) {
     return (
@@ -38,6 +39,7 @@ export const GroupPlayersPage = () => {
     { id: 'real', label: '👤 Реальные' },
     { id: 'virtual', label: '👻 Виртуальные' },
     ...(isOwner ? [{ id: 'merge', label: '🔄 Объединение' }] : []),
+    ...(isOwner ? [{ id: 'donates', label: '💰 Донаты' }] : []),
   ];
 
   return (
@@ -59,6 +61,7 @@ export const GroupPlayersPage = () => {
         {activeTab === 'real' && <GroupPlayers groupId={groupId} activeTab="real" />}
         {activeTab === 'virtual' && <GroupPlayers groupId={groupId} activeTab="virtual" />}
         {activeTab === 'merge' && isOwner && <MergeProfiles groupId={groupId} />}
+        {activeTab === 'donates' && isOwner && <DonateAnalytics groupId={groupId} />}
       </div>
     </div>
   );
