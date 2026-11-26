@@ -9,6 +9,7 @@ import { DonateModal } from 'features/donate';
 import { JoinGroupForm } from 'features/group/join-group';
 
 import { useGroups, useGroupRole, type GroupSummary } from 'entities/group';
+import { logDonateClick } from 'entities/user';
 
 import { convertRole } from 'shared/lib';
 import { CopyButton, Skeleton } from 'shared/ui';
@@ -17,6 +18,11 @@ export const GroupsPage = () => {
   const { session, loading } = useSession();
   const { data: groups, isLoading } = useGroups();
   const [isDonateOpen, setIsDonateOpen] = useState(false);
+
+  const handleDonateClick = () => {
+    logDonateClick();
+    setIsDonateOpen(true);
+  };
 
   if (loading) {
     return (
@@ -46,7 +52,7 @@ export const GroupsPage = () => {
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setIsDonateOpen(true)}
+              onClick={handleDonateClick}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 transition-colors hover:bg-amber-500/20 active:scale-95"
               title="Поддержать автора"
             >

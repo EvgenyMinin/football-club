@@ -18,3 +18,16 @@ export const fetchMe = async (): Promise<MyProfile | null> => {
   if (error) throw error;
   return data;
 };
+
+export const logDonateClick = async (): Promise<void> => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+
+  const { error } = await supabase.from('donate_clicks').insert({ user_id: user.id });
+
+  if (error) {
+    console.error('Ошибка логирования клика доната:', error);
+  }
+};
