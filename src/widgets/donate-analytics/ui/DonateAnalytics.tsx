@@ -5,8 +5,8 @@ import { useDonateClicks } from 'entities/group';
 import { pluralize } from 'shared/lib';
 import { Skeleton } from 'shared/ui';
 
-export const DonateAnalytics = ({ groupId }: { groupId: string }) => {
-  const { data: stats, isLoading } = useDonateClicks(groupId, true);
+export const DonateAnalytics = () => {
+  const { data: stats, isLoading } = useDonateClicks();
 
   if (isLoading) return <Skeleton className="h-40 w-full" />;
 

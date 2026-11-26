@@ -11,6 +11,7 @@ import { JoinGroupForm } from 'features/group/join-group';
 import { useGroups, useGroupRole, type GroupSummary } from 'entities/group';
 import { logDonateClick } from 'entities/user';
 
+import { AUTHOR_ID } from 'shared/consts';
 import { convertRole } from 'shared/lib';
 import { CopyButton, Skeleton } from 'shared/ui';
 
@@ -51,6 +52,15 @@ export const GroupsPage = () => {
           <h1 className="text-2xl font-bold text-slate-100">Мои группы</h1>
 
           <div className="flex items-center gap-3">
+            {session.user.id === AUTHOR_ID && (
+              <Link
+                to="/analytics"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/10 text-blue-400 transition-colors hover:bg-blue-500/20 active:scale-95"
+                title="Аналитика донатов"
+              >
+                📊
+              </Link>
+            )}
             <button
               onClick={handleDonateClick}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 transition-colors hover:bg-amber-500/20 active:scale-95"
