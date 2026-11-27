@@ -251,7 +251,7 @@ export interface Database {
         Returns: undefined;
       };
       get_donate_stats: {
-        Args: { g_id: string };
+        Args: Record<PropertyKey, never> | { g_id: string };
         Returns: {
           user_id: string;
           name: string;
