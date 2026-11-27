@@ -44,11 +44,17 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   const { data: allAwards } = useGroupAwards(training.group_id);
 
   // Мутации
-  const { mutate: updateTeam } = useUpdateTeam(training.id);
+  const {
+    mutate: updateTeam,
+    isPending: isMoving,
+    isError: moveFailed,
+  } = useUpdateTeam(training.id);
   const { mutate: updateTeamsBulk, isPending: isAutoBalancing } = useUpdateTeamsBulk(training.id);
   const { mutate: resetTeams, isPending: isResetting } = useResetAllTeams(training.id);
   const { mutate: addSignupsBulk, isPending: isAdding } = useAdminAddSignupsBulk(training.id);
-  const { mutate: removeSignup } = useAdminRemoveSignup(training.id);
+  const { mutate: removeSignup, isPending: isRemoving } = useAdminRemoveSignup(training.id);
+
+  const isUpdatingRoster = isMoving || isAutoBalancing || isResetting || isAdding || isRemoving;
 
   const isPast = isPastDate(training.date) || training.is_completed;
   const canEdit = isAdmin && !isPast;
@@ -155,7 +161,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   }
 
   const handleAutoBalance = () => {
-    if (pool.length === 0) return;
+    if (isUpdatingRoster || pool.length === 0) return;
 
     // Сортируем по ОБЩЕЙ полезности
     const sortedPool = [...pool].sort(
@@ -186,18 +192,19 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   };
 
   const handleResetTeams = () => {
-    if (!hasAssignedPlayers) return;
+    if (isUpdatingRoster || !hasAssignedPlayers) return;
     resetTeams(undefined, {
       onSuccess: () => setIsResetModalOpen(false),
     });
   };
 
   const handleAssign = (userId: string, team: TeamKey | null) => {
+    if (!canDistribute || isUpdatingRoster) return;
     updateTeam({ userId, team });
   };
 
   const handleAddSelected = () => {
-    if (selectedPlayers.length === 0) return;
+    if (isUpdatingRoster || selectedPlayers.length === 0) return;
     addSignupsBulk(selectedPlayers, {
       onSuccess: () => {
         setSelectedPlayers([]);
@@ -215,7 +222,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   const renderPlayerChip = (
     userId: string,
     name: string,
-    team: string | null,
+    team: TeamKey | null,
     isVirtual: boolean = false,
   ) => {
     const overall = overallUtilities.get(userId) || 0;
@@ -224,15 +231,12 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
     const prev = overall - sessionUtility; // Рейтинг ДО сбора
 
     return (
-      <div
-        key={userId}
-        className="flex flex-col rounded-xl border border-slate-700 bg-slate-800 shadow-sm transition-all hover:border-slate-600"
-      >
+      <div key={userId} className="min-w-0 rounded-lg border border-slate-800 bg-slate-900/65">
         {/* ВЕРХНЯЯ СТРОКА: Имя, Призрак, Полезность, Крестик */}
         <div className="flex items-start justify-between gap-2 p-3 pb-2">
           <div className="flex min-w-0 flex-col">
             <div className="flex items-center gap-1.5">
-              <span className="truncate text-sm font-semibold text-slate-100" title={name}>
+              <span className="text-sm font-semibold wrap-anywhere text-slate-100" title={name}>
                 {name}
               </span>
               {isVirtual && (
@@ -322,8 +326,11 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
             {/* Кнопка удаления */}
             {canEdit && (
               <button
+                type="button"
+                disabled={isUpdatingRoster}
+                aria-label={`Убрать со сбора: ${name}`}
                 onClick={() => removeSignup(userId)}
-                className="text-slate-500 transition-colors hover:text-red-400"
+                className="grid size-11 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-red-950/50 hover:text-red-300 disabled:opacity-50"
                 title="Убрать со сбора"
               >
                 <svg
@@ -340,36 +347,25 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
           </div>
         </div>
 
-        {/* НИЖНЯЯ СТРОКА: Кнопки команд */}
         {canDistribute && (
-          <div className="grid grid-cols-2 gap-2 border-t border-slate-700/50 p-3">
-            {activeTeams.map((t) => (
-              <button
-                key={t.key}
-                onClick={() => handleAssign(userId, t.key)}
-                disabled={team === t.key}
-                className={cn(
-                  // Увеличили вертикальные отступы (py-2.5), шрифт (text-sm) и скругление (rounded-lg)
-                  'truncate rounded-lg bg-slate-700/80 py-2.5 text-sm font-medium whitespace-nowrap text-slate-200 transition-colors hover:bg-slate-600 disabled:opacity-40',
-                  team === t.key &&
-                    'bg-green-600 text-white hover:bg-green-600 disabled:opacity-100',
-                )}
-              >
-                {t.name}
-              </button>
-            ))}
-            {team && (
-              <button
-                onClick={() => handleAssign(userId, null)}
-                className={cn(
-                  // Кнопку сброса тоже сделали крупнее
-                  'truncate rounded-lg bg-red-900/30 py-2.5 text-sm font-medium whitespace-nowrap text-red-300 transition-colors hover:bg-red-800 hover:text-white',
-                  activeTeams.length % 2 !== 0 ? 'col-span-2' : 'col-span-1',
-                )}
-              >
-                Сброс
-              </button>
-            )}
+          <div className="px-3 pb-3">
+            <select
+              aria-label={`Команда игрока: ${name}`}
+              className="min-h-11 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 text-base text-slate-100 disabled:opacity-50"
+              value={team ?? ''}
+              disabled={isUpdatingRoster}
+              onChange={(event) => {
+                const selected = activeTeams.find(({ key }) => key === event.currentTarget.value);
+                handleAssign(userId, selected?.key ?? null);
+              }}
+            >
+              <option value="">{team ? 'Без команды' : 'Выбрать команду'}</option>
+              {activeTeams.map(({ key, name }) => (
+                <option key={key} value={key}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </div>
         )}
       </div>
@@ -396,14 +392,12 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
     return (
       <div
         className={cn(
-          'flex flex-col gap-3 rounded-xl border p-3',
-          isPool ? 'border-slate-700 bg-slate-800/30' : 'border-slate-800 bg-slate-900/80',
+          'flex min-w-0 flex-col gap-3 rounded-xl border p-4',
+          isPool ? 'border-amber-800/50 bg-amber-950/15' : 'border-slate-800 bg-slate-900/80',
         )}
       >
         <div className="flex items-center justify-between border-b border-slate-800/50 pb-2">
-          <h3 className="truncate pr-2 text-sm font-bold tracking-wider text-slate-400 uppercase">
-            {title}
-          </h3>
+          <h3 className="min-w-0 pr-2 font-semibold wrap-anywhere text-slate-100">{title}</h3>
           <div className="flex items-center gap-2">
             {!isPool && players.length > 0 && (
               <div
@@ -453,7 +447,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
             </span>
           </div>
         </div>
-        <div className="flex flex-col gap-2">
+        <div className={cn('grid gap-2', isPool && 'md:grid-cols-2')}>
           {players.map((s) =>
             renderPlayerChip(s.user_id, s.profile?.name || 'Игрок', s.team, s.profile?.is_virtual),
           )}
@@ -467,164 +461,151 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
     );
   };
 
-  const hasPool = pool.length > 0;
-  const totalColumns = activeTeams.length + (hasPool ? 1 : 0);
-
-  let gridColsClass = 'lg:grid-cols-2';
-  if (totalColumns === 3) gridColsClass = 'lg:grid-cols-3';
-  if (totalColumns === 4) gridColsClass = 'lg:grid-cols-4';
-  if (totalColumns >= 5) gridColsClass = 'lg:grid-cols-5';
-
-  const editorGridColsClass =
-    totalColumns === 2
-      ? 'xl:grid-cols-2'
-      : totalColumns === 3
-        ? 'xl:grid-cols-3'
-        : 'xl:grid-cols-4';
-
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-xl font-bold text-slate-100">Составы</h2>
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900 p-4">
+        <div>
+          <h2 className="text-xl font-bold text-slate-100">Составы</h2>
+          <p className="mt-1 text-sm text-slate-400">
+            Распределено {goingSignups.length - pool.length} из {goingSignups.length}
+          </p>
+        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           {canDistribute && hasAssignedPlayers && (
             <Button
               variant="secondary"
               onClick={() => setIsResetModalOpen(true)}
-              disabled={isAutoBalancing}
+              disabled={isUpdatingRoster}
             >
               🔄 Сбросить команды
             </Button>
           )}
 
           {canDistribute && pool.length > 0 && (
-            <Button variant="primary" onClick={() => setIsAutoBalanceModalOpen(true)}>
+            <Button
+              variant="primary"
+              disabled={isUpdatingRoster}
+              onClick={() => setIsAutoBalanceModalOpen(true)}
+            >
               ⚡️ Распределить автоматически
             </Button>
           )}
 
           {canEdit && !isEditing && (
             <Button variant="secondary" onClick={() => setIsEditing(true)}>
-              ✏️ Редактировать
+              Добавить игроков
             </Button>
           )}
         </div>
       </div>
 
-      <div
-        className={cn(
-          'grid items-start gap-6',
-          canEdit && isEditing ? 'lg:grid-cols-[300px_1fr]' : 'grid-cols-1',
-        )}
-      >
-        {canEdit && isEditing && (
-          <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4 shadow-xl lg:sticky lg:top-24">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-200">Добавить игроков</h3>
-              <button
-                onClick={() => setIsEditing(false)}
-                className="text-xs text-slate-400 hover:text-slate-200"
-              >
-                Закрыть
-              </button>
-            </div>
-
-            <Input
-              placeholder="Поиск..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-11"
-            />
-
-            <div className="mt-2 flex max-h-[400px] flex-col gap-2 overflow-y-auto pr-1">
-              {availablePlayers.map((p) => {
-                const playerAwards = awardsMap.get(p.id);
-
-                return (
-                  <label
-                    key={p.id}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-700 bg-slate-800/50 p-3 text-base transition-colors hover:bg-slate-700"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedPlayers.includes(p.id)}
-                      onChange={() => togglePlayerSelection(p.id)}
-                      className="h-5 w-5 shrink-0 rounded border-slate-500 bg-slate-700 text-green-600 focus:ring-green-500 focus:ring-offset-slate-900"
-                    />
-                    <span className="truncate font-medium text-slate-200">
-                      {p.name} {p.is_virtual && '👻'}
-                    </span>
-
-                    {playerAwards && (
-                      <div className="flex shrink-0 items-center gap-1.5 text-xs">
-                        {playerAwards.has('top_wins') && (
-                          <span className="flex items-center">
-                            🥇<span className="ml-0.5">{playerAwards.get('top_wins')}</span>
-                          </span>
-                        )}
-                        {playerAwards.has('top_scorer') && (
-                          <span className="flex items-center">
-                            ⚽<span className="ml-0.5">{playerAwards.get('top_scorer')}</span>
-                          </span>
-                        )}
-                        {playerAwards.has('top_assister') && (
-                          <span className="flex items-center">
-                            🎯
-                            <span className="ml-0.5">{playerAwards.get('top_assister')}</span>
-                          </span>
-                        )}
-                        {playerAwards.has('top_g_plus_a') && (
-                          <span className="flex items-center">
-                            ⚡<span className="ml-0.5">{playerAwards.get('top_g_plus_a')}</span>
-                          </span>
-                        )}
-                        {playerAwards.has('top_utility') && (
-                          <span className="flex items-center">
-                            👑
-                            <span className="ml-0.5">{playerAwards.get('top_utility')}</span>
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </label>
-                );
-              })}
-              {availablePlayers.length === 0 && (
-                <div className="py-4 text-center text-sm text-slate-500">
-                  {searchQuery ? 'Не найдено' : 'Все добавлены'}
-                </div>
-              )}
-            </div>
-
-            <Button
-              onClick={handleAddSelected}
-              disabled={selectedPlayers.length === 0 || isAdding}
-              isLoading={isAdding}
-              className="mt-2 w-full"
+      {canEdit && isEditing && (
+        <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-slate-200">Добавить игроков</h3>
+            <button
+              onClick={() => setIsEditing(false)}
+              className="text-xs text-slate-400 hover:text-slate-200"
             >
-              Добавить ({selectedPlayers.length})
-            </Button>
+              Закрыть
+            </button>
           </div>
-        )}
 
-        <div
-          className={cn(
-            'grid w-full gap-4',
-            'grid-cols-1 md:grid-cols-2',
-            canEdit && isEditing ? editorGridColsClass : gridColsClass,
-          )}
-        >
-          {hasPool && renderColumn('Ожидают', pool, true)}
-          {activeTeams.map((t) => (
-            <div key={t.key}>
-              {renderColumn(
-                t.name,
-                goingSignups.filter((s) => s.team === t.key),
-              )}
-            </div>
-          ))}
+          <Input
+            placeholder="Поиск по имени"
+            aria-label="Поиск игроков"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="h-11"
+          />
+
+          <div className="mt-2 grid max-h-[400px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+            {availablePlayers.map((p) => {
+              const playerAwards = awardsMap.get(p.id);
+
+              return (
+                <label
+                  key={p.id}
+                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-700 bg-slate-800/50 p-3 text-base transition-colors hover:bg-slate-700"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedPlayers.includes(p.id)}
+                    onChange={() => togglePlayerSelection(p.id)}
+                    className="h-5 w-5 shrink-0 rounded border-slate-500 bg-slate-700 text-green-600 focus:ring-green-500 focus:ring-offset-slate-900"
+                  />
+                  <span className="min-w-0 font-medium wrap-anywhere text-slate-200">
+                    {p.name} {p.is_virtual && '👻'}
+                  </span>
+
+                  {playerAwards && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      {playerAwards.has('top_wins') && (
+                        <span className="flex items-center">
+                          🥇<span className="ml-0.5">{playerAwards.get('top_wins')}</span>
+                        </span>
+                      )}
+                      {playerAwards.has('top_scorer') && (
+                        <span className="flex items-center">
+                          ⚽<span className="ml-0.5">{playerAwards.get('top_scorer')}</span>
+                        </span>
+                      )}
+                      {playerAwards.has('top_assister') && (
+                        <span className="flex items-center">
+                          🎯
+                          <span className="ml-0.5">{playerAwards.get('top_assister')}</span>
+                        </span>
+                      )}
+                      {playerAwards.has('top_g_plus_a') && (
+                        <span className="flex items-center">
+                          ⚡<span className="ml-0.5">{playerAwards.get('top_g_plus_a')}</span>
+                        </span>
+                      )}
+                      {playerAwards.has('top_utility') && (
+                        <span className="flex items-center">
+                          👑
+                          <span className="ml-0.5">{playerAwards.get('top_utility')}</span>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </label>
+              );
+            })}
+            {availablePlayers.length === 0 && (
+              <div className="py-4 text-center text-sm text-slate-500">
+                {searchQuery ? 'Не найдено' : 'Все добавлены'}
+              </div>
+            )}
+          </div>
+
+          <Button
+            onClick={handleAddSelected}
+            disabled={selectedPlayers.length === 0 || isUpdatingRoster}
+            isLoading={isAdding}
+            className="mt-2 w-full"
+          >
+            Добавить ({selectedPlayers.length})
+          </Button>
         </div>
+      )}
+
+      {moveFailed && (
+        <p role="alert" className="text-sm text-red-300">
+          Не удалось переместить игрока. Попробуйте ещё раз.
+        </p>
+      )}
+      {pool.length > 0 && renderColumn('Ожидают распределения', pool, true)}
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        {activeTeams.map(({ key, name }) => (
+          <div key={key} className="min-w-0">
+            {renderColumn(
+              name,
+              goingSignups.filter((signup) => signup.team === key),
+            )}
+          </div>
+        ))}
       </div>
 
       <ConfirmModal

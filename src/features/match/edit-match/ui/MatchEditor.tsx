@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useNavigate } from 'react-router-dom';
 
@@ -11,18 +11,47 @@ import {
 import { useGroupAwards } from 'entities/player-stats';
 import { useSignups } from 'entities/signup';
 
-import type { MatchRow, TrainingRow } from 'shared/api/database.types';
+import type { MatchRow, TeamKey, TrainingRow } from 'shared/api/database.types';
 import { useRealtimeTraining } from 'shared/api/useRealtimeTraining';
-import { cn } from 'shared/lib';
 import { Button, Skeleton } from 'shared/ui';
 
-export const MatchEditor = ({ match, training }: { match: MatchRow; training: TrainingRow }) => {
+type QuickPlayer = { id: string; name: string };
+
+const editableStats = [
+  { field: 'goals', label: 'Голы' },
+  { field: 'assists', label: 'Передачи' },
+  { field: 'own_goals', label: 'Автоголы' },
+] as const;
+
+type GoalSelection = { team: TeamKey; field: 'goals' | 'own_goals' };
+
+type QuickGoal = GoalSelection & {
+  scorer: QuickPlayer;
+  assist?: QuickPlayer;
+};
+
+export const MatchEditor = ({
+  match,
+  training,
+  canEdit,
+}: {
+  match: MatchRow;
+  training: TrainingRow;
+  canEdit: boolean;
+}) => {
   const navigate = useNavigate();
   const { data: signups, isLoading: signupsLoading } = useSignups(training.id);
   const { data: stats, isLoading: statsLoading } = useMatchStats(match.id);
 
   const updateStat = useUpdateStat(match.id);
   const publishMatch = usePublishMatch(match.id);
+  const [goalSelection, setGoalSelection] = useState<GoalSelection>();
+  const [choosingAssist, setChoosingAssist] = useState(false);
+  const [lastGoal, setLastGoal] = useState<QuickGoal>();
+  const [publishing, setPublishing] = useState(false);
+
+  const isBusy = updateStat.isPending || publishMatch.isPending || publishing;
+  const choosingEvent = goalSelection !== undefined || choosingAssist;
 
   // Загружаем награды игроков группы
   const { data: allAwards } = useGroupAwards(training.group_id);
@@ -54,6 +83,11 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
   const teamBPlayers =
     signups?.filter((s) => s.status === 'going' && s.team === match.team_b) || [];
 
+  const isEditable = canEdit && !match.is_published;
+  const contributors =
+    stats?.filter(({ goals, assists, own_goals }) => goals > 0 || assists > 0 || own_goals > 0) ??
+    [];
+
   const scoreA =
     teamAPlayers.reduce(
       (acc, p) => acc + (stats?.find((s) => s.user_id === p.user_id)?.goals || 0),
@@ -77,23 +111,77 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
   const getStat = (userId: string) =>
     stats?.find((s) => s.user_id === userId) || { goals: 0, assists: 0, own_goals: 0 };
 
-  const handleStatChange = (
+  const statUpdate = (
     userId: string,
-    team: 'A' | 'B' | 'C' | 'D',
-    type: 'goals' | 'assists' | 'own_goals',
-    delta: number,
+    team: TeamKey,
+    field: 'goals' | 'assists' | 'own_goals',
+    value: number,
   ) => {
-    if (match.is_published) return;
-
     const current = getStat(userId);
-    const newValue = Math.max(0, current[type] + delta);
-
-    updateStat.mutate({
+    return {
       userId,
       team,
-      goals: type === 'goals' ? newValue : current.goals,
-      assists: type === 'assists' ? newValue : current.assists,
-      own_goals: type === 'own_goals' ? newValue : current.own_goals,
+      goals: current.goals ?? 0,
+      assists: current.assists ?? 0,
+      own_goals: current.own_goals ?? 0,
+      [field]: value,
+    };
+  };
+
+  const adjustStat = (
+    player: QuickPlayer,
+    team: TeamKey,
+    field: (typeof editableStats)[number]['field'],
+    delta: number,
+  ) => {
+    if (!isEditable || isBusy || choosingEvent) return;
+
+    const value = Math.max(0, (getStat(player.id)[field] ?? 0) + delta);
+    updateStat.mutate([statUpdate(player.id, team, field, value)], {
+      onSuccess: () => setLastGoal(undefined),
+    });
+  };
+
+  const getQuickPlayers = (team: TeamKey) =>
+    (team === match.team_a ? teamAPlayers : teamBPlayers).map((p) => ({
+      id: p.user_id,
+      name: p.profile?.name || 'Игрок',
+    }));
+
+  const addGoal = (selection: GoalSelection, scorer: QuickPlayer) => {
+    const { team, field } = selection;
+    const goals = (getStat(scorer.id)[field] ?? 0) + 1;
+    updateStat.mutate([statUpdate(scorer.id, team, field, goals)], {
+      onSuccess: () => {
+        setLastGoal({ ...selection, scorer });
+        setGoalSelection(undefined);
+        setChoosingAssist(field === 'goals' && getQuickPlayers(team).length > 1);
+      },
+    });
+  };
+
+  const addAssist = (goal: QuickGoal, assist: QuickPlayer) => {
+    const assists = (getStat(assist.id).assists ?? 0) + 1;
+    updateStat.mutate([statUpdate(assist.id, goal.team, 'assists', assists)], {
+      onSuccess: () => {
+        setLastGoal({ ...goal, assist });
+        setChoosingAssist(false);
+      },
+    });
+  };
+
+  const undoGoal = (goal: QuickGoal) => {
+    const goals = Math.max(0, (getStat(goal.scorer.id)[goal.field] ?? 0) - 1);
+    const updates = [statUpdate(goal.scorer.id, goal.team, goal.field, goals)];
+    if (goal.assist) {
+      const assists = Math.max(0, (getStat(goal.assist.id).assists ?? 0) - 1);
+      updates.push(statUpdate(goal.assist.id, goal.team, 'assists', assists));
+    }
+    updateStat.mutate(updates, {
+      onSuccess: () => {
+        setLastGoal(undefined);
+        setChoosingAssist(false);
+      },
     });
   };
 
@@ -103,7 +191,9 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
   };
 
   const handlePublishToggle = async () => {
+    if (!canEdit || isBusy || choosingEvent) return;
     const isPublishing = !match.is_published;
+    setPublishing(true);
 
     if (isPublishing) {
       try {
@@ -122,6 +212,7 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
     }
 
     publishMatch.mutate(isPublishing, {
+      onSettled: () => setPublishing(false),
       onSuccess: () => {
         if (isPublishing) {
           navigate(`/groups/${training.group_id}/trainings/${training.id}`, {
@@ -132,160 +223,38 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
     });
   };
 
-  const renderPlayerRow = (
-    userId: string,
-    name: string,
-    team: 'A' | 'B' | 'C' | 'D',
-    is_virtual: boolean,
-  ) => {
-    const stat = getStat(userId);
-    const isUpdating = updateStat.isPending && updateStat.variables?.userId === userId;
-    const isEditable = !match.is_published;
+  const renderPlayerAwards = (userId: string) => {
     const playerAwards = awardsMap.get(userId);
+    if (!playerAwards) return null;
 
     return (
-      <div
-        key={userId}
-        className={cn(
-          'flex flex-col gap-3 border-b border-slate-800/80 py-4 transition-opacity duration-200 last:border-0 sm:flex-row sm:items-center sm:justify-between',
-          isUpdating ? 'pointer-events-none opacity-50' : 'opacity-100',
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
+        {playerAwards.has('top_wins') && (
+          <span title="Победитель" className="flex items-center">
+            🥇 {playerAwards.get('top_wins')}
+          </span>
         )}
-      >
-        {/* ЛЕВАЯ ЧАСТЬ: Имя и достижения друг под другом */}
-        <div className="flex min-w-0 flex-col gap-1.5 sm:w-1/3 sm:pt-2">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate font-medium text-slate-200">{name}</span>
-            {is_virtual && (
-              <span title="Виртуальный игрок" className="shrink-0 text-xs text-slate-500">
-                👻
-              </span>
-            )}
-          </div>
-
-          {playerAwards && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
-              {playerAwards.has('top_wins') && (
-                <span title="Победитель" className="flex items-center">
-                  🥇 {playerAwards.get('top_wins')}
-                </span>
-              )}
-              {playerAwards.has('top_scorer') && (
-                <span title="Лучший бомбардир" className="flex items-center">
-                  ⚽ {playerAwards.get('top_scorer')}
-                </span>
-              )}
-              {playerAwards.has('top_assister') && (
-                <span title="Лучший ассистент" className="flex items-center">
-                  🎯 {playerAwards.get('top_assister')}
-                </span>
-              )}
-              {playerAwards.has('top_g_plus_a') && (
-                <span title="Лучший по Г+П" className="flex items-center">
-                  ⚡ {playerAwards.get('top_g_plus_a')}
-                </span>
-              )}
-              {playerAwards.has('top_utility') && (
-                <span title="Самый полезный" className="flex items-center">
-                  👑 {playerAwards.get('top_utility')}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* ПРАВАЯ ЧАСТЬ: Кнопки статистики */}
-        <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-x-3 gap-y-2 rounded-lg bg-slate-950/50 p-3 sm:w-2/3">
-          <span className="text-sm font-medium text-slate-400">Голы ⚽</span>
-          {isEditable ? (
-            <button
-              onClick={() => handleStatChange(userId, team, 'goals', -1)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-xl text-slate-300 transition-colors hover:bg-slate-700 active:scale-95"
-            >
-              −
-            </button>
-          ) : (
-            <div className="h-10 w-10 shrink-0" />
-          )}
-          <span
-            className={cn(
-              'w-6 text-center text-lg font-bold text-slate-100',
-              isUpdating && 'animate-pulse',
-            )}
-          >
-            {stat.goals}
+        {playerAwards.has('top_scorer') && (
+          <span title="Лучший бомбардир" className="flex items-center">
+            ⚽ {playerAwards.get('top_scorer')}
           </span>
-          {isEditable ? (
-            <button
-              onClick={() => handleStatChange(userId, team, 'goals', 1)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-900/40 text-xl text-green-400 transition-colors hover:bg-green-900/60 active:scale-95"
-            >
-              +
-            </button>
-          ) : (
-            <div className="h-10 w-10 shrink-0" />
-          )}
-
-          <span className="text-sm font-medium text-slate-400">Передачи 🅰</span>
-          {isEditable ? (
-            <button
-              onClick={() => handleStatChange(userId, team, 'assists', -1)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-xl text-slate-300 transition-colors hover:bg-slate-700 active:scale-95"
-            >
-              −
-            </button>
-          ) : (
-            <div className="h-10 w-10 shrink-0" />
-          )}
-          <span
-            className={cn(
-              'w-6 text-center text-lg font-bold text-slate-100',
-              isUpdating && 'animate-pulse',
-            )}
-          >
-            {stat.assists}
+        )}
+        {playerAwards.has('top_assister') && (
+          <span title="Лучший ассистент" className="flex items-center">
+            🎯 {playerAwards.get('top_assister')}
           </span>
-          {isEditable ? (
-            <button
-              onClick={() => handleStatChange(userId, team, 'assists', 1)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-900/40 text-xl text-blue-400 transition-colors hover:bg-blue-900/60 active:scale-95"
-            >
-              +
-            </button>
-          ) : (
-            <div className="h-10 w-10 shrink-0" />
-          )}
-
-          <span className="text-sm font-medium text-slate-400">Автогол 🥅</span>
-          {isEditable ? (
-            <button
-              onClick={() => handleStatChange(userId, team, 'own_goals', -1)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-xl text-slate-300 transition-colors hover:bg-slate-700 active:scale-95"
-            >
-              −
-            </button>
-          ) : (
-            <div className="h-10 w-10 shrink-0" />
-          )}
-          <span
-            className={cn(
-              'w-6 text-center text-lg font-bold text-slate-100',
-              isUpdating && 'animate-pulse',
-            )}
-          >
-            {stat.own_goals || 0}
+        )}
+        {playerAwards.has('top_g_plus_a') && (
+          <span title="Лучший по Г+П" className="flex items-center">
+            ⚡ {playerAwards.get('top_g_plus_a')}
           </span>
-          {isEditable ? (
-            <button
-              onClick={() => handleStatChange(userId, team, 'own_goals', 1)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-900/40 text-xl text-red-400 transition-colors hover:bg-red-900/60 active:scale-95"
-            >
-              +
-            </button>
-          ) : (
-            <div className="h-10 w-10 shrink-0" />
-          )}
-        </div>
-      </div>
+        )}
+        {playerAwards.has('top_utility') && (
+          <span title="Самый полезный" className="flex items-center">
+            👑 {playerAwards.get('top_utility')}
+          </span>
+        )}
+      </span>
     );
   };
 
@@ -296,65 +265,298 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           {getTeamName(match.team_a)}
         </div>
         <div className="shrink-0 rounded-lg bg-slate-900 px-6 py-2 text-3xl font-black whitespace-nowrap text-slate-100 shadow">
-          {scoreA} : {scoreB}
+          <span aria-live="polite">
+            {scoreA} : {scoreB}
+          </span>
         </div>
         <div className="flex-1 text-center text-lg font-bold text-slate-200 sm:text-left">
           {getTeamName(match.team_b)}
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-          <h3 className="mb-4 border-b border-slate-800 pb-2 text-sm font-bold tracking-wider text-slate-400 uppercase">
-            {getTeamName(match.team_a)}
-          </h3>
-          <div>
-            {teamAPlayers.length > 0 ? (
-              teamAPlayers.map((p) =>
-                renderPlayerRow(
-                  p.user_id,
-                  p.profile?.name || 'Игрок',
-                  match.team_a,
-                  p.profile?.is_virtual ?? true,
-                ),
-              )
-            ) : (
-              <div className="text-sm text-slate-500 italic">Нет игроков в команде</div>
-            )}
-          </div>
-        </div>
+      {isEditable && (
+        <>
+          {goalSelection === undefined && !choosingAssist && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[match.team_a, match.team_b].map((team) => (
+                <section
+                  key={team}
+                  className="grid min-w-0 gap-2 rounded-lg border border-slate-800 bg-slate-950/50 p-3"
+                >
+                  <h4 className="border-b border-slate-800 pb-2 text-sm font-semibold wrap-anywhere text-slate-100">
+                    {getTeamName(team)}
+                  </h4>
+                  <Button
+                    className="min-h-11"
+                    disabled={isBusy || getQuickPlayers(team).length === 0}
+                    onClick={() => {
+                      updateStat.reset();
+                      setGoalSelection({ team, field: 'goals' });
+                    }}
+                  >
+                    ⚽ Гол
+                  </Button>
+                  <Button
+                    className="min-h-11"
+                    variant="secondary"
+                    disabled={isBusy || getQuickPlayers(team).length === 0}
+                    onClick={() => {
+                      updateStat.reset();
+                      setGoalSelection({ team, field: 'own_goals' });
+                    }}
+                  >
+                    🥅 Автогол
+                  </Button>
+                </section>
+              ))}
+            </div>
+          )}
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-          <h3 className="mb-4 border-b border-slate-800 pb-2 text-sm font-bold tracking-wider text-slate-400 uppercase">
-            {getTeamName(match.team_b)}
-          </h3>
-          <div>
-            {teamBPlayers.length > 0 ? (
-              teamBPlayers.map((p) =>
-                renderPlayerRow(
-                  p.user_id,
-                  p.profile?.name || 'Игрок',
-                  match.team_b,
-                  p.profile?.is_virtual ?? true,
-                ),
-              )
-            ) : (
-              <div className="text-sm text-slate-500 italic">Нет игроков в команде</div>
-            )}
-          </div>
-        </div>
-      </div>
+          {goalSelection !== undefined && (
+            <>
+              <p className="text-sm text-slate-300">
+                {goalSelection.field === 'own_goals' ? 'Кто забил в свои ворота?' : 'Кто забил?'} ·{' '}
+                {getTeamName(goalSelection.team)}
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {getQuickPlayers(goalSelection.team).map((player) => (
+                  <Button
+                    key={player.id}
+                    className="min-h-11 min-w-0 justify-start text-left wrap-anywhere"
+                    variant="secondary"
+                    disabled={isBusy}
+                    onClick={() => addGoal(goalSelection, player)}
+                  >
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span>{player.name}</span>
+                      {renderPlayerAwards(player.id)}
+                    </span>
+                  </Button>
+                ))}
+              </div>
+              <Button
+                className="min-h-11 w-full sm:w-auto"
+                variant="secondary"
+                disabled={isBusy}
+                onClick={() => {
+                  updateStat.reset();
+                  setGoalSelection(undefined);
+                }}
+              >
+                Отмена
+              </Button>
+            </>
+          )}
 
-      <div className="border-t border-slate-800 pt-6 text-center">
-        <Button
-          variant={match.is_published ? 'secondary' : 'primary'}
-          isLoading={publishMatch.isPending}
-          onClick={handlePublishToggle}
-          className="w-full min-w-[250px] sm:w-auto"
-        >
-          {match.is_published ? 'Отменить публикацию (в черновик)' : '✅ Опубликовать результат'}
-        </Button>
-      </div>
+          {lastGoal && (
+            <p className="text-sm text-slate-300" aria-live="polite">
+              {lastGoal.field === 'own_goals' ? 'Автогол' : 'Гол'} · {lastGoal.scorer.name}
+              {lastGoal.assist && ` · Передача · ${lastGoal.assist.name}`}
+            </p>
+          )}
+
+          {choosingAssist && lastGoal && (
+            <>
+              <p className="text-sm text-slate-300">Кто отдал передачу?</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {getQuickPlayers(lastGoal.team)
+                  .filter((player) => player.id !== lastGoal.scorer.id)
+                  .map((player) => (
+                    <Button
+                      key={player.id}
+                      className="min-h-11 min-w-0 justify-start text-left wrap-anywhere"
+                      variant="secondary"
+                      disabled={isBusy}
+                      onClick={() => addAssist(lastGoal, player)}
+                    >
+                      <span className="flex min-w-0 flex-col gap-1">
+                        <span>{player.name}</span>
+                        {renderPlayerAwards(player.id)}
+                      </span>
+                    </Button>
+                  ))}
+              </div>
+              <Button
+                className="min-h-11 w-full sm:w-auto"
+                variant="secondary"
+                disabled={isBusy}
+                onClick={() => {
+                  updateStat.reset();
+                  setChoosingAssist(false);
+                }}
+              >
+                Без передачи
+              </Button>
+            </>
+          )}
+
+          {lastGoal && goalSelection === undefined && (
+            <Button
+              className="min-h-11 w-full bg-red-950/50 text-red-200 hover:bg-red-900/50 focus:ring-red-500 sm:w-auto"
+              variant="secondary"
+              disabled={isBusy}
+              onClick={() => undoGoal(lastGoal)}
+            >
+              {lastGoal.field === 'own_goals' ? 'Отменить автогол' : 'Отменить последний гол'}
+            </Button>
+          )}
+
+          {updateStat.isError && (
+            <p role="alert" className="text-sm text-red-400">
+              Не удалось сохранить статистику. Попробуйте ещё раз.
+            </p>
+          )}
+        </>
+      )}
+
+      <section className="space-y-3 rounded-xl border border-slate-800 p-4">
+        <h3 className="font-semibold text-slate-100">Отличились в матче</h3>
+        {contributors.length === 0 ? (
+          <p className="text-sm text-slate-400">Пока нет голов, передач и автоголов.</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[match.team_a, match.team_b].map((team) => {
+              const teamPlayers = contributors.filter((player) => player.team === team);
+
+              return (
+                <section key={team} className="min-w-0 rounded-lg bg-slate-950/50 px-3 py-2">
+                  <h4 className="border-b border-slate-800 pb-2 text-sm font-semibold wrap-anywhere text-slate-100">
+                    {getTeamName(team)}
+                  </h4>
+                  {teamPlayers.length > 0 ? (
+                    <ul className="divide-y divide-slate-800">
+                      {teamPlayers.map((player) => (
+                        <li
+                          key={player.user_id}
+                          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2"
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <p className="font-medium wrap-anywhere text-slate-200">
+                              {player.profile?.name ||
+                                signups?.find((signup) => signup.user_id === player.user_id)
+                                  ?.profile?.name ||
+                                'Игрок'}
+                            </p>
+                            {renderPlayerAwards(player.user_id)}
+                          </div>
+                          <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-300">
+                            {player.goals > 0 && (
+                              <span aria-label={`Голы: ${player.goals}`} title="Голы">
+                                ⚽ {player.goals}
+                              </span>
+                            )}
+                            {player.assists > 0 && (
+                              <span aria-label={`Передачи: ${player.assists}`} title="Передачи">
+                                🎯 {player.assists}
+                              </span>
+                            )}
+                            {player.own_goals > 0 && (
+                              <span aria-label={`Автоголы: ${player.own_goals}`} title="Автоголы">
+                                🥅 {player.own_goals}
+                              </span>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="py-2 text-sm text-slate-400">Пока никто не отличился.</p>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {isEditable && (
+        <details className="group rounded-xl border border-slate-800 p-4">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-slate-100">
+            Редактировать статистику
+            <span aria-hidden="true" className="group-open:rotate-180">
+              ⌄
+            </span>
+          </summary>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {[match.team_a, match.team_b].map((team) => {
+              const players = getQuickPlayers(team);
+
+              return (
+                <section key={team} className="min-w-0 rounded-lg bg-slate-950/50 px-3 py-2">
+                  <h4 className="border-b border-slate-800 pb-2 font-medium wrap-anywhere text-slate-100">
+                    {getTeamName(team)}
+                  </h4>
+                  {players.length === 0 ? (
+                    <p className="py-2 text-sm text-slate-400">Нет игроков в команде.</p>
+                  ) : (
+                    <ul className="divide-y divide-slate-800">
+                      {players.map((player) => (
+                        <li key={player.id} className="space-y-2 py-3">
+                          <p className="font-medium wrap-anywhere text-slate-200">{player.name}</p>
+                          {renderPlayerAwards(player.id)}
+                          {editableStats.map(({ field, label }) => {
+                            const value = getStat(player.id)[field] ?? 0;
+                            return (
+                              <div
+                                key={field}
+                                className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-1.5"
+                              >
+                                <span className="text-sm wrap-anywhere text-slate-400">
+                                  {label}
+                                </span>
+                                <Button
+                                  variant="secondary"
+                                  className="size-11 px-0 py-0"
+                                  aria-label={`Уменьшить: ${label}, ${player.name}`}
+                                  disabled={isBusy || choosingEvent || value === 0}
+                                  onClick={() => adjustStat(player, team, field, -1)}
+                                >
+                                  −
+                                </Button>
+                                <span className="min-w-5 text-center text-slate-100 tabular-nums">
+                                  {value}
+                                </span>
+                                <Button
+                                  variant="secondary"
+                                  className="size-11 px-0 py-0"
+                                  aria-label={`Увеличить: ${label}, ${player.name}`}
+                                  disabled={isBusy || choosingEvent}
+                                  onClick={() => adjustStat(player, team, field, 1)}
+                                >
+                                  +
+                                </Button>
+                              </div>
+                            );
+                          })}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+          {updateStat.isError && (
+            <p role="alert" className="mt-3 text-sm text-red-400">
+              Не удалось сохранить статистику. Попробуйте ещё раз.
+            </p>
+          )}
+        </details>
+      )}
+
+      {canEdit && (
+        <div className="border-t border-slate-800 pt-6 text-center">
+          <Button
+            variant={match.is_published ? 'secondary' : 'primary'}
+            isLoading={publishMatch.isPending || publishing}
+            disabled={isBusy || choosingEvent}
+            onClick={handlePublishToggle}
+            className="w-full min-w-[250px] sm:w-auto"
+          >
+            {match.is_published ? 'Отменить публикацию (в черновик)' : '✅ Опубликовать результат'}
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
