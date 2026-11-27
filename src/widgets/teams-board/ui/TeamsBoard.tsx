@@ -248,7 +248,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
                 {' '}
                 {playerAwards.has('top_wins') && (
                   <span
-                    title="Больше всего побед"
+                    title="Победитель"
                     className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
                   >
                     🥇 {playerAwards.get('top_wins')}

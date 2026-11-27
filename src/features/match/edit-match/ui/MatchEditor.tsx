@@ -165,7 +165,7 @@ export const MatchEditor = ({ match, training }: { match: MatchRow; training: Tr
           {playerAwards && (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
               {playerAwards.has('top_wins') && (
-                <span title="Больше всего побед" className="flex items-center">
+                <span title="Победитель" className="flex items-center">
                   🥇 {playerAwards.get('top_wins')}
                 </span>
               )}

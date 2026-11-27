@@ -190,7 +190,7 @@ export const PlayerPage = () => {
                 let icon, label, colorClass, bgClass;
                 if (type === 'top_wins') {
                   icon = '🥇';
-                  label = 'Больше всего побед';
+                  label = 'Победитель';
                   colorClass = 'text-yellow-400';
                   bgClass = 'bg-yellow-900/30';
                 } else if (type === 'top_scorer') {

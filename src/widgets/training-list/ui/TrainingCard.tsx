@@ -23,7 +23,6 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
   const goingCount = signups?.filter((s) => s.status === 'going').length ?? 0;
   const isPast = isPastDate(training.date) || training.is_completed;
 
-  // Логика: админ может удалять только будущие, а владелец — вообще любые
   const canDelete = isAdmin && (!isPast || isOwner);
 
   const handleConfirmDelete = () => {
@@ -32,11 +31,18 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
     });
   };
 
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDeleteModalOpen(true);
+  };
+
   return (
     <>
-      <div
+      <Link
+        to={`/groups/${training.group_id}/trainings/${training.id}`}
         className={cn(
-          'space-y-4 rounded-xl border p-5 shadow-lg transition-colors',
+          'group block space-y-4 rounded-xl border p-5 shadow-lg transition-all hover:border-slate-600',
           isPast
             ? 'border-slate-800/50 bg-slate-900/50 opacity-75'
             : 'border-slate-800 bg-slate-900',
@@ -46,13 +52,11 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
           <div>
             <h3
               className={cn(
-                'text-lg font-bold hover:underline',
-                isPast ? 'text-slate-400' : 'text-slate-100',
+                'text-lg font-bold',
+                isPast ? 'text-slate-400' : 'text-slate-100 group-hover:text-green-400',
               )}
             >
-              <Link to={`/groups/${training.group_id}/trainings/${training.id}`}>
-                {training.title}
-              </Link>
+              {training.title}
             </h3>
             <p className="text-sm text-slate-400">{formatDate(training.date)}</p>
           </div>
@@ -64,12 +68,11 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
               <span className="text-sm font-medium text-slate-300">В составе: {goingCount}</span>
             )}
 
-            {/* Показываем корзину, если canDelete === true */}
             {canDelete && (
               <button
-                onClick={() => setIsDeleteModalOpen(true)}
-                className="text-slate-500 transition-colors hover:text-red-400"
-                title="Удалить сбор"
+                onClick={handleDeleteClick}
+                className="relative z-10 text-slate-500 transition-colors hover:text-red-400"
+                title="Удалить тренировку"
               >
                 <svg
                   className="h-4 w-4"
@@ -94,11 +97,11 @@ export const TrainingCard = ({ training }: { training: TrainingRow }) => {
             Сбор завершен
           </div>
         ) : (
-          <div className="border-t border-slate-800 pt-4 text-sm text-slate-400">
+          <div className="border-t border-slate-800 pt-4 text-sm text-slate-400 group-hover:text-slate-300">
             Перейдите на страницу сбора, чтобы посмотреть состав и матчи.
           </div>
         )}
-      </div>
+      </Link>
 
       <ConfirmModal
         isOpen={isDeleteModalOpen}
