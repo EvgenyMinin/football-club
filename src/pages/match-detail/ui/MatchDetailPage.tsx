@@ -41,11 +41,13 @@ export const MatchDetailPage = () => {
         >
           ← Назад к сбору
         </Link>
-        <h1 className="text-2xl font-bold text-slate-100">Редактирование матча</h1>
+        <h1 className="text-2xl font-bold text-slate-100">
+          {isAdmin && !match.is_published ? 'Редактирование матча' : 'Матч'}
+        </h1>
       </header>
 
-      {isAdmin ? (
-        <MatchEditor match={match} training={training} />
+      {isAdmin || match.is_published ? (
+        <MatchEditor key={match.id} match={match} training={training} canEdit={isAdmin} />
       ) : (
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-6 text-center text-slate-400">
           Вносить статистику может только администратор группы.

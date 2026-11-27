@@ -30,20 +30,22 @@ export const fetchMatchStats = async (matchId: string): Promise<MatchStatsWithPr
   }));
 };
 
+export type MatchStatUpdate = {
+  userId: string;
+  team: TeamKey;
+  goals: number;
+  assists: number;
+  own_goals: number;
+};
+
 export const upsertMatchStats = async (
   matchId: string,
-  userId: string,
-  team: TeamKey,
-  goals: number,
-  assists: number,
-  own_goals: number,
+  updates: MatchStatUpdate[],
 ): Promise<void> => {
-  const { error } = await supabase
-    .from('player_match_stats')
-    .upsert(
-      { match_id: matchId, user_id: userId, team, goals, assists, own_goals },
-      { onConflict: 'match_id,user_id' },
-    );
+  const { error } = await supabase.from('player_match_stats').upsert(
+    updates.map(({ userId, ...stat }) => ({ match_id: matchId, user_id: userId, ...stat })),
+    { onConflict: 'match_id,user_id' },
+  );
 
   if (error) throw error;
 };

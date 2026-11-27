@@ -89,11 +89,11 @@ export const TrainingDetailPage = () => {
         <>
           <Tabs
             tabs={[
-              { id: 'voting', label: 'MVP' },
-              { id: 'stats', label: 'Статистика' },
-              { id: 'teams', label: 'Составы' },
-              { id: 'matches', label: 'Матчи' },
-              { id: 'standings', label: 'Таблица' }, // <-- Новая вкладка
+              { id: 'voting', label: '⭐ MVP' },
+              { id: 'stats', label: '📊 Статистика' },
+              { id: 'teams', label: '👥 Составы' },
+              { id: 'matches', label: '⚽ Матчи' },
+              { id: 'standings', label: '🏆 Таблица' },
             ]}
             activeTab={completedTab}
             onChange={(id) => setCompletedTab(id as CompletedTab)}

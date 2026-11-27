@@ -11,9 +11,7 @@ export const useUpdateTeam = (trainingId: string) => {
   return useMutation({
     mutationFn: ({ userId, team }: { userId: string; team: TeamKey | null }) =>
       updateSignupTeam(trainingId, userId, team),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: qk.signup.byTraining(trainingId) });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.signup.byTraining(trainingId) }),
   });
 };
 
@@ -23,9 +21,7 @@ export const useUpdateTeamsBulk = (trainingId: string) => {
   return useMutation({
     mutationFn: (assignments: { userId: string; team: TeamKey | null }[]) =>
       updateSignupTeamsBulk(trainingId, assignments),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: qk.signup.byTraining(trainingId) });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.signup.byTraining(trainingId) }),
   });
 };
 
@@ -34,8 +30,6 @@ export const useResetAllTeams = (trainingId: string) => {
 
   return useMutation({
     mutationFn: () => resetAllTeams(trainingId),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: qk.signup.byTraining(trainingId) });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.signup.byTraining(trainingId) }),
   });
 };
