@@ -246,7 +246,14 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
             {playerAwards && (
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
                 {' '}
-                {/* <-- Увеличили шрифт с 10px до text-sm */}
+                {playerAwards.has('top_wins') && (
+                  <span
+                    title="Больше всего побед"
+                    className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
+                  >
+                    🥇 {playerAwards.get('top_wins')}
+                  </span>
+                )}
                 {playerAwards.has('top_scorer') && (
                   <span
                     title="Лучший бомбардир"
@@ -551,6 +558,11 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
 
                     {playerAwards && (
                       <div className="flex shrink-0 items-center gap-1.5 text-xs">
+                        {playerAwards.has('top_wins') && (
+                          <span className="flex items-center">
+                            🥇<span className="ml-0.5">{playerAwards.get('top_wins')}</span>
+                          </span>
+                        )}
                         {playerAwards.has('top_scorer') && (
                           <span className="flex items-center">
                             ⚽<span className="ml-0.5">{playerAwards.get('top_scorer')}</span>

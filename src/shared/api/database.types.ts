@@ -105,7 +105,7 @@ export type MonthlyAwardRow = {
   group_id: string;
   user_id: string;
   month: string;
-  award_type: 'top_scorer' | 'top_assister' | 'top_g_plus_a' | 'top_utility';
+  award_type: 'top_wins' | 'top_scorer' | 'top_assister' | 'top_g_plus_a' | 'top_utility';
   value: number;
   created_at: string;
 };
