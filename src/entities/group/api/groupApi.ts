@@ -165,5 +165,5 @@ export const fetchDonateClicks = async (): Promise<DonateClickStats[]> => {
   const { data, error } = await supabase.rpc('get_donate_stats');
 
   if (error) throw error;
-  return (data as DonateClickStats[]) || [];
+  return data ?? [];
 };
