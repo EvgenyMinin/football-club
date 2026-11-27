@@ -182,68 +182,75 @@ export const PlayerPage = () => {
           <h2 className="text-xl font-bold text-slate-100">Достижения</h2>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {['top_scorer', 'top_assister', 'top_g_plus_a', 'top_utility'].map((type) => {
-              const typeAwards = awards.filter((a) => a.award_type === type);
-              if (typeAwards.length === 0) return null;
+            {['top_wins', 'top_scorer', 'top_assister', 'top_g_plus_a', 'top_utility'].map(
+              (type) => {
+                const typeAwards = awards.filter((a) => a.award_type === type);
+                if (typeAwards.length === 0) return null;
 
-              let icon, label, colorClass, bgClass;
-              if (type === 'top_scorer') {
-                icon = '⚽';
-                label = 'Лучший бомбардир';
-                colorClass = 'text-green-400';
-                bgClass = 'bg-green-900/30';
-              } else if (type === 'top_assister') {
-                icon = '🎯';
-                label = 'Лучший ассистент';
-                colorClass = 'text-blue-400';
-                bgClass = 'bg-blue-900/30';
-              } else if (type === 'top_g_plus_a') {
-                icon = '⚡';
-                label = 'Лучший по Г+П';
-                colorClass = 'text-amber-400';
-                bgClass = 'bg-amber-900/30';
-              } else {
-                icon = '👑';
-                label = 'Самый полезный';
-                colorClass = 'text-purple-400';
-                bgClass = 'bg-purple-900/30';
-              }
+                let icon, label, colorClass, bgClass;
+                if (type === 'top_wins') {
+                  icon = '🥇';
+                  label = 'Больше всего побед';
+                  colorClass = 'text-yellow-400';
+                  bgClass = 'bg-yellow-900/30';
+                } else if (type === 'top_scorer') {
+                  icon = '⚽';
+                  label = 'Лучший бомбардир';
+                  colorClass = 'text-green-400';
+                  bgClass = 'bg-green-900/30';
+                } else if (type === 'top_assister') {
+                  icon = '🎯';
+                  label = 'Лучший ассистент';
+                  colorClass = 'text-blue-400';
+                  bgClass = 'bg-blue-900/30';
+                } else if (type === 'top_g_plus_a') {
+                  icon = '⚡';
+                  label = 'Лучший по Г+П';
+                  colorClass = 'text-amber-400';
+                  bgClass = 'bg-amber-900/30';
+                } else {
+                  icon = '👑';
+                  label = 'Самый полезный';
+                  colorClass = 'text-purple-400';
+                  bgClass = 'bg-purple-900/30';
+                }
 
-              const sortedAwards = [...typeAwards].sort((a, b) => b.month.localeCompare(a.month));
+                const sortedAwards = [...typeAwards].sort((a, b) => b.month.localeCompare(a.month));
 
-              return (
-                <div
-                  key={type}
-                  className="flex items-start gap-4 rounded-xl border border-slate-800 bg-slate-900 p-4"
-                >
+                return (
                   <div
-                    className={cn(
-                      'flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-2xl',
-                      bgClass,
-                    )}
+                    key={type}
+                    className="flex items-start gap-4 rounded-xl border border-slate-800 bg-slate-900 p-4"
                   >
-                    {icon}
-                  </div>
-
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={cn('text-sm font-medium', colorClass)}>{label}</span>
-                      <span className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-400">
-                        ×{typeAwards.length}
-                      </span>
+                    <div
+                      className={cn(
+                        'flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-2xl',
+                        bgClass,
+                      )}
+                    >
+                      {icon}
                     </div>
 
-                    <div className="mt-1.5 flex flex-col gap-0.5">
-                      {sortedAwards.map((a) => (
-                        <span key={a.month} className="text-xs text-slate-500">
-                          {a.month} <span className="text-slate-400">({a.value})</span>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={cn('text-sm font-medium', colorClass)}>{label}</span>
+                        <span className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-400">
+                          ×{typeAwards.length}
                         </span>
-                      ))}
+                      </div>
+
+                      <div className="mt-1.5 flex flex-col gap-0.5">
+                        {sortedAwards.map((a) => (
+                          <span key={a.month} className="text-xs text-slate-500">
+                            {a.month} <span className="text-slate-400">({a.value})</span>
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              },
+            )}
           </div>
         </div>
       )}
