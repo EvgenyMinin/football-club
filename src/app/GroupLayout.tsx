@@ -70,7 +70,10 @@ export function GroupLayout() {
           </div>
         </header>
       )}
-      <div ref={scrollArea} className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+      <div
+        ref={scrollArea}
+        className="app-scroll min-h-0 flex-1 overflow-y-auto overscroll-y-contain"
+      >
         <Outlet />
       </div>
       {showNavigation && (

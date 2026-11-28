@@ -15,7 +15,7 @@ const visitTime = new Intl.DateTimeFormat('ru-RU', {
 export function VisitAnalytics({ userId }: { userId: string }) {
   const [days, setDays] = useState<7 | 30>(7);
   const [groupId, setGroupId] = useState('');
-  const { data, isLoading, isError } = useQuery({
+  const { data, error, isLoading, isError } = useQuery({
     queryKey: ['author-visit-analytics', userId, days, groupId],
     queryFn: async () => {
       const { data, error } = await supabase.rpc('get_app_visit_analytics', {
@@ -27,6 +27,7 @@ export function VisitAnalytics({ userId }: { userId: string }) {
     },
   });
 
+  const isUnavailable = error && 'code' in error && error.code === 'PGRST202';
   const maxVisits = Math.max(1, ...(data?.days.map((day) => day.visits) ?? []));
   const selectClass =
     'min-h-11 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm text-slate-100';
@@ -69,7 +70,9 @@ export function VisitAnalytics({ userId }: { userId: string }) {
         <Skeleton className="h-40 w-full" />
       ) : isError || !data ? (
         <p role="alert" className="text-sm text-red-400">
-          Не удалось загрузить посещения.
+          {isUnavailable
+            ? 'Сбор посещений ещё не подключён к базе.'
+            : 'Не удалось загрузить посещения.'}
         </p>
       ) : (
         <>

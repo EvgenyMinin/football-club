@@ -90,7 +90,7 @@ export const GroupsPage = () => {
         </div>
       </header>
 
-      <section className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-y-contain px-4 pb-4">
+      <section className="app-scroll min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-y-contain px-4 pb-4">
         {isLoading ? (
           <>
             <GroupSkeleton />
