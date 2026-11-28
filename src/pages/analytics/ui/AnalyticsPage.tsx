@@ -9,6 +9,8 @@ import { useGroupRole } from 'entities/group';
 import { AUTHOR_ID } from 'shared/consts';
 import { Skeleton } from 'shared/ui';
 
+import { VisitAnalytics } from './VisitAnalytics';
+
 export const AnalyticsPage = () => {
   const { groupId } = useParams<{ groupId: string }>();
   const { session, loading: authLoading } = useSession();
@@ -36,6 +38,7 @@ export const AnalyticsPage = () => {
         <h1 className="text-2xl font-bold text-slate-100">Аналитика</h1>
       </header>
 
+      <VisitAnalytics userId={session.user.id} />
       <DonateAnalytics />
     </div>
   );
