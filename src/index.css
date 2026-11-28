@@ -13,6 +13,11 @@
 }
 
 @layer utilities {
+  .app-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-slate-600) transparent;
+  }
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }

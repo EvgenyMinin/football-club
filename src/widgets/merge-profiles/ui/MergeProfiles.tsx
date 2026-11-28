@@ -79,7 +79,7 @@ export const MergeProfiles = ({ groupId }: { groupId: string }) => {
             onChange={(e) => setSearchSource(e.target.value)}
             className="h-10 text-base"
           />
-          <div className="flex max-h-[250px] flex-col gap-1 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950/50 p-2">
+          <div className="app-scroll flex max-h-[250px] flex-col gap-1 overflow-y-auto overscroll-y-contain rounded-lg border border-slate-800 bg-slate-950/50 p-2">
             {virtualPlayers.map((p) => (
               <button
                 key={p.id}
@@ -113,7 +113,7 @@ export const MergeProfiles = ({ groupId }: { groupId: string }) => {
             onChange={(e) => setSearchTarget(e.target.value)}
             className="h-10 text-base"
           />
-          <div className="flex max-h-[250px] flex-col gap-1 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950/50 p-2">
+          <div className="app-scroll flex max-h-[250px] flex-col gap-1 overflow-y-auto overscroll-y-contain rounded-lg border border-slate-800 bg-slate-950/50 p-2">
             {realPlayers.map((p) => (
               <button
                 key={p.id}
