@@ -222,6 +222,20 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      record_app_visit: {
+        Args: { p_group_id?: string };
+        Returns: undefined;
+      };
+      get_app_visit_analytics: {
+        Args: { p_days: number; p_group_id?: string };
+        Returns: {
+          visits: number;
+          active_users: number;
+          players: { user_id: string; name: string; visits: number; last_visit: string }[];
+          days: { day: string; visits: number }[];
+          groups: { id: string; name: string }[];
+        };
+      };
       join_group_by_code: {
         Args: { code: string };
         Returns: string;

@@ -50,72 +50,70 @@ export const GroupsPage = () => {
   const isAuthor = session.user.id === AUTHOR_ID;
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 py-8">
-      <div className="space-y-8">
-        <header className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <h1 className="text-2xl font-bold text-slate-100">Мои группы</h1>
-            <SignOutButton />
-          </div>
+    <div className="mx-auto flex h-dvh max-w-3xl flex-col overflow-hidden">
+      <header className="shrink-0 space-y-3 px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-4">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-slate-100">Мои группы</h1>
+          <SignOutButton />
+        </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <ThemeToggle />
-            {isAuthor && (
-              <Link
-                to="/analytics"
-                className="flex size-11 items-center justify-center rounded-full bg-blue-500/10 text-blue-400 transition-colors hover:bg-blue-500/20 active:scale-95"
-                title="Аналитика донатов"
-              >
-                📊
-              </Link>
-            )}
-            <button
-              onClick={handleDonateClick}
-              className="flex size-11 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 transition-colors hover:bg-amber-500/20 active:scale-95"
-              title="Поддержать автора"
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <ThemeToggle />
+          {isAuthor && (
+            <Link
+              to="/analytics"
+              className="flex size-11 items-center justify-center rounded-full bg-blue-500/10 text-blue-400 transition-colors hover:bg-blue-500/20 active:scale-95"
+              title="Аналитика донатов"
             >
-              <svg
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-            </button>
-          </div>
-        </header>
-
-        <section className="space-y-2">
-          {isLoading ? (
-            <>
-              <GroupSkeleton />
-              <GroupSkeleton />
-            </>
-          ) : (
-            <ul className="space-y-2">
-              {groups?.map((g) => (
-                <GroupRow key={g.id} group={g} userId={session.user.id} />
-              ))}
-              {!groups?.length && (
-                <li className="rounded-lg border border-dashed border-slate-700 p-6 text-center text-slate-400">
-                  У вас пока нет групп. Введите код приглашения ниже, чтобы присоединиться.
-                </li>
-              )}
-            </ul>
+              📊
+            </Link>
           )}
-        </section>
-      </div>
+          <button
+            onClick={handleDonateClick}
+            className="flex size-11 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 transition-colors hover:bg-amber-500/20 active:scale-95"
+            title="Поддержать автора"
+          >
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
 
-      <div className="mt-auto space-y-4 pt-12 pb-4">
+      <section className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-y-contain px-4 pb-4">
+        {isLoading ? (
+          <>
+            <GroupSkeleton />
+            <GroupSkeleton />
+          </>
+        ) : (
+          <ul className="space-y-2">
+            {groups?.map((g) => (
+              <GroupRow key={g.id} group={g} userId={session.user.id} />
+            ))}
+            {!groups?.length && (
+              <li className="rounded-lg border border-dashed border-slate-700 p-6 text-center text-slate-400">
+                У вас пока нет групп. Введите код приглашения ниже, чтобы присоединиться.
+              </li>
+            )}
+          </ul>
+        )}
+      </section>
+
+      <footer className="shrink-0 space-y-3 border-t border-slate-800 bg-slate-950 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         {isAuthor && <CreateGroupForm />}
         <JoinGroupForm />
-      </div>
+      </footer>
 
       <DonateModal isOpen={isDonateOpen} onClose={() => setIsDonateOpen(false)} />
     </div>

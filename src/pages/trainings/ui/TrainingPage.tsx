@@ -9,21 +9,18 @@ import { CreateTrainingForm } from 'features/training/create-training';
 import { useGroupRole } from 'entities/group';
 import { useTrainings } from 'entities/training';
 
-import { isPastDate } from 'shared/lib';
+import { getTodayISO } from 'shared/lib';
 import { Skeleton } from 'shared/ui';
 
 export const TrainingsPage = () => {
   const { groupId } = useParams<{ groupId: string }>();
   const { session, loading: authLoading } = useSession();
-  const { data: trainings, isLoading } = useTrainings(groupId!);
+  const { data: trainings, isLoading } = useTrainings(groupId!, getTodayISO());
   const { isAdmin } = useGroupRole(groupId, session?.user.id);
 
   if (authLoading) return null;
   if (!session) return <Navigate to="/login" replace />;
   if (!groupId) return <Navigate to="/groups" replace />;
-
-  // Берем только предстоящие сборы
-  const upcomingTrainings = trainings?.filter((t) => !isPastDate(t.date)) || [];
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-8">
@@ -84,7 +81,7 @@ export const TrainingsPage = () => {
             </div>
           ) : (
             <TrainingList
-              trainings={upcomingTrainings}
+              trainings={trainings ?? []}
               emptyText="Нет предстоящих сборов. Создайте новый или загляните в Историю."
             />
           )}

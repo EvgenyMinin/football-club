@@ -3,8 +3,13 @@ import dayjs from 'dayjs';
 import type { TrainingRow } from 'shared/api/database.types';
 import { supabase } from 'shared/api/supabase';
 
-export const fetchTrainings = async (groupId: string): Promise<TrainingRow[]> => {
-  const { data, error } = await supabase.from('trainings').select('*').eq('group_id', groupId);
+export const fetchTrainings = async (
+  groupId: string,
+  upcomingFrom?: string,
+): Promise<TrainingRow[]> => {
+  const query = supabase.from('trainings').select('*').eq('group_id', groupId);
+  if (upcomingFrom) query.gte('date', upcomingFrom);
+  const { data, error } = await query;
 
   if (error) throw error;
   if (!data) return [];
@@ -31,6 +36,37 @@ export const fetchTrainings = async (groupId: string): Promise<TrainingRow[]> =>
       return dateB.diff(dateA);
     }
   });
+};
+
+type TrainingHistoryCursor = Pick<TrainingRow, 'date' | 'id'>;
+
+const HISTORY_PAGE_SIZE = 10;
+
+export const fetchTrainingHistory = async (
+  groupId: string,
+  before: string,
+  cursor: TrainingHistoryCursor | null,
+) => {
+  const query = supabase
+    .from('trainings')
+    .select('*')
+    .eq('group_id', groupId)
+    .lt('date', before)
+    .order('date', { ascending: false })
+    .order('id', { ascending: false })
+    .limit(HISTORY_PAGE_SIZE);
+
+  if (cursor) {
+    query.or(`date.lt.${cursor.date},and(date.eq.${cursor.date},id.lt.${cursor.id})`);
+  }
+  const { data, error } = await query;
+  if (error) throw error;
+
+  const trainings = data ?? [];
+  const last = trainings.at(-1);
+  const nextCursor =
+    last && trainings.length === HISTORY_PAGE_SIZE ? { date: last.date, id: last.id } : null;
+  return { trainings, nextCursor };
 };
 
 export const deleteTraining = async (id: string): Promise<void> => {

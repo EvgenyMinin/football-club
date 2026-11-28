@@ -1,4 +1,4 @@
-export { useTrainings } from './model/useTrainings';
+export { useTrainingHistory, useTrainings } from './model/useTrainings';
 export { useTraining } from './model/useTraining';
 export { useDeleteTraining } from './model/useDeleteTraining';
 export { useCompleteTraining } from './model/useCompleteTraining';
