@@ -50,7 +50,7 @@ export const GroupsPage = () => {
   const isAuthor = session.user.id === AUTHOR_ID;
 
   return (
-    <div className="mx-auto flex h-dvh max-w-3xl flex-col overflow-hidden">
+    <div className="groups-screen mx-auto flex h-dvh max-w-3xl flex-col overflow-hidden">
       <header className="shrink-0 space-y-3 px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-4">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-slate-100">Мои группы</h1>

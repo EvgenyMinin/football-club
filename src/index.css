@@ -10,6 +10,14 @@
   body {
     @apply m-0;
   }
+
+  html:has(.groups-screen),
+  body:has(.groups-screen),
+  #root:has(.groups-screen) {
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior-y: none;
+  }
 }
 
 @layer utilities {
