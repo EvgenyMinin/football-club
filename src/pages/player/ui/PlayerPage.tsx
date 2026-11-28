@@ -73,14 +73,22 @@ export const PlayerPage = () => {
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-8">
-      <header className="flex items-center justify-between gap-4">
-        <button
-          onClick={() => navigate(-1)}
-          className="text-sm text-slate-400 transition-colors hover:text-slate-200"
+      {!isMyProfile && (
+        <header
+          className={cn(
+            'flex items-center justify-between gap-4',
+            (location.state?.from === 'stats' || location.state?.from === 'trainings') &&
+              'hidden md:flex',
+          )}
         >
-          {backText}
-        </button>
-      </header>
+          <button
+            onClick={() => navigate(-1)}
+            className="text-sm text-slate-400 transition-colors hover:text-slate-200"
+          >
+            {backText}
+          </button>
+        </header>
+      )}
 
       <div className="relative flex flex-col items-center gap-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
         {isMyProfile && (

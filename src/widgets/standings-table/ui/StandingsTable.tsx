@@ -69,7 +69,7 @@ export const StandingsTable = ({
                     className={`cursor-pointer px-3 py-3 font-medium transition-colors select-none hover:text-slate-200 ${
                       index === 0
                         ? // Стили липкой колонки для заголовка
-                          'sticky left-0 z-20 w-[160px] min-w-[160px] bg-slate-900 text-left shadow-[inset_-1px_0_0_rgba(30,41,59,1)]'
+                          'sticky left-0 z-20 w-[160px] min-w-[160px] bg-slate-900 text-left shadow-[inset_-1px_0_0_var(--color-slate-800)]'
                         : 'text-center'
                     }`}
                   >
@@ -95,7 +95,7 @@ export const StandingsTable = ({
                     className={`px-3 py-3 ${
                       cellIndex === 0
                         ? // Стили липкой колонки для ячеек
-                          'sticky left-0 z-10 bg-slate-900 text-left whitespace-nowrap shadow-[inset_-1px_0_0_rgba(30,41,59,1)] group-hover:bg-slate-800/20'
+                          'sticky left-0 z-10 bg-slate-900 text-left whitespace-nowrap shadow-[inset_-1px_0_0_var(--color-slate-800)] group-hover:bg-slate-800/20'
                         : 'text-center'
                     }`}
                   >

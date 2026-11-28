@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -13,7 +13,7 @@ export const CreateTrainingForm = ({ groupId }: { groupId: string }) => {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<CreateTrainingInput>({
     resolver: zodResolver(createTrainingSchema),
@@ -28,7 +28,8 @@ export const CreateTrainingForm = ({ groupId }: { groupId: string }) => {
   });
 
   const createTraining = useCreateTraining(groupId);
-  const teamCount = watch('team_count');
+  const { field: teamCountField } = useController({ control, name: 'team_count' });
+  const teamCount = teamCountField.value;
 
   const onSubmit = (values: CreateTrainingInput) => {
     createTraining.mutate(values, {
@@ -55,20 +56,28 @@ export const CreateTrainingForm = ({ groupId }: { groupId: string }) => {
         {errors.date && <div className="text-xs text-red-400">{errors.date.message}</div>}
       </div>
 
-      <div>
-        <label htmlFor="team-count" className="mb-1 block text-xs text-slate-400">
-          Количество команд
-        </label>
-        <select
-          id="team-count"
-          {...register('team_count', { valueAsNumber: true })}
-          className="w-full rounded-lg border border-slate-700 bg-slate-800 p-2 text-sm text-slate-100"
-        >
-          <option value={2}>2 команды</option>
-          <option value={3}>3 команды</option>
-          <option value={4}>4 команды</option>
-        </select>
-      </div>
+      <fieldset>
+        <legend className="mb-1 text-xs text-slate-400">Количество команд</legend>
+        <div className="grid grid-cols-3 gap-2">
+          {[2, 3, 4].map((count) => (
+            <label key={count} className="relative">
+              <input
+                type="radio"
+                name={teamCountField.name}
+                value={count}
+                checked={teamCount === count}
+                onChange={() => teamCountField.onChange(count)}
+                onBlur={teamCountField.onBlur}
+                ref={count === 2 ? teamCountField.ref : undefined}
+                className="peer sr-only"
+              />
+              <span className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-700 bg-slate-800 px-2 text-sm text-slate-200 peer-checked:border-green-500 peer-checked:bg-green-900/30 peer-checked:text-green-300 peer-focus-visible:outline-2 peer-focus-visible:outline-green-500">
+                {count}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       {/* Динамические поля для названий команд */}
       <div className="grid grid-cols-2 gap-2">

@@ -21,3 +21,99 @@
     scrollbar-width: none;
   }
 }
+
+/* Existing slate utilities use these surfaces and text colors in both themes. */
+:root:not([data-theme='light']) {
+  color-scheme: dark;
+  --color-slate-950: #20272e;
+  --color-slate-900: #272f37;
+  --color-slate-800: #303943;
+  --color-slate-700: #414d58;
+  --color-slate-600: #505e6a;
+  --color-slate-500: #98a5af;
+  --color-slate-400: #aab6bf;
+  --color-slate-300: #bdc7ce;
+  --color-slate-200: #cdd5db;
+  --color-slate-100: #dce3e8;
+  --color-green-200: #bcddc8;
+  --color-green-300: #a4cfb4;
+  --color-green-400: #91c6a6;
+  --color-green-500: #77af90;
+  --color-green-600: #2f7551;
+  --color-green-700: #2d654b;
+  --color-green-900: #345948;
+  --color-green-950: #2d4039;
+  --color-red-200: #e4b9b8;
+  --color-red-300: #d8a6a4;
+  --color-red-400: #d69c9a;
+  --color-red-600: #a34449;
+  --color-red-700: #893d42;
+  --color-red-900: #654348;
+  --color-red-950: #48353b;
+  --color-amber-200: #dfc9a1;
+  --color-amber-300: #d9be8b;
+  --color-amber-400: #d9b878;
+  --color-amber-500: #c5a46a;
+  --color-amber-900: #624e37;
+  --color-amber-950: #453c32;
+  --color-yellow-400: #dac17d;
+  --color-yellow-900: #615635;
+  --color-blue-300: #aac8e1;
+  --color-blue-400: #9ab9d4;
+  --color-blue-900: #3c536a;
+  --color-purple-400: #c2acd9;
+  --color-purple-900: #544768;
+  --chart-grid: #414d58;
+  --chart-label: #aab6bf;
+  --chart-utility: #c2acd9;
+  --chart-goals: #91c6a6;
+  --chart-assists: #9ab9d4;
+  --chart-average: #d9b878;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-slate-950: #eef2f1;
+  --color-slate-900: #ffffff;
+  --color-slate-800: #e2e8e5;
+  --color-slate-700: #c6d1cc;
+  --color-slate-600: #56645e;
+  --color-slate-500: #596861;
+  --color-slate-400: #4b5954;
+  --color-slate-300: #374640;
+  --color-slate-200: #293832;
+  --color-slate-100: #1d2b26;
+  --color-green-200: #14532d;
+  --color-green-300: #246346;
+  --color-green-400: #246346;
+  --color-green-600: #296448;
+  --color-red-200: #7f1d1d;
+  --color-red-300: #991b1b;
+  --color-red-400: #9b393f;
+  --color-amber-200: #78350f;
+  --color-amber-300: #854d0e;
+  --color-amber-400: #795514;
+  --color-amber-500: #a16207;
+  --color-yellow-400: #854d0e;
+  --color-blue-300: #1e40af;
+  --color-blue-400: #305f88;
+  --color-purple-400: #663e85;
+  --color-green-700: #22563d;
+  --color-green-900: #c2decd;
+  --color-green-950: #e4f1e9;
+  --color-red-600: #a24349;
+  --color-red-700: #86363d;
+  --color-red-900: #eac9ca;
+  --color-red-950: #f5e2e2;
+  --color-amber-900: #eee0bc;
+  --color-amber-950: #f7efd9;
+  --color-yellow-900: #f3e6bd;
+  --color-blue-900: #ccdfed;
+  --color-purple-900: #e6d9ee;
+  --chart-grid: #d3ded8;
+  --chart-label: #52635b;
+  --chart-utility: #7e22ce;
+  --chart-goals: #15803d;
+  --chart-assists: #0369a1;
+  --chart-average: #a16207;
+}

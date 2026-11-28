@@ -92,7 +92,7 @@ export const StatsPage = () => {
         <div className="flex items-center gap-4">
           <Link
             to={`/groups/${groupId}/trainings`}
-            className="text-sm text-slate-400 hover:text-slate-200"
+            className="hidden text-sm text-slate-400 hover:text-slate-200 md:inline-flex"
           >
             ← Назад к сборам
           </Link>
@@ -172,7 +172,7 @@ export const StatsPage = () => {
             <thead className="bg-slate-950/50 text-xs text-slate-400 uppercase sm:text-sm">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
-                  <th className="sticky left-0 z-20 w-8 bg-slate-900 px-1 py-3 text-center font-medium shadow-[inset_-1px_0_0_rgba(30,41,59,1)] sm:w-10 sm:px-2 sm:py-4">
+                  <th className="sticky left-0 z-20 w-8 bg-slate-900 px-1 py-3 text-center font-medium shadow-[inset_-1px_0_0_var(--color-slate-800)] sm:w-10 sm:px-2 sm:py-4">
                     #
                   </th>
                   {headerGroup.headers.map((header, index) => (
@@ -181,7 +181,7 @@ export const StatsPage = () => {
                       onClick={header.column.getToggleSortingHandler()}
                       className={`cursor-pointer px-1.5 py-3 font-medium transition-colors select-none hover:text-slate-200 sm:px-3 sm:py-4 ${
                         index === 0
-                          ? 'sticky left-8 z-20 w-[90px] bg-slate-900 text-left shadow-[inset_-1px_0_0_rgba(30,41,59,1)] sm:left-10 sm:w-auto sm:min-w-[130px] sm:whitespace-nowrap'
+                          ? 'sticky left-8 z-20 w-[90px] bg-slate-900 text-left shadow-[inset_-1px_0_0_var(--color-slate-800)] sm:left-10 sm:w-auto sm:min-w-[130px] sm:whitespace-nowrap'
                           : 'text-center'
                       }`}
                     >
@@ -199,7 +199,7 @@ export const StatsPage = () => {
             <tbody className="divide-y divide-slate-800/50">
               {table.getRowModel().rows.map((row, index) => (
                 <tr key={row.id} className="group transition-colors hover:bg-slate-800/20">
-                  <td className="sticky left-0 z-10 w-8 bg-slate-900 px-1 py-3 text-center font-medium text-slate-500 shadow-[inset_-1px_0_0_rgba(30,41,59,1)] group-hover:bg-slate-800/20 sm:w-10 sm:px-2 sm:py-4">
+                  <td className="sticky left-0 z-10 w-8 bg-slate-900 px-1 py-3 text-center font-medium text-slate-500 shadow-[inset_-1px_0_0_var(--color-slate-800)] group-hover:bg-slate-800/20 sm:w-10 sm:px-2 sm:py-4">
                     {index + 1}
                   </td>
                   {row.getVisibleCells().map((cell, cellIndex) => (
@@ -207,7 +207,7 @@ export const StatsPage = () => {
                       key={cell.id}
                       className={`px-1.5 py-3 sm:px-3 sm:py-4 ${
                         cellIndex === 0
-                          ? 'sticky left-8 z-10 bg-slate-900 leading-snug font-medium break-words whitespace-normal text-slate-200 shadow-[inset_-1px_0_0_rgba(30,41,59,1)] group-hover:bg-slate-800/20 sm:left-10 sm:break-normal sm:whitespace-nowrap'
+                          ? 'sticky left-8 z-10 bg-slate-900 leading-snug font-medium break-words whitespace-normal text-slate-200 shadow-[inset_-1px_0_0_var(--color-slate-800)] group-hover:bg-slate-800/20 sm:left-10 sm:break-normal sm:whitespace-nowrap'
                           : 'text-center'
                       }`}
                     >

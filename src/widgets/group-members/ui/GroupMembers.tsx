@@ -42,7 +42,6 @@ export const GroupMembers = ({ groupId }: { groupId: string }) => {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold text-slate-100">Участники группы</h2>
       <div className="divide-y divide-slate-800/50 rounded-xl border border-slate-800 bg-slate-900">
         {members?.map((member) => (
           <div key={member.user_id} className="flex items-center justify-between p-4">

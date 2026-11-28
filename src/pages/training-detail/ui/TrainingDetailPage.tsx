@@ -65,7 +65,7 @@ export const TrainingDetailPage = () => {
       <header className="flex items-center gap-4">
         <Link
           to={`/groups/${groupId}/trainings`}
-          className="text-sm text-slate-400 hover:text-slate-200"
+          className="hidden text-sm text-slate-400 hover:text-slate-200 md:inline-flex"
         >
           ← Назад
         </Link>

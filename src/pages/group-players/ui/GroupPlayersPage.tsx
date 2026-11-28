@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 
 import { useSession } from 'app/providers';
 
@@ -43,9 +43,6 @@ export const GroupPlayersPage = () => {
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-8">
       <header className="flex items-center gap-4">
-        <Link to="/groups" className="text-sm text-slate-400 hover:text-slate-200">
-          ← Назад к группам
-        </Link>
         <h1 className="text-2xl font-bold text-slate-100">Управление игроками</h1>
       </header>
 

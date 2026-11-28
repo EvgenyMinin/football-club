@@ -13,6 +13,7 @@ import { TrainingsHistoryPage } from 'pages/training-history';
 import { TrainingsPage } from 'pages/trainings';
 import { UpdatePasswordPage } from 'pages/update-password';
 
+import { GroupLayout } from './GroupLayout';
 import { ScrollToTop } from './providers/ScrollToTop';
 
 export const App = () => (
@@ -21,17 +22,17 @@ export const App = () => (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/groups" element={<GroupsPage />} />
-      <Route path="/groups/:groupId/trainings" element={<TrainingsPage />} />
-      <Route path="/groups/:groupId/trainings/:trainingId" element={<TrainingDetailPage />} />
-      <Route
-        path="/groups/:groupId/trainings/:trainingId/matches/:matchId"
-        element={<MatchDetailPage />}
-      />
-      <Route path="/groups/:groupId/stats" element={<StatsPage />} />
-      <Route path="/groups/:groupId/stats/:userId" element={<PlayerPage />} />
-      <Route path="/groups/:groupId/members" element={<GroupMembersPage />} />
-      <Route path="/groups/:groupId/players" element={<GroupPlayersPage />} />
-      <Route path="/groups/:groupId/trainings/history" element={<TrainingsHistoryPage />} />
+      <Route path="/groups/:groupId" element={<GroupLayout />}>
+        <Route index element={<Navigate to="/groups" replace />} />
+        <Route path="trainings" element={<TrainingsPage />} />
+        <Route path="trainings/:trainingId" element={<TrainingDetailPage />} />
+        <Route path="trainings/:trainingId/matches/:matchId" element={<MatchDetailPage />} />
+        <Route path="stats" element={<StatsPage />} />
+        <Route path="stats/:userId" element={<PlayerPage />} />
+        <Route path="members" element={<GroupMembersPage />} />
+        <Route path="players" element={<GroupPlayersPage />} />
+        <Route path="trainings/history" element={<TrainingsHistoryPage />} />
+      </Route>
       <Route path="/update-password" element={<UpdatePasswordPage />} />
       <Route path="/analytics" element={<AnalyticsPage />} />
       <Route path="/" element={<Navigate to="/groups" replace />} />
