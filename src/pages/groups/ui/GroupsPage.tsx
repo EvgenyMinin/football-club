@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 
 import { useSession } from 'app/providers';
+import { ThemeToggle } from 'app/ThemeToggle';
 
 import { SignOutButton } from 'features/auth/sign-out';
 import { DonateModal } from 'features/donate';
+import { CreateGroupForm } from 'features/group/create-group';
 import { JoinGroupForm } from 'features/group/join-group';
 
 import { useGroups, useGroupRole, type GroupSummary } from 'entities/group';
@@ -45,17 +47,23 @@ export const GroupsPage = () => {
 
   if (!session) return <Navigate to="/login" replace />;
 
+  const isAuthor = session.user.id === AUTHOR_ID;
+
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 py-8">
       <div className="space-y-8">
-        <header className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-slate-100">Мои группы</h1>
+        <header className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-2xl font-bold text-slate-100">Мои группы</h1>
+            <SignOutButton />
+          </div>
 
-          <div className="flex items-center gap-3">
-            {session.user.id === AUTHOR_ID && (
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <ThemeToggle />
+            {isAuthor && (
               <Link
                 to="/analytics"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/10 text-blue-400 transition-colors hover:bg-blue-500/20 active:scale-95"
+                className="flex size-11 items-center justify-center rounded-full bg-blue-500/10 text-blue-400 transition-colors hover:bg-blue-500/20 active:scale-95"
                 title="Аналитика донатов"
               >
                 📊
@@ -63,7 +71,7 @@ export const GroupsPage = () => {
             )}
             <button
               onClick={handleDonateClick}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 transition-colors hover:bg-amber-500/20 active:scale-95"
+              className="flex size-11 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 transition-colors hover:bg-amber-500/20 active:scale-95"
               title="Поддержать автора"
             >
               <svg
@@ -80,7 +88,6 @@ export const GroupsPage = () => {
                 />
               </svg>
             </button>
-            <SignOutButton />
           </div>
         </header>
 
@@ -105,7 +112,8 @@ export const GroupsPage = () => {
         </section>
       </div>
 
-      <div className="mt-auto pt-12 pb-4">
+      <div className="mt-auto space-y-4 pt-12 pb-4">
+        {isAuthor && <CreateGroupForm />}
         <JoinGroupForm />
       </div>
 
@@ -137,10 +145,10 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
       <div className="flex flex-wrap items-center gap-4 text-sm text-slate-400">
         {/* Ссылки на управление видны админам и владельцам */}
         {isAdmin && (
-          <div className="flex gap-4">
+          <div className="hidden gap-4 md:flex">
             <Link
               to={`/groups/${group.id}/players`}
-              className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
+              className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-slate-100"
             >
               Игроки
             </Link>
@@ -149,7 +157,7 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
             {isOwner && (
               <Link
                 to={`/groups/${group.id}/members`}
-                className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
+                className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-slate-100"
               >
                 Роли
               </Link>

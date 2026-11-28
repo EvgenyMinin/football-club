@@ -69,7 +69,7 @@ export const TrainingStats = ({
           <thead className="bg-slate-950/50 text-xs text-slate-400 uppercase sm:text-sm">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
-                <th className="sticky left-0 z-20 w-8 bg-slate-900 px-1 py-3 text-center font-medium shadow-[inset_-1px_0_0_rgba(30,41,59,1)] sm:w-10 sm:px-2 sm:py-4">
+                <th className="sticky left-0 z-20 w-8 bg-slate-900 px-1 py-3 text-center font-medium shadow-[inset_-1px_0_0_var(--color-slate-800)] sm:w-10 sm:px-2 sm:py-4">
                   #
                 </th>
                 {headerGroup.headers.map((header, index) => (
@@ -79,7 +79,7 @@ export const TrainingStats = ({
                     className={`cursor-pointer px-1.5 py-3 font-medium transition-colors select-none hover:text-slate-200 sm:px-3 sm:py-4 ${
                       index === 0
                         ? // На sm и выше ширина становится auto (подстраивается под контент), добавляем nowrap для заголовка
-                          'sticky left-8 z-20 w-[90px] bg-slate-900 text-left shadow-[inset_-1px_0_0_rgba(30,41,59,1)] sm:left-10 sm:w-auto sm:min-w-[130px] sm:whitespace-nowrap'
+                          'sticky left-8 z-20 w-[90px] bg-slate-900 text-left shadow-[inset_-1px_0_0_var(--color-slate-800)] sm:left-10 sm:w-auto sm:min-w-[130px] sm:whitespace-nowrap'
                         : 'text-center'
                     }`}
                   >
@@ -99,7 +99,7 @@ export const TrainingStats = ({
           <tbody className="divide-y divide-slate-800/50">
             {table.getRowModel().rows.map((row, index) => (
               <tr key={row.id} className="group transition-colors hover:bg-slate-800/20">
-                <td className="sticky left-0 z-10 w-8 bg-slate-900 px-1 py-3 text-center font-medium text-slate-500 shadow-[inset_-1px_0_0_rgba(30,41,59,1)] group-hover:bg-slate-800/20 sm:w-10 sm:px-2 sm:py-4">
+                <td className="sticky left-0 z-10 w-8 bg-slate-900 px-1 py-3 text-center font-medium text-slate-500 shadow-[inset_-1px_0_0_var(--color-slate-800)] group-hover:bg-slate-800/20 sm:w-10 sm:px-2 sm:py-4">
                   {index + 1}
                 </td>
                 {row.getVisibleCells().map((cell, cellIndex) => (
@@ -108,7 +108,7 @@ export const TrainingStats = ({
                     className={`px-1.5 py-3 sm:px-3 sm:py-4 ${
                       cellIndex === 0
                         ? // На мобильных переносим строки, на десктопе (sm:whitespace-nowrap) — нет
-                          'sticky left-8 z-10 bg-slate-900 leading-snug font-medium break-words whitespace-normal text-slate-200 shadow-[inset_-1px_0_0_rgba(30,41,59,1)] group-hover:bg-slate-800/20 sm:left-10 sm:break-normal sm:whitespace-nowrap'
+                          'sticky left-8 z-10 bg-slate-900 leading-snug font-medium break-words whitespace-normal text-slate-200 shadow-[inset_-1px_0_0_var(--color-slate-800)] group-hover:bg-slate-800/20 sm:left-10 sm:break-normal sm:whitespace-nowrap'
                         : 'text-center'
                     }`}
                   >

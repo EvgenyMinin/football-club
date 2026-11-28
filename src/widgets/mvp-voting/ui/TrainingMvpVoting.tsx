@@ -8,7 +8,7 @@ import { useSignups } from 'entities/signup';
 import { useTrainingMvpVotes, useCastTrainingMvpVote } from 'entities/training';
 
 import type { TrainingRow } from 'shared/api/database.types';
-import { pluralize } from 'shared/lib';
+import { cn, pluralize } from 'shared/lib';
 import { ConfirmModal, Skeleton } from 'shared/ui';
 
 const VOTE_FORMS: [string, string, string] = ['голос', 'голоса', 'голосов'];
@@ -65,64 +65,64 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
   const maxVotes = candidates[0]?.votes || 0;
   const leaders = maxVotes > 0 ? candidates.filter((c) => c.votes === maxVotes) : [];
 
+  const rankedCandidates = candidates.filter((candidate) => candidate.votes > 0);
+  const totalVotes = rankedCandidates.reduce((total, candidate) => total + candidate.votes, 0);
+
   const hasVoted = Boolean(myVote);
   const showVoteButtons = hasAttended && !hasVoted && !isTimeOver;
+  const showResults = isTimeOver || (hasAttended && hasVoted);
 
   return (
-    <div className="space-y-6 rounded-xl border border-amber-500/30 bg-slate-900 p-6 shadow-lg">
-      {/* Шапка */}
-      <div className="text-center">
-        <h3 className="text-xl font-bold text-amber-400">⭐ MVP этого сбора</h3>
-        {!isTimeOver && (
-          <p className="mt-1 text-sm text-slate-400">
-            {hasVoted ? 'Итоги голосования' : 'Кто был лучшим сегодня?'}
-          </p>
-        )}
-      </div>
-
-      {/* Блок с информацией о сроке голосования — только пока оно идёт */}
-      {!isTimeOver && (
-        <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-center text-sm">
-          <p className="text-slate-300">
-            Голосование завершится через 12 часов с момента окончания сбора.
-          </p>
+    <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-xl font-bold text-slate-100">MVP сбора</h3>
+          {!isTimeOver && hasAttended && (
+            <p className="mt-1 text-sm text-slate-400">
+              {hasVoted ? 'Ваш голос учтён' : 'Голосование открыто 12 часов после завершения сбора'}
+            </p>
+          )}
         </div>
-      )}
+        <span className="rounded-full bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-400">
+          {isTimeOver ? 'Голосование закрыто' : 'Идёт голосование'}
+        </span>
+      </header>
 
-      {/* Статус «голосование закрыто» — показываем только если уже закрыто */}
-      {isTimeOver && (
-        <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4 text-center">
-          <p className="text-sm font-medium text-slate-300">Голосование закрыто</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Прошло более 12 часов с момента завершения сбора.
-          </p>
-        </div>
-      )}
-
-      {/* Плашка «уже проголосовали» — только пока голосование идёт и пользователь уже голосовал */}
-      {!isTimeOver && hasVoted && (
-        <div className="rounded-xl border border-green-900/50 bg-green-950/20 p-4 text-center text-sm text-green-400">
-          Вы уже проголосовали! Спасибо за участие.
-        </div>
-      )}
-
-      {/* Лидеры голосования */}
-      {leaders.length > 0 && (
-        <div className="flex flex-col items-center justify-center space-y-2 rounded-xl bg-amber-500/10 py-4">
-          <span className="text-4xl">⭐</span>
-          <div className="w-full space-y-1 text-center">
-            {leaders.map((c) => (
-              <div key={c.id} className="text-lg font-bold text-slate-100">
-                <span>{c.name}</span>
-                {c.isVirtual && (
-                  <span className="text-sm text-slate-400" title="Виртуальный игрок">
-                    👻
-                  </span>
-                )}
-              </div>
-            ))}
+      {(isTimeOver || hasAttended) && leaders.length > 0 && (
+        <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
+          <span
+            aria-hidden="true"
+            className="grid size-10 shrink-0 place-items-center rounded-lg bg-amber-500/15 text-xl"
+          >
+            ⭐
+          </span>
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs font-medium text-amber-400">
+              {isTimeOver
+                ? leaders.length === 1
+                  ? 'Победитель'
+                  : 'Победители'
+                : leaders.length === 1
+                  ? 'Лидер голосования'
+                  : 'Лидеры голосования'}
+            </p>
+            <ul className="space-y-1 text-lg leading-tight font-semibold text-slate-100">
+              {leaders.map((candidate) => (
+                <li key={candidate.id} className="wrap-anywhere">
+                  {candidate.name}
+                  {candidate.isVirtual && (
+                    <span className="ml-1 text-sm" title="Виртуальный игрок">
+                      👻
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm text-slate-400">
+              {leaders.length > 1 ? 'У каждого по ' : ''}
+              {pluralize(maxVotes, VOTE_FORMS)}
+            </p>
           </div>
-          <span className="text-sm text-amber-400">{pluralize(maxVotes, VOTE_FORMS)}</span>
         </div>
       )}
 
@@ -150,38 +150,69 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
             </button>
           ))}
         </div>
-      ) : isTimeOver || hasVoted ? (
-        /* Итоги голосования */
-        <div className="space-y-2">
-          {candidates.map((c) => {
-            const isMyPick = myVote?.candidate_id === c.id;
-            return (
-              <div
-                key={c.id}
-                className={`flex items-center justify-between rounded-lg border px-4 py-3 ${
-                  isMyPick
-                    ? 'border-green-900/50 bg-green-950/20'
-                    : 'border-slate-800 bg-slate-950/50'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-slate-200">
-                    {c.name}{' '}
-                    {c.isVirtual && (
-                      <span className="text-xs text-slate-400" title="Виртуальный игрок">
-                        👻
+      ) : showResults ? (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h4 className="font-semibold text-slate-100">
+              {isTimeOver ? 'Итоги голосования' : 'Текущие результаты'}
+            </h4>
+            {totalVotes > 0 && (
+              <span className="text-sm text-slate-400">
+                Всего {pluralize(totalVotes, VOTE_FORMS)}
+              </span>
+            )}
+          </div>
+          {rankedCandidates.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-slate-700 px-4 py-5 text-center text-sm text-slate-400">
+              Пока никто не получил голосов.
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-800 overflow-hidden rounded-xl border border-slate-800">
+              {rankedCandidates.map((candidate) => {
+                const isMyPick = myVote?.candidate_id === candidate.id;
+                const share = (candidate.votes / totalVotes) * 100;
+
+                return (
+                  <li
+                    key={candidate.id}
+                    className={cn('space-y-2 px-3 py-3 sm:px-4', isMyPick && 'bg-green-900/15')}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold wrap-anywhere text-slate-100">
+                          {candidate.name}
+                          {candidate.isVirtual && (
+                            <span className="ml-1 text-xs" title="Виртуальный игрок">
+                              👻
+                            </span>
+                          )}
+                          {candidate.isMe && (
+                            <span className="ml-1 text-xs font-normal text-slate-400">(Вы)</span>
+                          )}
+                        </p>
+                        {isMyPick && <p className="mt-0.5 text-xs text-green-400">Ваш голос</p>}
+                      </div>
+                      <span className="shrink-0 text-sm font-semibold text-slate-200 tabular-nums">
+                        {pluralize(candidate.votes, VOTE_FORMS)}
                       </span>
-                    )}
-                  </span>
-                  {c.isMe && <span className="text-[10px] text-slate-500">(Вы)</span>}
-                  {isMyPick && <span className="text-[10px] text-green-400">Ваш выбор</span>}
-                </div>
-                <span className="text-xs font-bold text-amber-400">
-                  {pluralize(c.votes, VOTE_FORMS)}
-                </span>
-              </div>
-            );
-          })}
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="h-1.5 overflow-hidden rounded-full bg-slate-800"
+                    >
+                      <div
+                        className={cn(
+                          'h-full rounded-full',
+                          candidate.votes === maxVotes ? 'bg-amber-500' : 'bg-green-500',
+                        )}
+                        style={{ width: `${share}%` }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       ) : (
         /* Не был на сборе — строгий блок с замком */
@@ -228,6 +259,6 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
         variant="primary"
         error={castVote.error?.message}
       />
-    </div>
+    </section>
   );
 };

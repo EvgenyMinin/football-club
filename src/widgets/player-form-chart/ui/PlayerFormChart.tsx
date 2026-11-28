@@ -17,17 +17,17 @@ const METRIC_CONFIG: Record<ChartMetric, { title: string; label: string; color: 
   utility: {
     title: 'Полезность: 10 последних сборов',
     label: 'Полезность',
-    color: '#c084fc',
+    color: 'var(--chart-utility)',
   },
   goals: {
     title: 'Голы: 10 последних сборов',
     label: 'Голы',
-    color: '#4ade80',
+    color: 'var(--chart-goals)',
   },
   assists: {
     title: 'Передачи: 10 последних сборов',
     label: 'Передачи',
-    color: '#38bdf8',
+    color: 'var(--chart-assists)',
   },
 };
 
@@ -101,18 +101,18 @@ export const PlayerFormChart = ({ history, metric }: PlayerFormChartProps) => {
       <div className="h-[200px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
 
             <XAxis
               dataKey="name"
-              tick={{ fill: '#64748b', fontSize: 10 }}
+              tick={{ fill: 'var(--chart-label)', fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               dy={10}
             />
 
             <YAxis
-              tick={{ fill: '#64748b', fontSize: 10 }}
+              tick={{ fill: 'var(--chart-label)', fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               allowDecimals={false}
@@ -158,13 +158,13 @@ export const PlayerFormChart = ({ history, metric }: PlayerFormChartProps) => {
 
             <ReferenceLine
               y={average}
-              stroke="#fbbf24"
+              stroke="var(--chart-average)"
               strokeDasharray="4 4"
               strokeWidth={1.5}
               label={{
                 value: `Среднее: ${average.toFixed(1)}`,
                 position: 'insideTopRight',
-                fill: '#fbbf24',
+                fill: 'var(--chart-average)',
                 fontSize: 12,
               }}
             />

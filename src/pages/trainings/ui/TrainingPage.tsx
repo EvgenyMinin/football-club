@@ -28,40 +28,13 @@ export const TrainingsPage = () => {
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-8">
       <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="flex items-center gap-4">
-          <Link to="/groups" className="text-sm text-slate-400 hover:text-slate-200">
-            ← Назад к группам
-          </Link>
-          <h1 className="text-2xl font-bold text-slate-100">Сборы</h1>
-        </div>
+        <h1 className="text-2xl font-bold text-slate-100">Сборы</h1>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* 1. Мой профиль */}
-          <Link
-            to={`/groups/${groupId}/stats/${session.user.id}`}
-            state={{ from: 'trainings' }}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 transition-all hover:bg-slate-700 active:scale-95"
-          >
-            <svg
-              className="h-4 w-4 text-slate-400"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-              />
-            </svg>
-            Мой профиль
-          </Link>
-
+        <div className="hidden flex-wrap items-center gap-2 md:flex">
           {/* 2. Зал славы */}
           <Link
             to={`/groups/${groupId}/stats`}
-            className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-4 py-2 text-sm font-semibold text-amber-400 ring-1 ring-amber-500/30 transition-all ring-inset hover:bg-amber-500/30 hover:text-amber-300 active:scale-95"
+            className="group hidden items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-4 py-2 text-sm font-semibold text-amber-400 ring-1 ring-amber-500/30 transition-all ring-inset hover:bg-amber-500/30 hover:text-amber-300 active:scale-95 md:inline-flex"
           >
             <svg
               className="h-4 w-4 transition-transform group-hover:scale-110"
@@ -82,7 +55,7 @@ export const TrainingsPage = () => {
           {/* 3. История */}
           <Link
             to={`/groups/${groupId}/trainings/history`}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 transition-all hover:bg-slate-700 active:scale-95"
+            className="hidden items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 transition-all hover:bg-slate-700 active:scale-95 md:inline-flex"
           >
             <svg
               className="h-4 w-4 text-slate-400"

@@ -23,6 +23,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [teamPickerPlayer, setTeamPickerPlayer] = useState<string | null>(null);
   const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
 
   const [isAutoBalanceModalOpen, setIsAutoBalanceModalOpen] = useState(false);
@@ -200,7 +201,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
 
   const handleAssign = (userId: string, team: TeamKey | null) => {
     if (!canDistribute || isUpdatingRoster) return;
-    updateTeam({ userId, team });
+    updateTeam({ userId, team }, { onSuccess: () => setTeamPickerPlayer(null) });
   };
 
   const handleAddSelected = () => {
@@ -228,72 +229,24 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
     const overall = overallUtilities.get(userId) || 0;
     const sessionUtility = sessionUtilities.get(userId) || 0;
     const playerAwards = awardsMap.get(userId);
+    const isTeamPickerOpen = teamPickerPlayer === userId;
+    const teamName = activeTeams.find(({ key }) => key === team)?.name;
     const prev = overall - sessionUtility; // Рейтинг ДО сбора
 
     return (
       <div key={userId} className="min-w-0 rounded-lg border border-slate-800 bg-slate-900/65">
         {/* ВЕРХНЯЯ СТРОКА: Имя, Призрак, Полезность, Крестик */}
-        <div className="flex items-start justify-between gap-2 p-3 pb-2">
-          <div className="flex min-w-0 flex-col">
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-semibold wrap-anywhere text-slate-100" title={name}>
-                {name}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 p-3 pb-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="text-sm font-semibold wrap-anywhere text-slate-100" title={name}>
+              {name}
+            </span>
+            {isVirtual && (
+              <span title="Виртуальный игрок" className="shrink-0 text-xs text-slate-500">
+                👻
               </span>
-              {isVirtual && (
-                <span title="Виртуальный игрок" className="shrink-0 text-xs text-slate-500">
-                  👻
-                </span>
-              )}
-            </div>
-
-            {/* Награды под именем */}
-            {playerAwards && (
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
-                {' '}
-                {playerAwards.has('top_wins') && (
-                  <span
-                    title="Победитель"
-                    className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
-                  >
-                    🥇 {playerAwards.get('top_wins')}
-                  </span>
-                )}
-                {playerAwards.has('top_scorer') && (
-                  <span
-                    title="Лучший бомбардир"
-                    className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
-                  >
-                    ⚽ {playerAwards.get('top_scorer')}
-                  </span>
-                )}
-                {playerAwards.has('top_assister') && (
-                  <span
-                    title="Лучший ассистент"
-                    className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
-                  >
-                    🎯 {playerAwards.get('top_assister')}
-                  </span>
-                )}
-                {playerAwards.has('top_g_plus_a') && (
-                  <span
-                    title="Лучший по Г+П"
-                    className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
-                  >
-                    ⚡ {playerAwards.get('top_g_plus_a')}
-                  </span>
-                )}
-                {playerAwards.has('top_utility') && (
-                  <span
-                    title="Самый полезный"
-                    className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
-                  >
-                    👑 {playerAwards.get('top_utility')}
-                  </span>
-                )}
-              </div>
             )}
           </div>
-
           <div className="flex shrink-0 items-center gap-2">
             {/* Полезность: плашка с фоном */}
             <div
@@ -345,27 +298,96 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
               </button>
             )}
           </div>
+          {playerAwards && (
+            <div className="col-span-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
+              {playerAwards.has('top_wins') && (
+                <span
+                  title="Победитель"
+                  className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
+                >
+                  🥇 {playerAwards.get('top_wins')}
+                </span>
+              )}
+              {playerAwards.has('top_scorer') && (
+                <span
+                  title="Лучший бомбардир"
+                  className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
+                >
+                  ⚽ {playerAwards.get('top_scorer')}
+                </span>
+              )}
+              {playerAwards.has('top_assister') && (
+                <span
+                  title="Лучший ассистент"
+                  className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
+                >
+                  🎯 {playerAwards.get('top_assister')}
+                </span>
+              )}
+              {playerAwards.has('top_g_plus_a') && (
+                <span
+                  title="Лучший по Г+П"
+                  className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
+                >
+                  ⚡ {playerAwards.get('top_g_plus_a')}
+                </span>
+              )}
+              {playerAwards.has('top_utility') && (
+                <span
+                  title="Самый полезный"
+                  className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
+                >
+                  👑 {playerAwards.get('top_utility')}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         {canDistribute && (
           <div className="px-3 pb-3">
-            <select
-              aria-label={`Команда игрока: ${name}`}
-              className="min-h-11 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 text-base text-slate-100 disabled:opacity-50"
-              value={team ?? ''}
-              disabled={isUpdatingRoster}
-              onChange={(event) => {
-                const selected = activeTeams.find(({ key }) => key === event.currentTarget.value);
-                handleAssign(userId, selected?.key ?? null);
-              }}
-            >
-              <option value="">{team ? 'Без команды' : 'Выбрать команду'}</option>
-              {activeTeams.map(({ key, name }) => (
-                <option key={key} value={key}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            {team && (
+              <Button
+                variant="secondary"
+                aria-expanded={isTeamPickerOpen}
+                aria-label={`Команда игрока ${name}: ${teamName ?? 'выбрать команду'}`}
+                className="min-h-11 w-full justify-between gap-2 border border-slate-700 px-3 text-left"
+                disabled={isUpdatingRoster}
+                onClick={() => setTeamPickerPlayer(isTeamPickerOpen ? null : userId)}
+              >
+                <span className="min-w-0 wrap-anywhere">{teamName ?? 'Выбрать команду'}</span>
+                <span aria-hidden="true">{isTeamPickerOpen ? '▴' : '▾'}</span>
+              </Button>
+            )}
+            {(!team || isTeamPickerOpen) && (
+              <div className={cn('grid grid-cols-2 gap-2', team && 'mt-2')}>
+                {activeTeams.map(({ key, name }) => (
+                  <Button
+                    key={key}
+                    variant="secondary"
+                    aria-pressed={team === key}
+                    disabled={isUpdatingRoster}
+                    className="min-h-11 min-w-0 px-2 text-sm wrap-anywhere aria-pressed:bg-green-900/30 aria-pressed:text-green-300"
+                    onClick={() => {
+                      if (team === key) setTeamPickerPlayer(null);
+                      else handleAssign(userId, key);
+                    }}
+                  >
+                    {name}
+                  </Button>
+                ))}
+                {team && (
+                  <Button
+                    variant="secondary"
+                    disabled={isUpdatingRoster}
+                    className="col-span-2 min-h-11 bg-red-950/50 text-sm text-red-200 hover:bg-red-900/50"
+                    onClick={() => handleAssign(userId, null)}
+                  >
+                    Без команды
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
