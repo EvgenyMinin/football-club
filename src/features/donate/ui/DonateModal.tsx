@@ -86,10 +86,13 @@ export const DonateModal = ({ isOpen, onClose }: DonateModalProps) => {
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    if (isOpen) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = 'unset';
+    if (!isOpen) return;
+
+    const { style } = document.body;
+    const previousOverflow = style.overflow;
+    style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = 'unset';
+      style.overflow = previousOverflow;
     };
   }, [isOpen]);
 

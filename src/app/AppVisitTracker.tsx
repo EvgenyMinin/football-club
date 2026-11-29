@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 
 import { matchPath, useLocation } from 'react-router-dom';
 
+import { useQueryClient } from '@tanstack/react-query';
+
 import { supabase } from 'shared/api/supabase';
 
 import { useSession } from './providers';
@@ -10,6 +12,7 @@ const VISIT_HEARTBEAT_MS = 5 * 60 * 1000;
 
 export function AppVisitTracker() {
   const { session } = useSession();
+  const queryClient = useQueryClient();
   const { pathname } = useLocation();
   const userId = session?.user.id;
   const groupId = matchPath('/groups/:groupId/*', pathname)?.params.groupId;
@@ -20,7 +23,11 @@ export function AppVisitTracker() {
 
     const recordVisit = () => {
       if (document.visibilityState !== 'visible') return;
-      void supabase.rpc('record_app_visit', { p_group_id: groupId });
+      void supabase.rpc('record_app_visit', { p_group_id: groupId }).then(({ error }) => {
+        if (!error) {
+          void queryClient.invalidateQueries({ queryKey: ['author-visit-analytics', userId] });
+        }
+      });
     };
 
     recordVisit();
@@ -33,7 +40,7 @@ export function AppVisitTracker() {
       document.removeEventListener('visibilitychange', recordVisit);
       window.clearInterval(timer);
     };
-  }, [groupId, shouldTrack, userId]);
+  }, [groupId, queryClient, shouldTrack, userId]);
 
   return null;
 }
