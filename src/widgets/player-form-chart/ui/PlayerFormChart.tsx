@@ -9,7 +9,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 
-import type { PlayerMatchHistoryItem } from 'entities/player-stats';
+import type { PlayerFormPoint } from 'entities/player-stats';
 
 import { pluralize } from 'shared/lib';
 
@@ -31,61 +31,21 @@ const METRIC_CONFIG: Record<ChartMetric, { label: string; color: string }> = {
 };
 
 interface PlayerFormChartProps {
-  history: PlayerMatchHistoryItem[];
+  form: PlayerFormPoint[];
   metric: ChartMetric;
 }
 
-export const PlayerFormChart = ({ history, metric }: PlayerFormChartProps) => {
+export const PlayerFormChart = ({ form, metric }: PlayerFormChartProps) => {
   const config = METRIC_CONFIG[metric];
 
-  // 1. Группируем матчи по тренировкам
-  const byTraining = new Map<string, PlayerMatchHistoryItem[]>();
-
-  for (const m of history) {
-    const key = m.trainingId;
-    const bucket = byTraining.get(key);
-    if (bucket) {
-      bucket.push(m);
-    } else {
-      byTraining.set(key, [m]);
-    }
-  }
-
-  // 2. Считаем метрики за тренировку, сортируем, берём последние 10
-  const data = [...byTraining.entries()]
-    .map(([, matches]) => {
-      const sum = matches.reduce(
-        (acc, m) => ({
-          goals: acc.goals + m.goals,
-          assists: acc.assists + m.assists,
-          ownGoals: acc.ownGoals + m.ownGoals,
-          scoreFor: acc.scoreFor + m.scoreFor,
-          scoreAgainst: acc.scoreAgainst + m.scoreAgainst,
-        }),
-        { goals: 0, assists: 0, ownGoals: 0, scoreFor: 0, scoreAgainst: 0 },
-      );
-
-      const utility = sum.scoreFor - sum.scoreAgainst + sum.goals + sum.assists - sum.ownGoals;
-
-      const lastTime = matches
-        .map((m) => new Date(m.date).getTime())
-        .reduce((a, b) => (a > b ? a : b));
-
-      return {
-        time: lastTime,
-        name: new Date(lastTime).toLocaleDateString('ru-RU', {
-          day: '2-digit',
-          month: '2-digit',
-          year: '2-digit',
-        }),
-        utility,
-        goals: sum.goals,
-        assists: sum.assists,
-        matches: matches.length,
-      };
-    })
-    .sort((a, b) => a.time - b.time)
-    .slice(-10);
+  const data = form.map(({ date, ...point }) => ({
+    ...point,
+    name: new Date(date).toLocaleDateString('ru-RU', {
+      day: '2-digit',
+      month: '2-digit',
+      year: '2-digit',
+    }),
+  }));
 
   if (data.length === 0) return null;
 

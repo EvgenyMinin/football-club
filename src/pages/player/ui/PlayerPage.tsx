@@ -16,7 +16,7 @@ import { Button, Skeleton, Tabs } from 'shared/ui';
 export const PlayerPage = () => {
   const { groupId, userId } = useParams<{ groupId: string; userId: string }>();
   const { session, loading: authLoading } = useSession();
-  const { data, isLoading } = usePlayerProfile(groupId!, userId!);
+  const { data, isError, isLoading } = usePlayerProfile(groupId!, userId!);
   const { data: awards } = usePlayerAwards(groupId!, userId!);
 
   const navigate = useNavigate();
@@ -53,23 +53,24 @@ export const PlayerPage = () => {
     );
   }
 
-  if (!data) return <div className="p-8 text-center text-slate-400">Игрок не найден</div>;
+  if (isError || !data?.statistics) {
+    return (
+      <div className="p-8 text-center text-slate-400">Не удалось загрузить статистику игрока</div>
+    );
+  }
 
-  const totalGames = data.history.length;
-  const totalGoals = data.history.reduce((sum, m) => sum + m.goals, 0);
-  const totalAssists = data.history.reduce((sum, m) => sum + m.assists, 0);
-  const totalOwnGoals = data.history.reduce((sum, m) => sum + m.ownGoals, 0);
-  const totalWins = data.history.filter((m) => m.result === 'win').length;
+  const {
+    games: totalGames,
+    goals: totalGoals,
+    assists: totalAssists,
+    ownGoals: totalOwnGoals,
+    wins: totalWins,
+    utility: totalUtility,
+    form,
+    recentResults: last8Matches,
+  } = data.statistics;
   const winRate = totalGames > 0 ? Math.round((totalWins / totalGames) * 100) : 0;
-
   const totalGoalContributions = totalGoals + totalAssists;
-
-  const totalUtility = data.history.reduce((sum, m) => {
-    const diff = m.scoreFor - m.scoreAgainst;
-    return sum + diff + m.goals + m.assists - m.ownGoals;
-  }, 0);
-
-  const last8Matches = data.history.slice(0, 8);
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-8">
@@ -173,14 +174,14 @@ export const PlayerPage = () => {
         </div>
       </div>
 
-      {data.history.length > 0 && (
+      {form.length > 0 && (
         <div className="space-y-3">
           <Tabs
             tabs={chartTabs}
             activeTab={chartTab}
             onChange={(id) => setChartTab(id as ChartMetric)}
           />
-          <PlayerFormChart history={data.history} metric={chartTab} />
+          <PlayerFormChart form={form} metric={chartTab} />
         </div>
       )}
 
