@@ -5,6 +5,7 @@ import { useSession } from 'app/providers';
 import { useGroupPlayers, useGroupRole } from 'entities/group';
 import { useMatches, useTrainingStats } from 'entities/match';
 import { useGroupAwards, useGroupStats } from 'entities/player-stats';
+import { monthlyAwardLabels } from 'entities/player-stats/model/monthlyAwardLabels';
 import {
   useAdminAddSignupsBulk,
   useAdminRemoveSignup,
@@ -302,7 +303,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
             <div className="col-span-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
               {playerAwards.has('top_wins') && (
                 <span
-                  title="Победитель"
+                  title={monthlyAwardLabels.top_wins}
                   className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
                 >
                   🥇 {playerAwards.get('top_wins')}
@@ -310,7 +311,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
               )}
               {playerAwards.has('top_scorer') && (
                 <span
-                  title="Лучший бомбардир"
+                  title={monthlyAwardLabels.top_scorer}
                   className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
                 >
                   ⚽ {playerAwards.get('top_scorer')}
@@ -318,7 +319,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
               )}
               {playerAwards.has('top_assister') && (
                 <span
-                  title="Лучший ассистент"
+                  title={monthlyAwardLabels.top_assister}
                   className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
                 >
                   🎯 {playerAwards.get('top_assister')}
@@ -326,7 +327,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
               )}
               {playerAwards.has('top_g_plus_a') && (
                 <span
-                  title="Лучший по Г+П"
+                  title={monthlyAwardLabels.top_g_plus_a}
                   className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
                 >
                   ⚡ {playerAwards.get('top_g_plus_a')}
@@ -334,7 +335,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
               )}
               {playerAwards.has('top_utility') && (
                 <span
-                  title="Самый полезный"
+                  title={monthlyAwardLabels.top_utility}
                   className="flex items-center gap-1 rounded bg-slate-900/50 px-1.5 py-0.5"
                 >
                   👑 {playerAwards.get('top_utility')}
@@ -564,28 +565,28 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
                   {playerAwards && (
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                       {playerAwards.has('top_wins') && (
-                        <span className="flex items-center">
+                        <span title={monthlyAwardLabels.top_wins} className="flex items-center">
                           🥇<span className="ml-0.5">{playerAwards.get('top_wins')}</span>
                         </span>
                       )}
                       {playerAwards.has('top_scorer') && (
-                        <span className="flex items-center">
+                        <span title={monthlyAwardLabels.top_scorer} className="flex items-center">
                           ⚽<span className="ml-0.5">{playerAwards.get('top_scorer')}</span>
                         </span>
                       )}
                       {playerAwards.has('top_assister') && (
-                        <span className="flex items-center">
+                        <span title={monthlyAwardLabels.top_assister} className="flex items-center">
                           🎯
                           <span className="ml-0.5">{playerAwards.get('top_assister')}</span>
                         </span>
                       )}
                       {playerAwards.has('top_g_plus_a') && (
-                        <span className="flex items-center">
+                        <span title={monthlyAwardLabels.top_g_plus_a} className="flex items-center">
                           ⚡<span className="ml-0.5">{playerAwards.get('top_g_plus_a')}</span>
                         </span>
                       )}
                       {playerAwards.has('top_utility') && (
-                        <span className="flex items-center">
+                        <span title={monthlyAwardLabels.top_utility} className="flex items-center">
                           👑
                           <span className="ml-0.5">{playerAwards.get('top_utility')}</span>
                         </span>

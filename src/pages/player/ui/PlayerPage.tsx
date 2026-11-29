@@ -9,6 +9,7 @@ import { PlayerFormChart, type ChartMetric } from 'widgets/player-form-chart';
 import { EditProfileModal } from 'features/profile/edit-profile';
 
 import { usePlayerProfile, usePlayerAwards } from 'entities/player-stats';
+import { monthlyAwardLabels } from 'entities/player-stats/model/monthlyAwardLabels';
 
 import { cn, pluralize } from 'shared/lib';
 import { Button, Skeleton, Tabs } from 'shared/ui';
@@ -198,27 +199,27 @@ export const PlayerPage = () => {
                 let icon, label, colorClass, bgClass;
                 if (type === 'top_wins') {
                   icon = '🥇';
-                  label = 'Победитель';
+                  label = monthlyAwardLabels.top_wins;
                   colorClass = 'text-yellow-400';
                   bgClass = 'bg-yellow-900/30';
                 } else if (type === 'top_scorer') {
                   icon = '⚽';
-                  label = 'Лучший бомбардир';
+                  label = monthlyAwardLabels.top_scorer;
                   colorClass = 'text-green-400';
                   bgClass = 'bg-green-900/30';
                 } else if (type === 'top_assister') {
                   icon = '🎯';
-                  label = 'Лучший ассистент';
+                  label = monthlyAwardLabels.top_assister;
                   colorClass = 'text-blue-400';
                   bgClass = 'bg-blue-900/30';
                 } else if (type === 'top_g_plus_a') {
                   icon = '⚡';
-                  label = 'Лучший по Г+П';
+                  label = monthlyAwardLabels.top_g_plus_a;
                   colorClass = 'text-amber-400';
                   bgClass = 'bg-amber-900/30';
                 } else {
                   icon = '👑';
-                  label = 'Самый полезный';
+                  label = monthlyAwardLabels.top_utility;
                   colorClass = 'text-purple-400';
                   bgClass = 'bg-purple-900/30';
                 }
