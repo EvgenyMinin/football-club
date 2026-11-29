@@ -11,9 +11,9 @@
     @apply m-0;
   }
 
-  html:has(.groups-screen),
-  body:has(.groups-screen),
-  #root:has(.groups-screen) {
+  html:has(.app-viewport),
+  body:has(.app-viewport),
+  #root:has(.app-viewport) {
     min-height: 0;
     overflow: hidden;
     overscroll-behavior-y: none;
@@ -21,6 +21,13 @@
 }
 
 @layer utilities {
+  .app-viewport {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100vh;
+    height: 100dvh;
+  }
+
   .app-scroll {
     scrollbar-width: thin;
     scrollbar-color: var(--color-slate-600) transparent;
