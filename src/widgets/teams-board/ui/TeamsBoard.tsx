@@ -4,8 +4,7 @@ import { useSession } from 'app/providers';
 
 import { useGroupPlayers, useGroupRole } from 'entities/group';
 import { useMatches, useTrainingStats } from 'entities/match';
-import { useGroupAwards, useGroupStats } from 'entities/player-stats';
-import { monthlyAwardLabels } from 'entities/player-stats/model/monthlyAwardLabels';
+import { monthlyAwardLabels, useGroupAwards, useGroupStats } from 'entities/player-stats';
 import {
   useAdminAddSignupsBulk,
   useAdminRemoveSignup,

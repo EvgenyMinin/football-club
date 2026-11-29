@@ -8,8 +8,7 @@ import {
   usePublishMatch,
   useUpdateStat,
 } from 'entities/match';
-import { useGroupAwards } from 'entities/player-stats';
-import { monthlyAwardLabels } from 'entities/player-stats/model/monthlyAwardLabels';
+import { monthlyAwardLabels, useGroupAwards } from 'entities/player-stats';
 import { useSignups } from 'entities/signup';
 
 import type { MatchRow, TeamKey, TrainingRow } from 'shared/api/database.types';

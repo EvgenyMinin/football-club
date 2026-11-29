@@ -8,8 +8,7 @@ import { PlayerFormChart, type ChartMetric } from 'widgets/player-form-chart';
 
 import { EditProfileModal } from 'features/profile/edit-profile';
 
-import { usePlayerProfile, usePlayerAwards } from 'entities/player-stats';
-import { monthlyAwardLabels } from 'entities/player-stats/model/monthlyAwardLabels';
+import { monthlyAwardLabels, usePlayerProfile, usePlayerAwards } from 'entities/player-stats';
 
 import { cn, pluralize } from 'shared/lib';
 import { Button, Skeleton, Tabs } from 'shared/ui';
