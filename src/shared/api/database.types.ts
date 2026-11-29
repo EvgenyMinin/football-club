@@ -1,3 +1,5 @@
+type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined };
+
 export type MemberRole = 'owner' | 'admin' | 'captain' | 'player';
 export type SignupStatus = 'going' | 'maybe' | 'no';
 export type TeamKey = 'A' | 'B' | 'C' | 'D';
@@ -222,6 +224,14 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      get_group_player_statistics: {
+        Args: { p_group_id: string; p_start_date?: string; p_end_date?: string };
+        Returns: Json;
+      };
+      get_player_statistics: {
+        Args: { p_group_id: string; p_user_id: string };
+        Returns: Json;
+      };
       record_app_visit: {
         Args: { p_group_id?: string };
         Returns: undefined;
