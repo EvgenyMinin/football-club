@@ -75,7 +75,7 @@ begin
       where ma.group_id = v_group.id and ma.month = v_month_key and ma.award_type = 'top_wins';
 
       v_word := public.plural_form(v_max, 'победа', 'победы', 'побед');
-      v_line := v_line || E'\n🥇 Лидер по победам: <b>' || v_winners || '</b> — ' || v_max || ' ' || v_word;
+      v_line := v_line || E'\n🥇 Больше всего побед: <b>' || v_winners || '</b> — ' || v_max || ' ' || v_word;
     end if;
 
     -- ===== 2. ЛУЧШИЙ БОМБАРДИР =====
@@ -165,7 +165,7 @@ begin
       where ma.group_id = v_group.id and ma.month = v_month_key and ma.award_type = 'top_g_plus_a';
 
       v_word := public.plural_form(v_max, 'очко', 'очка', 'очков');
-      v_line := v_line || E'\n⚡ Лидер по системе «гол + пас»: <b>' || v_winners || '</b> — ' || v_max || ' ' || v_word;
+      v_line := v_line || E'\n⚡ Лучший по системе «гол + пас»: <b>' || v_winners || '</b> — ' || v_max || ' ' || v_word;
     end if;
 
     -- ===== 5. САМЫЙ ПОЛЕЗНЫЙ =====
@@ -211,7 +211,7 @@ begin
       join public.profiles p on p.id = ma.user_id
       where ma.group_id = v_group.id and ma.month = v_month_key and ma.award_type = 'top_utility';
 
-      v_line := v_line || E'\n👑 Лидер по полезности: <b>' || v_winners || '</b> — полезность: ' || v_max;
+      v_line := v_line || E'\n👑 Самый полезный: <b>' || v_winners || '</b> — полезность: ' || v_max;
     end if;
 
     -- Отправляем, только если есть хотя бы одна номинация
