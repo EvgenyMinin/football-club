@@ -11,21 +11,20 @@ import {
 
 import type { PlayerMatchHistoryItem } from 'entities/player-stats';
 
+import { pluralize } from 'shared/lib';
+
 export type ChartMetric = 'utility' | 'goals' | 'assists';
 
-const METRIC_CONFIG: Record<ChartMetric, { title: string; label: string; color: string }> = {
+const METRIC_CONFIG: Record<ChartMetric, { label: string; color: string }> = {
   utility: {
-    title: 'Полезность: 10 последних сборов',
     label: 'Полезность',
     color: 'var(--chart-utility)',
   },
   goals: {
-    title: 'Голы: 10 последних сборов',
     label: 'Голы',
     color: 'var(--chart-goals)',
   },
   assists: {
-    title: 'Передачи: 10 последних сборов',
     label: 'Передачи',
     color: 'var(--chart-assists)',
   },
@@ -52,7 +51,7 @@ export const PlayerFormChart = ({ history, metric }: PlayerFormChartProps) => {
     }
   }
 
-  // 2. Считаем метрики за тренировку, сортируем, берём последние 15
+  // 2. Считаем метрики за тренировку, сортируем, берём последние 10
   const data = [...byTraining.entries()]
     .map(([, matches]) => {
       const sum = matches.reduce(
@@ -90,17 +89,19 @@ export const PlayerFormChart = ({ history, metric }: PlayerFormChartProps) => {
 
   if (data.length === 0) return null;
 
+  const hasDenseDates = data.length > 6;
   const average = data.reduce((sum, d) => sum + d[metric], 0) / (data.length || 1);
 
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
       <h3 className="mb-4 text-sm font-bold tracking-wider text-slate-400 uppercase">
-        {config.title}
+        {config.label} за{' '}
+        {pluralize(data.length, ['последний сбор', 'последних сбора', 'последних сборов'])}
       </h3>
 
       <div className="h-[200px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
+          <LineChart data={data} margin={{ top: 5, right: 8, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
 
             <XAxis
@@ -108,7 +109,13 @@ export const PlayerFormChart = ({ history, metric }: PlayerFormChartProps) => {
               tick={{ fill: 'var(--chart-label)', fontSize: 10 }}
               tickLine={false}
               axisLine={false}
-              dy={10}
+              interval={0}
+              tickFormatter={(date: string) => date.slice(0, 5)}
+              angle={hasDenseDates ? -45 : 0}
+              textAnchor={hasDenseDates ? 'end' : 'middle'}
+              height={hasDenseDates ? 38 : 26}
+              tickMargin={6}
+              padding={{ left: 6, right: 8 }}
             />
 
             <YAxis
@@ -116,6 +123,7 @@ export const PlayerFormChart = ({ history, metric }: PlayerFormChartProps) => {
               tickLine={false}
               axisLine={false}
               allowDecimals={false}
+              width={34}
             />
 
             <Tooltip
