@@ -8,7 +8,7 @@ import {
   usePublishMatch,
   useUpdateStat,
 } from 'entities/match';
-import { useGroupAwards } from 'entities/player-stats';
+import { monthlyAwardLabels, useGroupAwards } from 'entities/player-stats';
 import { useSignups } from 'entities/signup';
 
 import type { MatchRow, TeamKey, TrainingRow } from 'shared/api/database.types';
@@ -230,27 +230,27 @@ export const MatchEditor = ({
     return (
       <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
         {playerAwards.has('top_wins') && (
-          <span title="Победитель" className="flex items-center">
+          <span title={monthlyAwardLabels.top_wins} className="flex items-center">
             🥇 {playerAwards.get('top_wins')}
           </span>
         )}
         {playerAwards.has('top_scorer') && (
-          <span title="Лучший бомбардир" className="flex items-center">
+          <span title={monthlyAwardLabels.top_scorer} className="flex items-center">
             ⚽ {playerAwards.get('top_scorer')}
           </span>
         )}
         {playerAwards.has('top_assister') && (
-          <span title="Лучший ассистент" className="flex items-center">
+          <span title={monthlyAwardLabels.top_assister} className="flex items-center">
             🎯 {playerAwards.get('top_assister')}
           </span>
         )}
         {playerAwards.has('top_g_plus_a') && (
-          <span title="Лучший по Г+П" className="flex items-center">
+          <span title={monthlyAwardLabels.top_g_plus_a} className="flex items-center">
             ⚡ {playerAwards.get('top_g_plus_a')}
           </span>
         )}
         {playerAwards.has('top_utility') && (
-          <span title="Самый полезный" className="flex items-center">
+          <span title={monthlyAwardLabels.top_utility} className="flex items-center">
             👑 {playerAwards.get('top_utility')}
           </span>
         )}
