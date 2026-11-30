@@ -13,6 +13,7 @@ import { TrainingsHistoryPage } from 'pages/training-history';
 import { TrainingsPage } from 'pages/trainings';
 import { UpdatePasswordPage } from 'pages/update-password';
 
+import { AppUpdateNotice } from './AppUpdateNotice';
 import { AppVisitTracker } from './AppVisitTracker';
 import { GroupLayout } from './GroupLayout';
 import { ScrollToTop } from './providers/ScrollToTop';
@@ -21,6 +22,7 @@ export const App = () => (
   <>
     <ScrollToTop />
     <AppVisitTracker />
+    <AppUpdateNotice />
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/groups" element={<GroupsPage />} />
