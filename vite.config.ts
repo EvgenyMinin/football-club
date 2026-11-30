@@ -11,7 +11,7 @@ export default defineConfig({
     tailwindcss(),
     tsconfigPaths(),
     VitePWA({
-      registerType: 'autoUpdate', // Автоматически обновлять приложение при выходе новой версии
+      registerType: 'prompt',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png'], // Файлы, которые нужно кэшировать
       manifest: {
         name: 'Football club',
