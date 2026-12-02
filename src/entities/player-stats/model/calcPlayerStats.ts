@@ -1,5 +1,7 @@
 import type { MatchRow, PlayerMatchStatsRow } from 'shared/api/database.types';
 
+import { calcMatchUtility } from './calcMatchUtility';
+
 export interface PlayerStatSummary {
   userId: string;
   name: string;
@@ -68,7 +70,7 @@ export const calcPlayerStats = (
       }
 
       const diff = teamGoals - oppGoals;
-      utility += diff + s.goals + s.assists - (s.own_goals || 0);
+      utility += calcMatchUtility(diff, s.goals, s.assists, s.own_goals);
 
       if (diff > 0) wins++;
       else if (diff === 0)

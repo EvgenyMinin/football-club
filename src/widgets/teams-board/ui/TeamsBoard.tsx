@@ -4,7 +4,12 @@ import { useSession } from 'app/providers';
 
 import { useGroupPlayers, useGroupRole } from 'entities/group';
 import { useMatches, useTrainingStats } from 'entities/match';
-import { monthlyAwardLabels, useGroupAwards, useGroupStats } from 'entities/player-stats';
+import {
+  calcMatchUtility,
+  monthlyAwardLabels,
+  useGroupAwards,
+  useGroupStats,
+} from 'entities/player-stats';
 import {
   useAdminAddSignupsBulk,
   useAdminRemoveSignup,
@@ -109,7 +114,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
       }
 
       const diff = teamGoals - oppGoals;
-      const utility = diff + s.goals + s.assists - (s.own_goals || 0);
+      const utility = calcMatchUtility(diff, s.goals, s.assists, s.own_goals);
       utils.set(s.user_id, (utils.get(s.user_id) || 0) + utility);
     });
 
