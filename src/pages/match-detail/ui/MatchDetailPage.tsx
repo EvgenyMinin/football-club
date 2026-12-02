@@ -10,6 +10,8 @@ import { useTraining } from 'entities/training';
 
 import { Skeleton } from 'shared/ui';
 
+import { MatchTimer } from './MatchTimer';
+
 export const MatchDetailPage = () => {
   const { groupId, trainingId, matchId } = useParams<{
     groupId: string;
@@ -47,7 +49,13 @@ export const MatchDetailPage = () => {
       </header>
 
       {isAdmin || match.is_published ? (
-        <MatchEditor key={match.id} match={match} training={training} canEdit={isAdmin} />
+        <MatchEditor
+          key={match.id}
+          match={match}
+          training={training}
+          canEdit={isAdmin}
+          afterScore={isAdmin && !match.is_published && <MatchTimer matchId={match.id} />}
+        />
       ) : (
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-6 text-center text-slate-400">
           Вносить статистику может только администратор группы.

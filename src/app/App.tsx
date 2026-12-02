@@ -22,25 +22,26 @@ export const App = () => (
   <>
     <ScrollToTop />
     <AppVisitTracker />
-    <AppUpdateNotice />
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/groups" element={<GroupsPage />} />
-      <Route path="/groups/:groupId" element={<GroupLayout />}>
-        <Route index element={<Navigate to="/groups" replace />} />
-        <Route path="trainings" element={<TrainingsPage />} />
-        <Route path="trainings/:trainingId" element={<TrainingDetailPage />} />
-        <Route path="trainings/:trainingId/matches/:matchId" element={<MatchDetailPage />} />
-        <Route path="stats" element={<StatsPage />} />
-        <Route path="stats/:userId" element={<PlayerPage />} />
-        <Route path="members" element={<GroupMembersPage />} />
-        <Route path="players" element={<GroupPlayersPage />} />
-        <Route path="trainings/history" element={<TrainingsHistoryPage />} />
-      </Route>
-      <Route path="/update-password" element={<UpdatePasswordPage />} />
-      <Route path="/analytics" element={<AnalyticsPage />} />
-      <Route path="/" element={<Navigate to="/groups" replace />} />
-      <Route path="*" element={<Navigate to="/groups" replace />} />
-    </Routes>
+    <AppUpdateNotice>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/groups" element={<GroupsPage />} />
+        <Route path="/groups/:groupId" element={<GroupLayout />}>
+          <Route index element={<Navigate to="/groups" replace />} />
+          <Route path="trainings" element={<TrainingsPage />} />
+          <Route path="trainings/:trainingId" element={<TrainingDetailPage />} />
+          <Route path="trainings/:trainingId/matches/:matchId" element={<MatchDetailPage />} />
+          <Route path="stats" element={<StatsPage />} />
+          <Route path="stats/:userId" element={<PlayerPage />} />
+          <Route path="members" element={<GroupMembersPage />} />
+          <Route path="players" element={<GroupPlayersPage />} />
+          <Route path="trainings/history" element={<TrainingsHistoryPage />} />
+        </Route>
+        <Route path="/update-password" element={<UpdatePasswordPage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/" element={<Navigate to="/groups" replace />} />
+        <Route path="*" element={<Navigate to="/groups" replace />} />
+      </Routes>
+    </AppUpdateNotice>
   </>
 );

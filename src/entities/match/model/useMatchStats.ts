@@ -1,3 +1,5 @@
+import { clearMatchTimer } from './matchTimer';
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -55,7 +57,8 @@ export const usePublishMatch = (matchId: string) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (isPublished: boolean) => updateMatchStatus(matchId, isPublished),
-    onSuccess: () => {
+    onSuccess: (_, isPublished) => {
+      if (isPublished) clearMatchTimer(matchId);
       qc.invalidateQueries({ queryKey: ['match'] }); // Обновляем всё, что связано с матчами
     },
   });

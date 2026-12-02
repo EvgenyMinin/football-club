@@ -7,7 +7,9 @@ export const fetchMatches = async (trainingId: string): Promise<MatchRow[]> => {
     .select('*')
     .eq('training_id', trainingId)
     .order('round', { ascending: true })
-    .order('match_order', { ascending: true });
+    .order('match_order', { ascending: true })
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true });
 
   if (error) throw error;
   return data ?? [];
