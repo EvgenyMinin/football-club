@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Link, Navigate } from 'react-router-dom';
 
+import { AppVersion } from 'app/AppVersion';
 import { useSession } from 'app/providers';
 import { ThemeToggle } from 'app/ThemeToggle';
 
@@ -98,6 +99,7 @@ export const GroupsPage = () => {
           <footer className="shrink-0 space-y-3 border-t border-slate-800 bg-slate-950 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
             {isAuthor && <CreateGroupForm />}
             <JoinGroupForm />
+            <AppVersion />
           </footer>
         }
       >

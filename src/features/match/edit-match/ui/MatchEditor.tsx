@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 
 import { useNavigate } from 'react-router-dom';
 
@@ -34,10 +34,12 @@ export const MatchEditor = ({
   match,
   training,
   canEdit,
+  afterScore,
 }: {
   match: MatchRow;
   training: TrainingRow;
   canEdit: boolean;
+  afterScore?: ReactNode;
 }) => {
   const navigate = useNavigate();
   const { data: signups, isLoading: signupsLoading } = useSignups(training.id);
@@ -273,6 +275,8 @@ export const MatchEditor = ({
           {getTeamName(match.team_b)}
         </div>
       </div>
+
+      {afterScore}
 
       {isEditable && (
         <>

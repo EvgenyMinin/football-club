@@ -8,6 +8,8 @@ import {
   type MatchStatUpdate,
 } from '../api/statsApi';
 
+import { clearMatchTimer } from './matchTimer';
+
 export const qkStats = {
   stats: (matchId: string) => ['match', matchId, 'stats'] as const,
 };
@@ -55,7 +57,8 @@ export const usePublishMatch = (matchId: string) => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (isPublished: boolean) => updateMatchStatus(matchId, isPublished),
-    onSuccess: () => {
+    onSuccess: (_, isPublished) => {
+      if (isPublished) clearMatchTimer(matchId);
       qc.invalidateQueries({ queryKey: ['match'] }); // Обновляем всё, что связано с матчами
     },
   });
