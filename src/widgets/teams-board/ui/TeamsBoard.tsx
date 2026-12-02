@@ -6,6 +6,7 @@ import { useGroupPlayers, useGroupRole } from 'entities/group';
 import { useMatches, useTrainingStats } from 'entities/match';
 import {
   calcMatchUtility,
+  calcTrainingPlacementBonuses,
   monthlyAwardLabels,
   useGroupAwards,
   useGroupStats,
@@ -118,8 +119,12 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
       utils.set(s.user_id, (utils.get(s.user_id) || 0) + utility);
     });
 
+    for (const [userId, bonus] of calcTrainingPlacementBonuses(training, publishedMatches, stats)) {
+      utils.set(userId, (utils.get(userId) ?? 0) + bonus);
+    }
+
     return utils;
-  }, [matches, stats]);
+  }, [training, matches, stats]);
 
   // 3. Группируем награды по игрокам: Map<userId, Map<award_type, count>>
   const awardsMap = useMemo(() => {

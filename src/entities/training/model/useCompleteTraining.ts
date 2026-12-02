@@ -12,6 +12,8 @@ export const useCompleteTraining = (trainingId: string, groupId: string) => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: qk.training.byId(trainingId) });
       qc.invalidateQueries({ queryKey: qk.training.byGroup(groupId) });
+      qc.invalidateQueries({ queryKey: ['group', groupId, 'stats'] });
+      qc.invalidateQueries({ queryKey: ['group', groupId, 'player'] });
     },
   });
 };

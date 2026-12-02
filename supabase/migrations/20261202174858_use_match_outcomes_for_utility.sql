@@ -15,6 +15,77 @@ $$;
 revoke execute on function player_stats_internal.match_utility(bigint, integer, integer, integer, boolean) from public, anon;
 grant execute on function player_stats_internal.match_utility(bigint, integer, integer, integer, boolean) to authenticated;
 
+create function player_stats_internal.training_placement_bonuses(
+  p_group_id uuid,
+  p_start_date date,
+  p_end_date date,
+  p_user_id uuid
+)
+returns table (training_id uuid, user_id uuid, bonus integer)
+language sql stable security invoker set search_path = ''
+as $$
+  with matches as materialized (
+    select m.id, m.training_id, m.created_at, m.team_a, m.team_b,
+           t.team_count,
+           coalesce(sum(case when s.team = m.team_a then s.goals
+                             when s.team = m.team_b then s.own_goals end), 0) as score_a,
+           coalesce(sum(case when s.team = m.team_b then s.goals
+                             when s.team = m.team_a then s.own_goals end), 0) as score_b
+    from public.trainings t
+    join public.matches m on m.training_id = t.id and m.is_published
+    left join public.player_match_stats s on s.match_id = m.id
+    where t.group_id = p_group_id and t.is_completed
+      and (p_user_id is null or exists (
+        select 1
+        from public.matches pm
+        join public.player_match_stats ps on ps.match_id = pm.id
+        where pm.training_id = t.id and pm.is_published and ps.user_id = p_user_id
+      ))
+    group by m.id, t.team_count
+  ), sessions as (
+    select m.training_id, m.team_count, max(m.created_at) as last_match
+    from matches m
+    group by m.training_id, m.team_count
+    having (p_start_date is null or max(m.created_at) >= p_start_date::timestamp at time zone 'UTC')
+       and (p_end_date is null or max(m.created_at) < (p_end_date + 1)::timestamp at time zone 'UTC')
+  ), sides as (
+    select m.training_id, side.team, side.goals_for, side.goals_against
+    from matches m
+    cross join lateral (values
+      (m.team_a, m.score_a, m.score_b),
+      (m.team_b, m.score_b, m.score_a)
+    ) side(team, goals_for, goals_against)
+    where strpos('ABCD', m.team_a::text) between 1 and m.team_count
+      and strpos('ABCD', m.team_b::text) between 1 and m.team_count
+  ), standings as (
+    select t.training_id, teams.team,
+           sum(case when s.goals_for > s.goals_against then 3
+                    when s.goals_for = s.goals_against then 1 else 0 end) as points,
+           coalesce(sum(s.goals_for - s.goals_against), 0) as goal_difference,
+           coalesce(sum(s.goals_for), 0) as goals_for
+    from sessions t
+    cross join (values ('A', 1), ('B', 2), ('C', 3), ('D', 4)) teams(team, position)
+    left join sides s on s.training_id = t.training_id and s.team::text = teams.team
+    where teams.position <= t.team_count
+    group by t.training_id, teams.team
+  ), places as (
+    select *, row_number() over (
+      partition by standings.training_id
+      order by points desc, goal_difference desc, goals_for desc, team
+    ) as place
+    from standings
+  )
+  select m.training_id, s.user_id, max(3 - p.place)::integer as bonus
+  from matches m
+  join public.player_match_stats s on s.match_id = m.id and s.team in (m.team_a, m.team_b)
+  join places p on p.training_id = m.training_id and p.team = s.team::text and p.place <= 2
+  where p_user_id is null or s.user_id = p_user_id
+  group by m.training_id, s.user_id;
+$$;
+
+revoke execute on function player_stats_internal.training_placement_bonuses(uuid, date, date, uuid) from public, anon;
+grant execute on function player_stats_internal.training_placement_bonuses(uuid, date, date, uuid) to authenticated;
+
 create or replace function public.get_group_player_statistics(
   p_group_id uuid,
   p_start_date date default null,
@@ -32,18 +103,23 @@ as $$
            count(*) filter (where score_for < score_against) as losses
     from player_stats_internal.scored_matches(p_group_id, p_start_date, p_end_date, null)
     group by user_id
+  ), placement as (
+    select user_id, sum(bonus) as bonus
+    from player_stats_internal.training_placement_bonuses(p_group_id, p_start_date, p_end_date, null)
+    group by user_id
   )
   select coalesce(jsonb_agg(jsonb_build_object(
     'userId', p.id, 'name', p.name, 'is_virtual', p.is_virtual,
     'games', coalesce(a.games, 0), 'goals', coalesce(a.goals, 0),
     'assists', coalesce(a.assists, 0), 'ownGoals', coalesce(a.own_goals, 0),
-    'goalContributions', coalesce(a.goals + a.assists, 0), 'utility', coalesce(a.utility, 0),
+    'goalContributions', coalesce(a.goals + a.assists, 0), 'utility', coalesce(a.utility, 0) + coalesce(b.bonus, 0),
     'wins', coalesce(a.wins, 0), 'draws', coalesce(a.draws, 0), 'losses', coalesce(a.losses, 0),
     'winRate', coalesce(round(a.wins * 100.0 / a.games), 0)
   ) order by p.id), '[]'::jsonb)
   from public.group_members gm
   join public.profiles p on p.id = gm.user_id
   left join totals a on a.user_id = p.id
+  left join placement b on b.user_id = p.id
   where gm.group_id = p_group_id;
 $$;
 
@@ -57,12 +133,17 @@ as $$
                 when score_for < score_against then 'loss' else 'draw' end as result
     from player_stats_internal.scored_matches(p_group_id, null, null, p_user_id)
     where p_user_id is not null
+  ), placement as materialized (
+    select *
+    from player_stats_internal.training_placement_bonuses(p_group_id, null, null, p_user_id)
+    where p_user_id is not null
   ), form as (
-    select max(played_at) as date, sum(goals) as goals, sum(assists) as assists,
-           sum(utility) as utility, count(*) as matches
-    from history
-    group by training_id
-    order by max(played_at) desc, training_id desc
+    select max(h.played_at) as date, sum(h.goals) as goals, sum(h.assists) as assists,
+           sum(h.utility) + coalesce(max(p.bonus), 0) as utility, count(*) as matches
+    from history h
+    left join placement p using (training_id, user_id)
+    group by h.training_id
+    order by max(h.played_at) desc, h.training_id desc
     limit 10
   ), recent_results as (
     select result, played_at, match_id from history
@@ -72,7 +153,7 @@ as $$
   select jsonb_build_object(
     'games', count(*), 'goals', coalesce(sum(goals), 0),
     'assists', coalesce(sum(assists), 0), 'ownGoals', coalesce(sum(own_goals), 0),
-    'wins', count(*) filter (where result = 'win'), 'utility', coalesce(sum(utility), 0),
+    'wins', count(*) filter (where result = 'win'), 'utility', coalesce(sum(utility), 0) + coalesce((select sum(bonus) from placement), 0),
     'form', (select coalesce(jsonb_agg(to_jsonb(form) order by date), '[]'::jsonb) from form),
     'recentResults', (select coalesce(jsonb_agg(
       jsonb_build_object('matchId', match_id, 'result', result) order by played_at desc, match_id desc
@@ -252,13 +333,25 @@ begin
     end if;
 
     -- ===== 5. САМЫЙ ПОЛЕЗНЫЙ =====
-    with player_utility as (
+    with match_utility as (
       select user_id, sum(player_stats_internal.match_utility(
         score_for - score_against, goals, assists, own_goals,
         v_month_start >= date '2026-12-01'
           or (v_month_start = date '2026-11-01' and v_group.name = 'Кудрово')
       ))::int as total
       from player_stats_internal.scored_matches(v_group.id, v_month_start, v_month_end - 1, null)
+      group by user_id
+    ),
+    player_utility as (
+      select user_id, sum(total)::integer as total
+      from (
+        select user_id, total from match_utility
+        union all
+        select user_id, bonus
+        from player_stats_internal.training_placement_bonuses(v_group.id, v_month_start, v_month_end - 1, null)
+        where v_month_start >= date '2026-12-01'
+           or (v_month_start = date '2026-11-01' and v_group.name = 'Кудрово')
+      ) contributions
       group by user_id
     ),
     max_util as (select max(total) as max_total from player_utility)
@@ -289,7 +382,7 @@ begin
 end;$function$;
 
 -- Refresh the existing November award only if its holder still leads.
-with november_totals as (
+with november_matches as (
   select g.id as group_id, s.user_id,
          sum(player_stats_internal.match_utility(
            s.score_for - s.score_against, s.goals, s.assists, s.own_goals
@@ -300,6 +393,19 @@ with november_totals as (
   ) s
   where g.name = 'Кудрово'
   group by g.id, s.user_id
+), november_totals as (
+  select group_id, user_id, sum(total)::integer as total
+  from (
+    select group_id, user_id, total from november_matches
+    union all
+    select g.id, b.user_id, b.bonus
+    from public.groups g
+    cross join lateral player_stats_internal.training_placement_bonuses(
+      g.id, date '2026-11-01', date '2026-11-30', null
+    ) b
+    where g.name = 'Кудрово'
+  ) contributions
+  group by group_id, user_id
 )
 update public.monthly_awards a
 set value = t.total
