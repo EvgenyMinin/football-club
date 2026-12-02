@@ -1,5 +1,3 @@
-import { clearMatchTimer } from './matchTimer';
-
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import {
@@ -9,6 +7,8 @@ import {
   type MatchStatsWithProfile,
   type MatchStatUpdate,
 } from '../api/statsApi';
+
+import { clearMatchTimer } from './matchTimer';
 
 export const qkStats = {
   stats: (matchId: string) => ['match', matchId, 'stats'] as const,

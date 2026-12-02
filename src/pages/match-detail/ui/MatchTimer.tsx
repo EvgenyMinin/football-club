@@ -16,7 +16,7 @@ const defaultTimer: TimerState = { minutes: 7, startedAt: null, stoppedAt: null 
 const loadTimer = (matchId: string): TimerState => {
   try {
     const saved = localStorage.getItem(matchTimerKey(matchId));
-    return saved ? JSON.parse(saved) as TimerState : defaultTimer;
+    return saved ? (JSON.parse(saved) as TimerState) : defaultTimer;
   } catch {
     return defaultTimer;
   }
@@ -72,9 +72,10 @@ export const MatchTimer = ({ matchId }: { matchId: string }) => {
     });
   };
 
-  const elapsed = startedAt === null
-    ? 0
-    : Math.max(0, Math.floor(((stoppedAt ?? now) - startedAt - pausedMs) / 1000));
+  const elapsed =
+    startedAt === null
+      ? 0
+      : Math.max(0, Math.floor(((stoppedAt ?? now) - startedAt - pausedMs) / 1000));
   const remaining = minutes * 60 - elapsed;
 
   const overtime = remaining <= 0;
@@ -128,9 +129,7 @@ export const MatchTimer = ({ matchId }: { matchId: string }) => {
       ) : (
         <div className="grid grid-cols-[2fr_1fr] gap-2">
           {running ? (
-            <Button onClick={() => saveTimer({ ...timer, stoppedAt: Date.now() })}>
-              Пауза
-            </Button>
+            <Button onClick={() => saveTimer({ ...timer, stoppedAt: Date.now() })}>Пауза</Button>
           ) : (
             <Button onClick={resume}>Продолжить</Button>
           )}
@@ -143,7 +142,11 @@ export const MatchTimer = ({ matchId }: { matchId: string }) => {
           </Button>
         </div>
       )}
-      {storageError && <p role="alert" className="text-sm text-red-400">Браузер не смог сохранить таймер.</p>}
+      {storageError && (
+        <p role="alert" className="text-sm text-red-400">
+          Браузер не смог сохранить таймер.
+        </p>
+      )}
     </section>
   );
 };
