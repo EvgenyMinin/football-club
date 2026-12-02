@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-table';
 
 import { useTrainingStats } from 'entities/match';
-import { calcPlayerStats } from 'entities/player-stats';
+import { calcPlayerStats, calcTrainingPlacementBonuses } from 'entities/player-stats';
 import { getPlayerStatsColumns } from 'entities/player-stats/model/columns';
 import { useSignups } from 'entities/signup';
 
@@ -45,8 +45,12 @@ export const TrainingStats = ({
     const publishedMatchIds = publishedMatches.map((m) => m.id);
     const relevantStats = stats.filter((s) => publishedMatchIds.includes(s.match_id));
 
-    return calcPlayerStats(members, publishedMatches, relevantStats);
-  }, [matches, stats, signups]);
+    const bonuses = calcTrainingPlacementBonuses(training, publishedMatches, relevantStats);
+    return calcPlayerStats(members, publishedMatches, relevantStats).map((player) => ({
+      ...player,
+      utility: player.utility + (bonuses.get(player.userId) ?? 0),
+    }));
+  }, [training, matches, stats, signups]);
 
   const table = useReactTable({
     data: tableData,

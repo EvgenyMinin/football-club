@@ -1,5 +1,7 @@
 export { useGroupStats } from './model/useGroupStats';
 export { usePlayerProfile } from './model/usePlayerProfile';
+export { calcMatchUtility } from './model/calcMatchUtility';
+export { calcTrainingPlacementBonuses } from './model/calcTrainingPlacementBonuses';
 export { calcPlayerStats } from './model/calcPlayerStats';
 export { usePlayerAwards } from './model/usePlayerAwards';
 export { useGroupAwards } from './model/useGroupAwards';
