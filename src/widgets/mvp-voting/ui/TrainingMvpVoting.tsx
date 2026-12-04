@@ -83,21 +83,9 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-xl font-bold text-slate-100">MVP сбора</h3>
-          {!isTimeOver && (hasAttended || hasVoted) && (
-            <p className="mt-1 flex items-center gap-2 text-sm text-slate-400">
-              {hasVoted ? (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className="grid size-5 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-xs font-semibold text-emerald-400"
-                  >
-                    ✓
-                  </span>
-                  Ваш голос учтён
-                </>
-              ) : (
-                'Голосование открыто до 12:00 МСК следующего дня после сбора'
-              )}
+          {showVoteButtons && (
+            <p className="mt-1 text-sm text-slate-400">
+              Голосование открыто до 12:00 МСК следующего дня после сбора
             </p>
           )}
         </div>
@@ -105,6 +93,18 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
           {isTimeOver ? 'Голосование закрыто' : 'Идёт голосование'}
         </span>
       </header>
+
+      {!isTimeOver && hasVoted && (
+        <div className="flex flex-col items-center gap-2 py-4 text-center">
+          <span
+            aria-hidden="true"
+            className="grid size-12 place-items-center rounded-full bg-emerald-500/15 text-2xl leading-none font-semibold text-emerald-400"
+          >
+            ✓
+          </span>
+          <p className="text-sm font-medium text-slate-100">Ваш голос учтён</p>
+        </div>
+      )}
 
       {(isTimeOver || showVoteButtons) && leaders.length > 0 && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
