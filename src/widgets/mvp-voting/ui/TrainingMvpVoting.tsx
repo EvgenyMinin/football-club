@@ -1,6 +1,4 @@
-import { useState } from 'react';
-
-import dayjs from 'dayjs';
+import { useEffect, useState } from 'react';
 
 import { useSession } from 'app/providers';
 
@@ -12,7 +10,6 @@ import { cn, pluralize } from 'shared/lib';
 import { ConfirmModal, Skeleton } from 'shared/ui';
 
 const VOTE_FORMS: [string, string, string] = ['голос', 'голоса', 'голосов'];
-const VOTE_WINDOW_HOURS = 12;
 
 type Candidate = {
   id: string;
@@ -30,10 +27,20 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
 
   const [candidateToVote, setCandidateToVote] = useState<Candidate | null>(null);
 
-  // Голосование закрывается через 12 часов после завершения сборов
-  const isTimeOver = training.completed_at
-    ? dayjs().isAfter(dayjs(training.completed_at).add(VOTE_WINDOW_HOURS, 'hour'))
-    : true;
+  // 09:00 UTC соответствует полудню по Москве.
+  const closesAt = training.completed_at
+    ? Date.parse(training.date + 'T09:00:00Z') + 24 * 60 * 60 * 1000
+    : 0;
+  const [now, setNow] = useState(Date.now);
+  const isTimeOver = now >= closesAt;
+
+  useEffect(() => {
+    if (isTimeOver) return;
+
+    const delay = Math.min(Math.max(0, closesAt - Date.now()), 2_147_483_647);
+    const timeout = window.setTimeout(() => setNow(Date.now()), delay);
+    return () => window.clearTimeout(timeout);
+  }, [closesAt, isTimeOver, now]);
 
   if (votesLoading || signupsLoading) return <Skeleton className="h-40 w-full" />;
 
@@ -70,16 +77,15 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
 
   const hasVoted = Boolean(myVote);
   const showVoteButtons = hasAttended && !hasVoted && !isTimeOver;
-  const showResults = isTimeOver || (hasAttended && hasVoted);
 
   return (
     <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-xl font-bold text-slate-100">MVP сбора</h3>
-          {!isTimeOver && hasAttended && (
+          {showVoteButtons && (
             <p className="mt-1 text-sm text-slate-400">
-              {hasVoted ? 'Ваш голос учтён' : 'Голосование открыто 12 часов после завершения сбора'}
+              Голосование открыто до 12:00 МСК следующего дня после сбора
             </p>
           )}
         </div>
@@ -88,7 +94,19 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
         </span>
       </header>
 
-      {(isTimeOver || hasAttended) && leaders.length > 0 && (
+      {!isTimeOver && hasVoted && (
+        <div className="flex flex-col items-center gap-2 py-4 text-center">
+          <span
+            aria-hidden="true"
+            className="grid size-12 place-items-center rounded-full bg-emerald-500/15 text-2xl leading-none font-semibold text-emerald-400"
+          >
+            ✓
+          </span>
+          <p className="text-sm font-medium text-slate-100">Ваш голос учтён</p>
+        </div>
+      )}
+
+      {(isTimeOver || showVoteButtons) && leaders.length > 0 && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
           <span
             aria-hidden="true"
@@ -150,12 +168,10 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
             </button>
           ))}
         </div>
-      ) : showResults ? (
+      ) : isTimeOver ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h4 className="font-semibold text-slate-100">
-              {isTimeOver ? 'Итоги голосования' : 'Текущие результаты'}
-            </h4>
+            <h4 className="font-semibold text-slate-100">Итоги голосования</h4>
             {totalVotes > 0 && (
               <span className="text-sm text-slate-400">
                 Всего {pluralize(totalVotes, VOTE_FORMS)}
@@ -214,7 +230,7 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
             </ul>
           )}
         </div>
-      ) : (
+      ) : hasVoted ? null : (
         /* Не был на сборе — строгий блок с замком */
         <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-6 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-800">
@@ -244,10 +260,10 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
 
       {/* Модалка подтверждения голоса */}
       <ConfirmModal
-        isOpen={candidateToVote !== null}
+        isOpen={!isTimeOver && candidateToVote !== null}
         onClose={() => setCandidateToVote(null)}
         onConfirm={() => {
-          if (!candidateToVote) return;
+          if (!candidateToVote || Date.now() >= closesAt) return;
           castVote.mutate(candidateToVote.id, {
             onSuccess: () => setCandidateToVote(null),
           });
