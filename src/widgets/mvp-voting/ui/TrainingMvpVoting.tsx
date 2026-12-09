@@ -21,7 +21,6 @@ type Candidate = {
 
 export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
   const { session } = useSession();
-  const { data: votes, isLoading: votesLoading } = useTrainingMvpVotes(training.id);
   const { data: signups, isLoading: signupsLoading } = useSignups(training.id);
   const castVote = useCastTrainingMvpVote(training.id);
 
@@ -33,6 +32,11 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
     : 0;
   const [now, setNow] = useState(Date.now);
   const isTimeOver = now >= closesAt;
+  const { data: votes, isLoading: votesLoading } = useTrainingMvpVotes(
+    training.id,
+    session?.user.id,
+    isTimeOver,
+  );
 
   useEffect(() => {
     if (isTimeOver) return;
@@ -66,13 +70,14 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
         votes: voteCounts[s.user_id] || 0,
         isMe: s.user_id === session?.user.id,
         isVirtual: s.profile?.is_virtual ?? true,
-      }))
-      .sort((a, b) => b.votes - a.votes) || [];
+      })) || [];
 
-  const maxVotes = candidates[0]?.votes || 0;
-  const leaders = maxVotes > 0 ? candidates.filter((c) => c.votes === maxVotes) : [];
+  const rankedCandidates = isTimeOver
+    ? candidates.filter((candidate) => candidate.votes > 0).sort((a, b) => b.votes - a.votes)
+    : [];
+  const maxVotes = rankedCandidates[0]?.votes || 0;
+  const leaders = rankedCandidates.filter((candidate) => candidate.votes === maxVotes);
 
-  const rankedCandidates = candidates.filter((candidate) => candidate.votes > 0);
   const totalVotes = rankedCandidates.reduce((total, candidate) => total + candidate.votes, 0);
 
   const hasVoted = Boolean(myVote);
@@ -106,7 +111,7 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
         </div>
       )}
 
-      {(isTimeOver || showVoteButtons) && leaders.length > 0 && (
+      {isTimeOver && leaders.length > 0 && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
           <span
             aria-hidden="true"
@@ -116,13 +121,7 @@ export const TrainingMvpVoting = ({ training }: { training: TrainingRow }) => {
           </span>
           <div className="min-w-0 space-y-1">
             <p className="text-xs font-medium text-amber-400">
-              {isTimeOver
-                ? leaders.length === 1
-                  ? 'Победитель'
-                  : 'Победители'
-                : leaders.length === 1
-                  ? 'Лидер голосования'
-                  : 'Лидеры голосования'}
+              {leaders.length === 1 ? 'Победитель' : 'Победители'}
             </p>
             <ul className="space-y-1 text-lg leading-tight font-semibold text-slate-100">
               {leaders.map((candidate) => (
