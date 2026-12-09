@@ -2,11 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { fetchMvpVotes, castMvpVote } from '../api/mvpApi';
 
-export const useTrainingMvpVotes = (trainingId: string) =>
+export const useTrainingMvpVotes = (
+  trainingId: string,
+  userId: string | undefined,
+  isClosed: boolean,
+) =>
   useQuery({
-    queryKey: ['training', trainingId, 'mvp'],
-    queryFn: () => fetchMvpVotes(trainingId),
-    enabled: !!trainingId,
+    queryKey: ['training', trainingId, 'mvp', userId, isClosed],
+    queryFn: () => fetchMvpVotes(trainingId, isClosed ? undefined : userId),
+    enabled: Boolean(trainingId && userId),
   });
 
 export const useCastTrainingMvpVote = (trainingId: string) => {

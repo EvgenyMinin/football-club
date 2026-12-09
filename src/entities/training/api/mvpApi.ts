@@ -6,11 +6,14 @@ export type MvpVote = {
   candidate_id: string;
 };
 
-export const fetchMvpVotes = async (trainingId: string): Promise<MvpVote[]> => {
-  const { data, error } = await supabase
+export const fetchMvpVotes = async (trainingId: string, voterId?: string): Promise<MvpVote[]> => {
+  const query = supabase
     .from('training_mvp_votes')
     .select('training_id, voter_id, candidate_id')
     .eq('training_id', trainingId);
+
+  if (voterId) query.eq('voter_id', voterId);
+  const { data, error } = await query;
 
   if (error) throw error;
   return data || [];
