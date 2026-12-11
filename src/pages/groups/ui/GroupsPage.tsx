@@ -129,14 +129,14 @@ export const GroupsPage = () => {
 
 const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) => {
   // Достаем isAdmin и isOwner
-  const { role, isAdmin, isOwner } = useGroupRole(group.id, userId);
+  const { role, isAdmin } = useGroupRole(group.id, userId);
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <li className="relative isolate flex flex-col gap-3 rounded-lg border border-slate-800 bg-slate-900 px-4 py-3 transition-colors hover:border-slate-600 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
         <Link
           to={`/groups/${group.id}/trainings`}
-          className="font-medium text-green-400 hover:text-green-300"
+          className="font-medium text-green-400 after:absolute after:inset-0 after:rounded-lg hover:text-green-300 focus-visible:after:ring-2 focus-visible:after:ring-green-400"
         >
           {group.name}
         </Link>
@@ -153,20 +153,17 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
           <div className="hidden gap-4 md:flex">
             <Link
               to={`/groups/${group.id}/players`}
-              className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-slate-100"
+              className="relative z-10 text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-slate-100"
             >
               Игроки
             </Link>
 
-            {/* Ссылку на Роли видит только Владелец */}
-            {isOwner && (
-              <Link
-                to={`/groups/${group.id}/members`}
-                className="text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-slate-100"
-              >
-                Роли
-              </Link>
-            )}
+            <Link
+              to={`/groups/${group.id}/members`}
+              className="relative z-10 text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-slate-100"
+            >
+              Роли
+            </Link>
           </div>
         )}
 
@@ -177,7 +174,7 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
             <code className="rounded bg-slate-950 px-2 py-1 font-mono text-slate-200">
               {group.invite_code}
             </code>
-            <CopyButton text={group.invite_code} />
+            <CopyButton text={group.invite_code} className="relative z-10" />
           </div>
         )}
       </div>

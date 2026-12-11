@@ -12,8 +12,7 @@ export const GroupMembersPage = () => {
   const { groupId } = useParams<{ groupId: string }>();
   const { session, loading: authLoading } = useSession();
 
-  // Проверяем, что пользователь — владелец группы
-  const { isOwner, isLoading: roleLoading } = useGroupRole(groupId, session?.user.id);
+  const { isOwner, isAdmin, isLoading: roleLoading } = useGroupRole(groupId, session?.user.id);
 
   if (authLoading || roleLoading) {
     return (
@@ -27,8 +26,7 @@ export const GroupMembersPage = () => {
   if (!session) return <Navigate to="/login" replace />;
   if (!groupId) return <Navigate to="/groups" replace />;
 
-  // Если зашел не владелец, выкидываем обратно в группы
-  if (!isOwner) return <Navigate to="/groups" replace />;
+  if (!isAdmin) return <Navigate to="/groups" replace />;
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-8">
@@ -36,7 +34,7 @@ export const GroupMembersPage = () => {
         <h1 className="text-2xl font-bold text-slate-100">Управление группой</h1>
       </header>
 
-      <GroupMembers groupId={groupId} />
+      <GroupMembers groupId={groupId} isOwner={isOwner} />
     </div>
   );
 };

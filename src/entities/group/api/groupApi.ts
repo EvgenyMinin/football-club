@@ -82,7 +82,9 @@ export const updateMemberRole = async (
     .from('group_members')
     .update({ role })
     .eq('group_id', groupId)
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .select('user_id')
+    .single();
 
   if (error) throw error;
 };

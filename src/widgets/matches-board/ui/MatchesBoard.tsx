@@ -16,7 +16,7 @@ import { MatchCard } from './MatchCard';
 
 export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
   const { session } = useSession();
-  const { isAdmin } = useGroupRole(training.group_id, session?.user.id);
+  const { canManageTeams } = useGroupRole(training.group_id, session?.user.id);
   const { data: matches, isLoading } = useMatches(training.id);
 
   const generateMatches = useGenerateMatches(training.id);
@@ -26,7 +26,7 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
   useRealtimeTraining(training.id);
 
   const isPast = isPastDate(training.date) || training.is_completed;
-  const canManageMatches = isAdmin && !isPast;
+  const canManageMatches = canManageTeams && !isPast;
 
   const allTeams: TeamKey[] = ['A', 'B', 'C', 'D'];
   const activeTeams = allTeams.slice(0, training.team_count);
