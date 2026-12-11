@@ -224,6 +224,18 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      get_training_recap: {
+        Args: { p_training_id: string };
+        Returns: Json;
+      };
+      claim_training_recap: {
+        Args: { p_training_id: string };
+        Returns: boolean;
+      };
+      record_training_recap: {
+        Args: { p_training_id: string; p_text: string };
+        Returns: undefined;
+      };
       get_group_player_statistics: {
         Args: { p_group_id: string; p_start_date?: string; p_end_date?: string };
         Returns: Json;

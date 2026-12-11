@@ -1,9 +1,6 @@
+import { trainingChatId, trainingTopics } from '../_shared/training-telegram.ts';
+
 const moscowOffset = 3 * 60 * 60 * 1000;
-const chatId = '-1001806098289';
-const schedules = new Map([
-  [1, { topicId: 197, day: 'во ВТОРНИК' }],
-  [3, { topicId: 200, day: 'в ЧЕТВЕРГ' }],
-]);
 
 type TelegramResult = { ok: boolean; result?: { message_id: number } };
 
@@ -24,7 +21,7 @@ async function telegram(
   const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, ...payload }),
+    body: JSON.stringify({ chat_id: trainingChatId, ...payload }),
     signal: AbortSignal.timeout(6000),
   });
   return response.ok ? response.json() : { ok: false };
@@ -48,7 +45,7 @@ Deno.serve(async (request) => {
   }
 
   const localDay = new Date(Date.now() + moscowOffset);
-  const schedule = schedules.get(localDay.getUTCDay());
+  const schedule = trainingTopics.get((localDay.getUTCDay() + 1) % 7);
   if (!schedule) return Response.json({ result: 'nothing_scheduled' });
 
   const token = Deno.env.get('TELEGRAM_BOT_TOKEN');

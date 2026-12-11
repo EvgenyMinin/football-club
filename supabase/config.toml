@@ -426,3 +426,6 @@ verify_jwt = false
 
 [functions.publish-training-poll]
 verify_jwt = false
+
+[functions.publish-training-recap]
+verify_jwt = false
