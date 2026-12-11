@@ -30,7 +30,7 @@ export const TrainingDetailPage = () => {
   const { data: matches, isLoading: matchesLoading } = useMatches(trainingId!);
   const { data: stats, isLoading: statsLoading } = useTrainingStats(trainingId!);
 
-  const { isAdmin } = useGroupRole(groupId, session?.user.id);
+  const { canManageTeams } = useGroupRole(groupId, session?.user.id);
   const completeTraining = useCompleteTraining(trainingId!, groupId!);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>(location.state?.activeTab || 'teams');
@@ -41,7 +41,7 @@ export const TrainingDetailPage = () => {
   const isCompleted = training?.is_completed || (training ? isPastDate(training.date) : false);
 
   const canCompleteTraining =
-    isAdmin &&
+    canManageTeams &&
     !isCompleted &&
     matches &&
     matches.length > 0 &&

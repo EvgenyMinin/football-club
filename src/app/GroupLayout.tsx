@@ -13,7 +13,7 @@ export function GroupLayout() {
   const { groupId } = useParams();
   const { pathname } = useLocation();
   const { session } = useSession();
-  const { role, isAdmin, isOwner } = useGroupRole(groupId, session?.user.id);
+  const { role, isAdmin } = useGroupRole(groupId, session?.user.id);
 
   const showNavigation = Boolean(groupId && role);
 
@@ -37,7 +37,7 @@ export function GroupLayout() {
     { to: history, icon: '◷', label: 'История' },
     { to: stats, icon: '🏆', label: 'Зал славы' },
   ];
-  if (isOwner) links.push({ to: members, icon: '⚙', label: 'Роли' });
+  if (isAdmin) links.push({ to: members, icon: '⚙', label: 'Роли' });
   if (isAdmin) links.push({ to: players, icon: '👥', label: 'Игроки' });
 
   return (

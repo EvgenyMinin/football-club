@@ -45,7 +45,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   const { data: matches } = useMatches(training.id);
   const { data: stats } = useTrainingStats(training.id);
 
-  const { isAdmin, canManageTeams } = useGroupRole(training.group_id, session?.user.id);
+  const { canManageTeams } = useGroupRole(training.group_id, session?.user.id);
 
   // награды
   const { data: allAwards } = useGroupAwards(training.group_id);
@@ -64,7 +64,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
   const isUpdatingRoster = isMoving || isAutoBalancing || isResetting || isAdding || isRemoving;
 
   const isPast = isPastDate(training.date) || training.is_completed;
-  const canEdit = isAdmin && !isPast;
+  const canEdit = canManageTeams && !isPast;
   const canDistribute = canManageTeams && !isPast;
 
   // 1. Карта общей полезности (за всё время)

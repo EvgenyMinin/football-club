@@ -22,7 +22,7 @@ export const MatchDetailPage = () => {
 
   const { data: training, isLoading: trainingLoading } = useTraining(trainingId!);
   const { data: matches, isLoading: matchesLoading } = useMatches(trainingId!);
-  const { isAdmin } = useGroupRole(groupId, session?.user.id);
+  const { canManageTeams } = useGroupRole(groupId, session?.user.id);
 
   if (authLoading || trainingLoading || matchesLoading)
     return <Skeleton className="m-8 h-96 w-full" />;
@@ -44,21 +44,21 @@ export const MatchDetailPage = () => {
           ← Назад к сбору
         </Link>
         <h1 className="text-2xl font-bold text-slate-100">
-          {isAdmin && !match.is_published ? 'Редактирование матча' : 'Матч'}
+          {canManageTeams && !match.is_published ? 'Редактирование матча' : 'Матч'}
         </h1>
       </header>
 
-      {isAdmin || match.is_published ? (
+      {canManageTeams || match.is_published ? (
         <MatchEditor
           key={match.id}
           match={match}
           training={training}
-          canEdit={isAdmin}
-          afterScore={isAdmin && !match.is_published && <MatchTimer matchId={match.id} />}
+          canEdit={canManageTeams}
+          afterScore={canManageTeams && !match.is_published && <MatchTimer matchId={match.id} />}
         />
       ) : (
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-6 text-center text-slate-400">
-          Вносить статистику может только администратор группы.
+          Вносить статистику могут капитан, админ и владелец группы.
         </div>
       )}
     </div>

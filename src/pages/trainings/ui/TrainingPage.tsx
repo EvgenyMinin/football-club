@@ -16,7 +16,7 @@ export const TrainingsPage = () => {
   const { groupId } = useParams<{ groupId: string }>();
   const { session, loading: authLoading } = useSession();
   const { data: trainings, isLoading } = useTrainings(groupId!, getTodayISO());
-  const { isAdmin } = useGroupRole(groupId, session?.user.id);
+  const { canManageTeams } = useGroupRole(groupId, session?.user.id);
 
   if (authLoading) return null;
   if (!session) return <Navigate to="/login" replace />;
@@ -87,7 +87,7 @@ export const TrainingsPage = () => {
           )}
         </section>
 
-        {isAdmin && (
+        {canManageTeams && (
           <aside className="self-start md:sticky md:top-8">
             <CreateTrainingForm groupId={groupId} />
           </aside>
