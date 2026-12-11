@@ -34,7 +34,7 @@ export function GroupLayout() {
           : pathname;
   const links = [
     { to: trainings, icon: '⚽', label: 'Сборы' },
-    { to: history, icon: '◷', label: 'История' },
+    { to: history, icon: '📜', label: 'История' },
     { to: stats, icon: '🏆', label: 'Зал славы' },
   ];
   if (isAdmin) links.push({ to: members, icon: '⚙', label: 'Роли' });
