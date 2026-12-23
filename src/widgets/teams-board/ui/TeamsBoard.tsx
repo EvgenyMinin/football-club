@@ -19,9 +19,15 @@ import {
   useUpdateTeam,
   useUpdateTeamsBulk,
 } from 'entities/signup';
+import {
+  useUpdateTrainingTeamNames,
+  type TrainingTeamNameColumn,
+  type TrainingTeamNames,
+} from 'entities/training';
 
 import type { TrainingRow, TeamKey } from 'shared/api/database.types';
 import { cn, isPastDate } from 'shared/lib';
+import { getMatchScore } from 'shared/lib/getMatchScore';
 import { Button, ConfirmModal, Input, Skeleton } from 'shared/ui';
 
 export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
@@ -29,6 +35,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [teamNamesDraft, setTeamNamesDraft] = useState<TrainingTeamNames | null>(null);
   const [teamPickerPlayer, setTeamPickerPlayer] = useState<string | null>(null);
   const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
 
@@ -49,6 +56,8 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
 
   // награды
   const { data: allAwards } = useGroupAwards(training.group_id);
+
+  const updateTeamNames = useUpdateTrainingTeamNames(training.id, training.group_id);
 
   // Мутации
   const {
@@ -84,17 +93,7 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
     const matchScores = new Map<string, { a: number; b: number }>();
 
     publishedMatches.forEach((m) => {
-      const matchStats = stats.filter((s) => s.match_id === m.id);
-      const scoreA =
-        matchStats.filter((s) => s.team === m.team_a).reduce((sum, s) => sum + s.goals, 0) +
-        matchStats
-          .filter((s) => s.team === m.team_b)
-          .reduce((sum, s) => sum + (s.own_goals || 0), 0);
-      const scoreB =
-        matchStats.filter((s) => s.team === m.team_b).reduce((sum, s) => sum + s.goals, 0) +
-        matchStats
-          .filter((s) => s.team === m.team_a)
-          .reduce((sum, s) => sum + (s.own_goals || 0), 0);
+      const { scoreA, scoreB } = getMatchScore(m, stats);
       matchScores.set(m.id, { a: scoreA, b: scoreB });
     });
 
@@ -151,12 +150,17 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
 
   const allTeams: TeamKey[] = ['A', 'B', 'C', 'D'];
   const activeTeams = allTeams.slice(0, training.team_count).map((key) => {
-    const nameKey = `team_${key.toLowerCase()}_name` as keyof TrainingRow;
+    const nameKey = `team_${key.toLowerCase()}_name` as TrainingTeamNameColumn;
     return {
       key,
-      name: (training[nameKey] as string) || `Команда ${key}`,
+      nameKey,
+      name: training[nameKey] || `Команда ${key}`,
     };
   });
+
+  const hasEmptyTeamName = activeTeams.some(
+    ({ nameKey, name }) => !(teamNamesDraft?.[nameKey] ?? name).trim(),
+  );
 
   if (playersLoading || signupsLoading) {
     return (
@@ -504,6 +508,18 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
         </div>
 
         <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          {canEdit && teamNamesDraft === null && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                updateTeamNames.reset();
+                setTeamNamesDraft({});
+              }}
+            >
+              Переименовать команды
+            </Button>
+          )}
+
           {canDistribute && hasAssignedPlayers && (
             <Button
               variant="secondary"
@@ -531,6 +547,66 @@ export const TeamsBoard = ({ training }: { training: TrainingRow }) => {
           )}
         </div>
       </div>
+
+      {canEdit && teamNamesDraft !== null && (
+        <form
+          className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (updateTeamNames.isPending) return;
+
+            const changes: TrainingTeamNames = {};
+            for (const { nameKey, name } of activeTeams) {
+              const nextName = (teamNamesDraft[nameKey] ?? name).trim();
+              if (!nextName) return;
+              if (teamNamesDraft[nameKey] !== undefined && nextName !== name) {
+                changes[nameKey] = nextName;
+              }
+            }
+
+            if (!Object.keys(changes).length) {
+              setTeamNamesDraft(null);
+              return;
+            }
+
+            updateTeamNames.mutate(changes, { onSuccess: () => setTeamNamesDraft(null) });
+          }}
+        >
+          <h3 className="font-bold text-slate-200">Названия команд</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {activeTeams.map(({ key, nameKey, name }, index) => (
+              <label key={key} className="space-y-1 text-sm text-slate-300">
+                <span>Команда {index + 1}</span>
+                <Input
+                  value={teamNamesDraft[nameKey] ?? name}
+                  required
+                  disabled={updateTeamNames.isPending}
+                  onChange={(event) =>
+                    setTeamNamesDraft({ ...teamNamesDraft, [nameKey]: event.target.value })
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          {updateTeamNames.error && (
+            <p role="alert" className="text-sm text-red-400">
+              {updateTeamNames.error.message}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" isLoading={updateTeamNames.isPending} disabled={hasEmptyTeamName}>
+              Сохранить названия
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={updateTeamNames.isPending}
+              onClick={() => setTeamNamesDraft(null)}
+            >
+              Отмена
+            </Button>
+          </div>
+        </form>
+      )}
 
       {canEdit && isEditing && (
         <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4">

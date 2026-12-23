@@ -4,6 +4,7 @@ import type {
   TeamKey,
   TrainingRow,
 } from 'shared/api/database.types';
+import { getMatchScore } from 'shared/lib/getMatchScore';
 
 export interface TeamStanding {
   key: TeamKey;
@@ -49,21 +50,7 @@ export const calcStandings = (
   const publishedMatches = matches.filter((m) => m.is_published);
 
   publishedMatches.forEach((match) => {
-    const matchStats = stats.filter((s) => s.match_id === match.id);
-
-    // Считаем голы команд (с учетом автоголов)
-    const scoreA =
-      matchStats.filter((s) => s.team === match.team_a).reduce((sum, s) => sum + s.goals, 0) +
-      matchStats
-        .filter((s) => s.team === match.team_b)
-        .reduce((sum, s) => sum + (s.own_goals || 0), 0);
-
-    const scoreB =
-      matchStats.filter((s) => s.team === match.team_b).reduce((sum, s) => sum + s.goals, 0) +
-      matchStats
-        .filter((s) => s.team === match.team_a)
-        .reduce((sum, s) => sum + (s.own_goals || 0), 0);
-
+    const { scoreA, scoreB } = getMatchScore(match, stats);
     const teamA = standingsMap.get(match.team_a);
     const teamB = standingsMap.get(match.team_b);
 

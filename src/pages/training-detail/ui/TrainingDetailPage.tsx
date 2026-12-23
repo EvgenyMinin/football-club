@@ -28,13 +28,19 @@ export const TrainingDetailPage = () => {
 
   const { data: training, isLoading: trainingLoading } = useTraining(trainingId!);
   const { data: matches, isLoading: matchesLoading } = useMatches(trainingId!);
-  const { data: stats, isLoading: statsLoading } = useTrainingStats(trainingId!);
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    isError: statsError,
+  } = useTrainingStats(trainingId!);
 
   const { canManageTeams } = useGroupRole(groupId, session?.user.id);
   const completeTraining = useCompleteTraining(trainingId!, groupId!);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>(location.state?.activeTab || 'teams');
-  const [completedTab, setCompletedTab] = useState<CompletedTab>('voting');
+  const [completedTab, setCompletedTab] = useState<CompletedTab>(
+    location.state?.activeTab === 'matches' ? 'matches' : 'voting',
+  );
 
   const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
 
@@ -74,6 +80,13 @@ export const TrainingDetailPage = () => {
           <p className="text-sm text-slate-400">{formatDate(training.date)}</p>
         </div>
       </header>
+
+      {(statsError || (!stats && !statsLoading)) && (
+        <p role="alert" className="text-sm text-amber-400">
+          {stats ? 'Счёт мог измениться.' : 'Не удалось загрузить результаты матчей.'} Обновите
+          страницу, когда появится связь.
+        </p>
+      )}
 
       {canCompleteTraining && (
         <div className="flex items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
@@ -123,7 +136,7 @@ export const TrainingDetailPage = () => {
                 {!matchesLoading && !statsLoading && matches && stats ? (
                   <StandingsTable training={training} matches={matches} stats={stats} />
                 ) : (
-                  <Skeleton className="h-64 w-full" />
+                  statsLoading && <Skeleton className="h-64 w-full" />
                 )}
               </>
             )}
@@ -160,7 +173,7 @@ export const TrainingDetailPage = () => {
                 {!matchesLoading && !statsLoading && matches && stats ? (
                   <StandingsTable training={training} matches={matches} stats={stats} />
                 ) : (
-                  <Skeleton className="h-64 w-full" />
+                  statsLoading && <Skeleton className="h-64 w-full" />
                 )}
               </>
             )}
@@ -169,7 +182,7 @@ export const TrainingDetailPage = () => {
       )}
 
       <ConfirmModal
-        isOpen={isCompleteModalOpen}
+        isOpen={isCompleteModalOpen && !!canCompleteTraining}
         onClose={() => setIsCompleteModalOpen(false)}
         onConfirm={() =>
           completeTraining.mutate(undefined, {
@@ -178,7 +191,7 @@ export const TrainingDetailPage = () => {
         }
         isLoading={completeTraining.isPending}
         title="Завершить сбор?"
-        message="Вы уверены, что хотите завершить сбор? После этого состав и матчи будут заблокированы для редактирования, а результаты попадут в историю."
+        message="Результаты попадут в историю. Состав и список матчей зафиксируются. Чтобы исправить статистику, можно будет вернуть отдельный матч в черновик."
         confirmText="Завершить"
         error={completeTraining.error?.message}
       />

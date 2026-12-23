@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 
 import { cn } from 'shared/lib';
 
+import { PullToRefresh } from './PullToRefresh';
+
 type ScrollLayoutProps = {
   header?: ReactNode;
   footer?: ReactNode;
@@ -35,6 +37,7 @@ export function ScrollLayout({
           contentClassName,
         )}
       >
+        <PullToRefresh key={scrollKey} area={scrollArea} />
         {children}
       </main>
       {footer}

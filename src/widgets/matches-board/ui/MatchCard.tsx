@@ -2,25 +2,33 @@ import { useState } from 'react';
 
 import { Link } from 'react-router-dom';
 
-import { useDeleteMatch, useMatchStats } from 'entities/match';
+import { useDeleteMatch } from 'entities/match';
 
-import type { MatchRow } from 'shared/api/database.types';
+import type { MatchRow, PlayerMatchStatsRow } from 'shared/api/database.types';
+import { getMatchScore } from 'shared/lib/getMatchScore';
 import { ConfirmModal, Skeleton } from 'shared/ui';
 
 interface MatchCardProps {
   match: MatchRow;
+  stats?: PlayerMatchStatsRow[];
+  isLoading: boolean;
   isAdmin: boolean;
   groupId: string;
   teamAName: string;
   teamBName: string;
 }
 
-export const MatchCard = ({ match, isAdmin, groupId, teamAName, teamBName }: MatchCardProps) => {
+export const MatchCard = ({
+  match,
+  stats,
+  isLoading,
+  isAdmin,
+  groupId,
+  teamAName,
+  teamBName,
+}: MatchCardProps) => {
   const deleteMatch = useDeleteMatch(match.training_id);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-
-  // Запрашиваем статистику матча
-  const { data: stats, isLoading } = useMatchStats(match.id);
 
   const handleConfirmDelete = () => {
     deleteMatch.mutate(match.id, {
@@ -28,18 +36,7 @@ export const MatchCard = ({ match, isAdmin, groupId, teamAName, teamBName }: Mat
     });
   };
 
-  // Считаем голы для каждой команды
-  const scoreA =
-    (stats?.filter((s) => s.team === match.team_a).reduce((sum, s) => sum + s.goals, 0) ?? 0) +
-    (stats
-      ?.filter((s) => s.team === match.team_b)
-      .reduce((sum, s) => sum + (s.own_goals || 0), 0) ?? 0);
-
-  const scoreB =
-    (stats?.filter((s) => s.team === match.team_b).reduce((sum, s) => sum + s.goals, 0) ?? 0) +
-    (stats
-      ?.filter((s) => s.team === match.team_a)
-      .reduce((sum, s) => sum + (s.own_goals || 0), 0) ?? 0);
+  const { scoreA, scoreB } = getMatchScore(match, stats ?? []);
 
   return (
     <>
@@ -78,6 +75,10 @@ export const MatchCard = ({ match, isAdmin, groupId, teamAName, teamBName }: Mat
               {isLoading ? (
                 // Показываем скелетон, пока грузится статистика
                 <Skeleton className="h-8 w-16" />
+              ) : !stats ? (
+                <span aria-label="Счёт недоступен" className="text-slate-400">
+                  — : —
+                </span>
               ) : (
                 <>
                   <span className="text-2xl font-bold text-slate-100">{scoreA}</span>

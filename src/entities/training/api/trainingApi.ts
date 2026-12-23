@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 
-import type { TrainingRow } from 'shared/api/database.types';
+import type { TeamKey, TrainingRow } from 'shared/api/database.types';
 import { supabase } from 'shared/api/supabase';
 
 export const fetchTrainings = async (
@@ -74,8 +74,8 @@ export const deleteTraining = async (id: string): Promise<void> => {
   if (error) throw error;
 };
 
-export const fetchTrainingById = async (id: string): Promise<TrainingRow> => {
-  const { data, error } = await supabase.from('trainings').select('*').eq('id', id).single();
+export const fetchTrainingById = async (id: string): Promise<TrainingRow | null> => {
+  const { data, error } = await supabase.from('trainings').select('*').eq('id', id).maybeSingle();
 
   if (error) throw error;
   return data;
@@ -87,4 +87,24 @@ export const completeTraining = async (id: string): Promise<void> => {
     .update({ is_completed: true, completed_at: new Date().toISOString() })
     .eq('id', id);
   if (error) throw error;
+};
+
+export type TrainingTeamNameColumn = `team_${Lowercase<TeamKey>}_name`;
+export type TrainingTeamNames = Partial<Pick<TrainingRow, TrainingTeamNameColumn>>;
+
+export const updateTrainingTeamNames = async (
+  id: string,
+  names: TrainingTeamNames,
+): Promise<TrainingRow> => {
+  const { data, error } = await supabase
+    .from('trainings')
+    .update(names)
+    .eq('id', id)
+    .eq('is_completed', false)
+    .select('*')
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) throw new Error('Не удалось сохранить названия команд. Обновите страницу сбора.');
+  return data;
 };
