@@ -1,52 +1,64 @@
 import type { PlayerMatchStatsRow, TeamKey } from 'shared/api/database.types';
 import { supabase } from 'shared/api/supabase';
 
-export type MatchStatsWithProfile = PlayerMatchStatsRow & {
-  profile: { name: string } | null;
+// Queries started together (e.g. all cards on the match list) share one read.
+// Each match has its own cache entry so a single goal only reloads that match.
+type Batch = {
+  ids: Set<string>;
+  rows: Promise<Map<string, PlayerMatchStatsRow[]>>;
 };
 
-export const fetchMatchStats = async (matchId: string): Promise<MatchStatsWithProfile[]> => {
-  const { data: stats, error: statsError } = await supabase
-    .from('player_match_stats')
-    .select('*')
-    .eq('match_id', matchId);
+let pendingBatch: Batch | undefined;
 
-  if (statsError) throw statsError;
-  if (!stats || stats.length === 0) return [];
+export async function fetchMatchStats(matchId: string): Promise<PlayerMatchStatsRow[]> {
+  if (!pendingBatch) {
+    const ids = new Set<string>();
+    const rows = Promise.resolve().then(async () => {
+      pendingBatch = undefined;
+      const { data, error } = await supabase
+        .from('player_match_stats')
+        .select('*')
+        .in('match_id', [...ids]);
+      if (error) throw error;
 
-  const userIds = stats.map((s) => s.user_id);
-  const { data: profiles, error: profilesError } = await supabase
-    .from('profiles')
-    .select('id, name')
-    .in('id', userIds);
+      const grouped = new Map<string, PlayerMatchStatsRow[]>();
+      for (const row of data) {
+        const match = grouped.get(row.match_id) ?? [];
+        match.push(row);
+        grouped.set(row.match_id, match);
+      }
+      return grouped;
+    });
+    pendingBatch = { ids, rows };
+  }
+  pendingBatch.ids.add(matchId);
+  const rows = await pendingBatch.rows;
+  return rows.get(matchId) ?? [];
+}
 
-  if (profilesError) throw profilesError;
+export async function fetchPlayerNames(ids: string[]) {
+  const { data, error } = await supabase.from('profiles').select('id, name').in('id', ids);
+  if (error) throw error;
+  return data;
+}
 
-  const profileMap = new Map(profiles?.map((p) => [p.id, p]) || []);
-
-  return stats.map((s) => ({
-    ...s,
-    profile: profileMap.get(s.user_id) || null,
-  }));
-};
-
-export type MatchStatUpdate = {
-  userId: string;
+export type MatchStatChange = {
+  user_id: string;
   team: TeamKey;
-  goals: number;
-  assists: number;
-  own_goals: number;
+  field: 'goals' | 'assists' | 'own_goals';
+  delta: 1 | -1;
 };
 
-export const upsertMatchStats = async (
+export const adjustMatchStats = async (
   matchId: string,
-  updates: MatchStatUpdate[],
-): Promise<void> => {
-  const { error } = await supabase.from('player_match_stats').upsert(
-    updates.map(({ userId, ...stat }) => ({ match_id: matchId, user_id: userId, ...stat })),
-    { onConflict: 'match_id,user_id' },
-  );
-
+  requestId: string,
+  changes: MatchStatChange[],
+) => {
+  const { error } = await supabase.rpc('adjust_match_stats', {
+    p_match_id: matchId,
+    p_request_id: requestId,
+    p_changes: changes,
+  });
   if (error) throw error;
 };
 
@@ -54,29 +66,11 @@ export const updateMatchStatus = async (matchId: string, isPublished: boolean): 
   const { error } = await supabase
     .from('matches')
     .update({ is_published: isPublished })
-    .eq('id', matchId);
+    .eq('id', matchId)
+    .select('id')
+    .single();
 
   if (error) throw error;
-};
-
-export const fetchTrainingStats = async (trainingId: string): Promise<PlayerMatchStatsRow[]> => {
-  const { data: matches, error: matchesError } = await supabase
-    .from('matches')
-    .select('id')
-    .eq('training_id', trainingId);
-
-  if (matchesError) throw matchesError;
-  if (!matches || matches.length === 0) return [];
-
-  const matchIds = matches.map((m) => m.id);
-
-  const { data: stats, error: statsError } = await supabase
-    .from('player_match_stats')
-    .select('*')
-    .in('match_id', matchIds);
-
-  if (statsError) throw statsError;
-  return stats || [];
 };
 
 export const initializeMatchStats = async (

@@ -1,4 +1,5 @@
 import type { MatchRow, PlayerMatchStatsRow } from 'shared/api/database.types';
+import { getMatchScore } from 'shared/lib/getMatchScore';
 
 import { calcMatchUtility } from './calcMatchUtility';
 
@@ -26,13 +27,7 @@ export const calcPlayerStats = (
   const matchScores = new Map<string, { a: number; b: number }>();
 
   matches.forEach((m) => {
-    const matchStats = stats.filter((s) => s.match_id === m.id);
-    const scoreA =
-      matchStats.filter((s) => s.team === m.team_a).reduce((sum, s) => sum + s.goals, 0) +
-      matchStats.filter((s) => s.team === m.team_b).reduce((sum, s) => sum + (s.own_goals || 0), 0);
-    const scoreB =
-      matchStats.filter((s) => s.team === m.team_b).reduce((sum, s) => sum + s.goals, 0) +
-      matchStats.filter((s) => s.team === m.team_a).reduce((sum, s) => sum + (s.own_goals || 0), 0);
+    const { scoreA, scoreB } = getMatchScore(m, stats);
     matchScores.set(m.id, { a: scoreA, b: scoreB });
   });
 

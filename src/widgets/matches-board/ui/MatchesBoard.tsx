@@ -5,10 +5,9 @@ import { useSession } from 'app/providers';
 import { AddMatchForm } from 'features/match/add-match';
 
 import { useGroupRole } from 'entities/group';
-import { useGenerateMatches, useMatches } from 'entities/match';
+import { useGenerateMatches, useMatches, useTrainingStats } from 'entities/match';
 
 import type { TeamKey, TrainingRow } from 'shared/api/database.types';
-import { useRealtimeTraining } from 'shared/api/useRealtimeTraining';
 import { isPastDate } from 'shared/lib';
 import { Button, ConfirmModal, Skeleton } from 'shared/ui';
 
@@ -22,8 +21,7 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
   const generateMatches = useGenerateMatches(training.id);
   const [isGenerateModalOpen, setIsGenerateModalOpen] = useState(false);
 
-  // Просто подписываемся на Realtime, без индикаторов
-  useRealtimeTraining(training.id);
+  const { data: stats, isLoading: statsLoading } = useTrainingStats(training.id);
 
   const isPast = isPastDate(training.date) || training.is_completed;
   const canManageMatches = canManageTeams && !isPast;
@@ -97,6 +95,8 @@ export const MatchesBoard = ({ training }: { training: TrainingRow }) => {
                     <MatchCard
                       key={match.id}
                       match={match}
+                      stats={stats}
+                      isLoading={statsLoading}
                       isAdmin={canManageMatches}
                       groupId={training.group_id}
                       teamAName={nameA}

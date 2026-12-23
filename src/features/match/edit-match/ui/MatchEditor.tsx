@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 import {
   initializeMatchStats,
+  type MatchStatChange,
   useMatchStats,
   usePublishMatch,
   useUpdateStat,
@@ -12,7 +13,7 @@ import { monthlyAwardLabels, useGroupAwards } from 'entities/player-stats';
 import { useSignups } from 'entities/signup';
 
 import type { MatchRow, TeamKey, TrainingRow } from 'shared/api/database.types';
-import { useRealtimeTraining } from 'shared/api/useRealtimeTraining';
+import { getMatchScore } from 'shared/lib/getMatchScore';
 import { Button, Skeleton } from 'shared/ui';
 
 type QuickPlayer = { id: string; name: string };
@@ -43,14 +44,23 @@ export const MatchEditor = ({
 }) => {
   const navigate = useNavigate();
   const { data: signups, isLoading: signupsLoading } = useSignups(training.id);
-  const { data: stats, isLoading: statsLoading } = useMatchStats(match.id);
+  const {
+    data: stats,
+    missingNames,
+    isLoading: statsLoading,
+    isError: statsError,
+  } = useMatchStats(
+    match,
+    signups?.map((s) => s.user_id),
+  );
 
-  const updateStat = useUpdateStat(match.id);
-  const publishMatch = usePublishMatch(match.id);
+  const updateStat = useUpdateStat(match);
+  const publishMatch = usePublishMatch(match);
   const [goalSelection, setGoalSelection] = useState<GoalSelection>();
   const [choosingAssist, setChoosingAssist] = useState(false);
   const [lastGoal, setLastGoal] = useState<QuickGoal>();
   const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState('');
 
   const isBusy = updateStat.isPending || publishMatch.isPending || publishing;
   const choosingEvent = goalSelection !== undefined || choosingAssist;
@@ -69,14 +79,20 @@ export const MatchEditor = ({
     return map;
   }, [allAwards]);
 
-  useRealtimeTraining(training.id);
-
   if (signupsLoading || statsLoading) {
     return (
       <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-6">
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-64 w-full" />
       </div>
+    );
+  }
+
+  if (!stats || !signups) {
+    return (
+      <p role="alert" className="p-4 text-sm text-amber-400">
+        Не удалось загрузить состав или счёт. Обновите страницу.
+      </p>
     );
   }
 
@@ -90,58 +106,24 @@ export const MatchEditor = ({
     stats?.filter(({ goals, assists, own_goals }) => goals > 0 || assists > 0 || own_goals > 0) ??
     [];
 
-  const scoreA =
-    teamAPlayers.reduce(
-      (acc, p) => acc + (stats?.find((s) => s.user_id === p.user_id)?.goals || 0),
-      0,
-    ) +
-    teamBPlayers.reduce(
-      (acc, p) => acc + (stats?.find((s) => s.user_id === p.user_id)?.own_goals || 0),
-      0,
-    );
-
-  const scoreB =
-    teamBPlayers.reduce(
-      (acc, p) => acc + (stats?.find((s) => s.user_id === p.user_id)?.goals || 0),
-      0,
-    ) +
-    teamAPlayers.reduce(
-      (acc, p) => acc + (stats?.find((s) => s.user_id === p.user_id)?.own_goals || 0),
-      0,
-    );
+  const { scoreA, scoreB } = getMatchScore(match, stats ?? []);
 
   const getStat = (userId: string) =>
     stats?.find((s) => s.user_id === userId) || { goals: 0, assists: 0, own_goals: 0 };
 
-  const statUpdate = (
-    userId: string,
-    team: TeamKey,
-    field: 'goals' | 'assists' | 'own_goals',
-    value: number,
-  ) => {
-    const current = getStat(userId);
-    return {
-      userId,
-      team,
-      goals: current.goals ?? 0,
-      assists: current.assists ?? 0,
-      own_goals: current.own_goals ?? 0,
-      [field]: value,
-    };
+  const saveStats = (changes: MatchStatChange[], onSuccess: () => void) => {
+    if (!isEditable || isBusy) return;
+    updateStat.mutate({ requestId: crypto.randomUUID(), changes }, { onSuccess });
   };
 
   const adjustStat = (
     player: QuickPlayer,
     team: TeamKey,
-    field: (typeof editableStats)[number]['field'],
-    delta: number,
+    field: MatchStatChange['field'],
+    delta: 1 | -1,
   ) => {
-    if (!isEditable || isBusy || choosingEvent) return;
-
-    const value = Math.max(0, (getStat(player.id)[field] ?? 0) + delta);
-    updateStat.mutate([statUpdate(player.id, team, field, value)], {
-      onSuccess: () => setLastGoal(undefined),
-    });
+    if (choosingEvent) return;
+    saveStats([{ user_id: player.id, team, field, delta }], () => setLastGoal(undefined));
   };
 
   const getQuickPlayers = (team: TeamKey) =>
@@ -152,38 +134,30 @@ export const MatchEditor = ({
 
   const addGoal = (selection: GoalSelection, scorer: QuickPlayer) => {
     const { team, field } = selection;
-    const goals = (getStat(scorer.id)[field] ?? 0) + 1;
-    updateStat.mutate([statUpdate(scorer.id, team, field, goals)], {
-      onSuccess: () => {
-        setLastGoal({ ...selection, scorer });
-        setGoalSelection(undefined);
-        setChoosingAssist(field === 'goals' && getQuickPlayers(team).length > 1);
-      },
+    saveStats([{ user_id: scorer.id, team, field, delta: 1 }], () => {
+      setLastGoal({ ...selection, scorer });
+      setGoalSelection(undefined);
+      setChoosingAssist(field === 'goals' && getQuickPlayers(team).length > 1);
     });
   };
 
   const addAssist = (goal: QuickGoal, assist: QuickPlayer) => {
-    const assists = (getStat(assist.id).assists ?? 0) + 1;
-    updateStat.mutate([statUpdate(assist.id, goal.team, 'assists', assists)], {
-      onSuccess: () => {
-        setLastGoal({ ...goal, assist });
-        setChoosingAssist(false);
-      },
+    saveStats([{ user_id: assist.id, team: goal.team, field: 'assists', delta: 1 }], () => {
+      setLastGoal({ ...goal, assist });
+      setChoosingAssist(false);
     });
   };
 
   const undoGoal = (goal: QuickGoal) => {
-    const goals = Math.max(0, (getStat(goal.scorer.id)[goal.field] ?? 0) - 1);
-    const updates = [statUpdate(goal.scorer.id, goal.team, goal.field, goals)];
+    const changes: MatchStatChange[] = [
+      { user_id: goal.scorer.id, team: goal.team, field: goal.field, delta: -1 },
+    ];
     if (goal.assist) {
-      const assists = Math.max(0, (getStat(goal.assist.id).assists ?? 0) - 1);
-      updates.push(statUpdate(goal.assist.id, goal.team, 'assists', assists));
+      changes.push({ user_id: goal.assist.id, team: goal.team, field: 'assists', delta: -1 });
     }
-    updateStat.mutate(updates, {
-      onSuccess: () => {
-        setLastGoal(undefined);
-        setChoosingAssist(false);
-      },
+    saveStats(changes, () => {
+      setLastGoal(undefined);
+      setChoosingAssist(false);
     });
   };
 
@@ -195,10 +169,11 @@ export const MatchEditor = ({
   const handlePublishToggle = async () => {
     if (!canEdit || isBusy || choosingEvent) return;
     const isPublishing = !match.is_published;
+    setPublishError('');
     setPublishing(true);
 
-    if (isPublishing) {
-      try {
+    try {
+      if (isPublishing) {
         await initializeMatchStats(
           match.id,
           teamAPlayers.map((p) => p.user_id),
@@ -206,23 +181,22 @@ export const MatchEditor = ({
           match.team_a,
           match.team_b,
         );
-      } catch (error) {
-        console.error('Ошибка при инициализации статистики:', error);
-        alert('Не удалось создать записи для игроков. Проверьте консоль.');
-        return;
       }
+      await publishMatch.mutateAsync(isPublishing);
+      if (isPublishing) {
+        navigate(`/groups/${training.group_id}/trainings/${training.id}`, {
+          state: { activeTab: 'matches' },
+        });
+      }
+    } catch {
+      setPublishError(
+        isPublishing
+          ? 'Не удалось опубликовать результат. Попробуйте ещё раз.'
+          : 'Не удалось вернуть матч в черновик. Попробуйте ещё раз.',
+      );
+    } finally {
+      setPublishing(false);
     }
-
-    publishMatch.mutate(isPublishing, {
-      onSettled: () => setPublishing(false),
-      onSuccess: () => {
-        if (isPublishing) {
-          navigate(`/groups/${training.group_id}/trainings/${training.id}`, {
-            state: { activeTab: 'matches' },
-          });
-        }
-      },
-    });
   };
 
   const renderPlayerAwards = (userId: string) => {
@@ -275,6 +249,22 @@ export const MatchEditor = ({
           {getTeamName(match.team_b)}
         </div>
       </div>
+
+      {(isEditable || isBusy || updateStat.isError || statsError) && (
+        <div role="status" className="-mt-4 min-h-5 text-center text-xs font-medium text-slate-400">
+          {updateStat.isPaused || publishMatch.isPaused ? (
+            <span className="text-amber-400">Ждём сеть. Не закрывайте страницу до сохранения.</span>
+          ) : isBusy ? (
+            'Сохраняем…'
+          ) : updateStat.isError ? (
+            <span className="text-red-400">Не удалось подтвердить сохранение. Проверьте счёт.</span>
+          ) : statsError ? (
+            <span className="text-amber-400">Не удалось обновить счёт. Данные могут устареть.</span>
+          ) : updateStat.isSuccess ? (
+            <span className="text-green-400">✓ Сохранено</span>
+          ) : null}
+        </div>
+      )}
 
       {afterScore}
 
@@ -404,12 +394,6 @@ export const MatchEditor = ({
               {lastGoal.field === 'own_goals' ? 'Отменить автогол' : 'Отменить последний гол'}
             </Button>
           )}
-
-          {updateStat.isError && (
-            <p role="alert" className="text-sm text-red-400">
-              Не удалось сохранить статистику. Попробуйте ещё раз.
-            </p>
-          )}
         </>
       )}
 
@@ -436,7 +420,8 @@ export const MatchEditor = ({
                         >
                           <div className="min-w-0 space-y-1">
                             <p className="font-medium wrap-anywhere text-slate-200">
-                              {player.profile?.name ||
+                              {missingNames?.find((profile) => profile.id === player.user_id)
+                                ?.name ||
                                 signups?.find((signup) => signup.user_id === player.user_id)
                                   ?.profile?.name ||
                                 'Игрок'}
@@ -540,16 +525,18 @@ export const MatchEditor = ({
               );
             })}
           </div>
-          {updateStat.isError && (
-            <p role="alert" className="mt-3 text-sm text-red-400">
-              Не удалось сохранить статистику. Попробуйте ещё раз.
-            </p>
-          )}
         </details>
       )}
 
       {canEdit && (
         <div className="border-t border-slate-800 pt-6 text-center">
+          {training.is_completed && (
+            <p className="mb-3 text-sm text-slate-400">
+              {match.is_published
+                ? 'Чтобы исправить статистику, верните матч в черновик. Сбор останется завершённым.'
+                : 'Матч скрыт от игроков. После исправления опубликуйте результат снова.'}
+            </p>
+          )}
           <Button
             variant={match.is_published ? 'secondary' : 'primary'}
             isLoading={publishMatch.isPending || publishing}
@@ -559,6 +546,11 @@ export const MatchEditor = ({
           >
             {match.is_published ? 'Отменить публикацию (в черновик)' : '✅ Опубликовать результат'}
           </Button>
+          {publishError && (
+            <p role="alert" className="mt-3 text-sm text-red-400">
+              {publishError}
+            </p>
+          )}
         </div>
       )}
     </div>

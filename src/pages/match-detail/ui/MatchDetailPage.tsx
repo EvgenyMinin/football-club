@@ -22,7 +22,7 @@ export const MatchDetailPage = () => {
 
   const { data: training, isLoading: trainingLoading } = useTraining(trainingId!);
   const { data: matches, isLoading: matchesLoading } = useMatches(trainingId!);
-  const { canManageTeams } = useGroupRole(groupId, session?.user.id);
+  const { canManageTeams } = useGroupRole(training?.group_id, session?.user.id);
 
   if (authLoading || trainingLoading || matchesLoading)
     return <Skeleton className="m-8 h-96 w-full" />;
@@ -32,6 +32,8 @@ export const MatchDetailPage = () => {
   const match = matches?.find((m) => m.id === matchId);
 
   if (!match) return <div className="p-8">Матч не найден</div>;
+
+  const showTimer = canManageTeams && !training.is_completed && !match.is_published;
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-8">
@@ -54,7 +56,7 @@ export const MatchDetailPage = () => {
           match={match}
           training={training}
           canEdit={canManageTeams}
-          afterScore={canManageTeams && !match.is_published && <MatchTimer matchId={match.id} />}
+          afterScore={showTimer && <MatchTimer matchId={match.id} />}
         />
       ) : (
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-6 text-center text-slate-400">

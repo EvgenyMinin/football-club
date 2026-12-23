@@ -4,17 +4,27 @@ import { useSession } from 'app/providers';
 
 import { useGroupRole } from 'entities/group';
 
+import { useGroupRealtime } from 'shared/api/useGroupRealtime';
 import { cn } from 'shared/lib';
 import { ScrollLayout } from 'shared/ui';
 
 import { ThemeToggle } from './ThemeToggle';
+
+const connections = {
+  connecting: ['Связь…', 'Подключаемся к обновлениям', 'text-slate-400'],
+  live: ['Онлайн', 'Счёт и состав обновляются в реальном времени', 'text-green-400'],
+  fallback: ['Раз в 15 с', 'Связь прервалась. Обновляем данные каждые 15 секунд', 'text-amber-400'],
+  offline: ['Нет сети', 'Данные могут устареть', 'text-red-400'],
+} as const;
 
 export function GroupLayout() {
   const { groupId } = useParams();
   const { pathname } = useLocation();
   const { session } = useSession();
   const { role, isAdmin } = useGroupRole(groupId, session?.user.id);
+  const connection = useGroupRealtime(role && session ? groupId : undefined);
 
+  const [label, hint, color] = connections[connection];
   const showNavigation = Boolean(groupId && role);
 
   const base = `/groups/${groupId}`;
@@ -52,15 +62,31 @@ export function GroupLayout() {
                 to="/groups"
                 className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-100"
               >
-                <span aria-hidden="true">←</span> Все группы
+                <span aria-hidden="true">←</span>
+                <span className="hidden min-[381px]:inline">Все группы</span>
+                <span className="min-[381px]:hidden">Группы</span>
               </Link>
-              <div className="flex items-center gap-2">
+              <span
+                role="status"
+                title={hint}
+                className={cn(
+                  'inline-flex shrink-0 items-center gap-1.5 text-xs font-medium',
+                  color,
+                )}
+              >
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+                <span className={connection === 'live' ? 'max-[380px]:sr-only' : undefined}>
+                  {label}
+                </span>
+              </span>
+              <div className="flex items-center gap-2 max-[380px]:gap-0">
                 <Link
                   to={profile}
                   aria-current={pathname === profile ? 'page' : undefined}
                   className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-slate-100 hover:bg-slate-800 aria-[current=page]:bg-green-900/30 aria-[current=page]:text-green-300"
                 >
-                  Мой профиль
+                  <span className="hidden min-[381px]:inline">Мой профиль</span>
+                  <span className="min-[381px]:hidden">Профиль</span>
                 </Link>
                 <ThemeToggle />
               </div>

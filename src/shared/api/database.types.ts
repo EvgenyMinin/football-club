@@ -224,6 +224,10 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      adjust_match_stats: {
+        Args: { p_match_id: string; p_request_id: string; p_changes: Json };
+        Returns: undefined;
+      };
       get_group_player_statistics: {
         Args: { p_group_id: string; p_start_date?: string; p_end_date?: string };
         Returns: Json;
