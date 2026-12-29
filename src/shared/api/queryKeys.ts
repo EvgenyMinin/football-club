@@ -6,6 +6,7 @@ export const qk = {
   group: {
     all: ['group'] as const,
     list: () => [...qk.group.all, 'list'] as const,
+    telegramPolls: (groupId: string) => [...qk.group.all, groupId, 'telegram-polls'] as const,
     role: (groupId: string, userId: string) => [...qk.group.all, groupId, 'role', userId] as const,
     stats: (groupId: string, startDate?: string, endDate?: string) =>
       [...qk.group.all, groupId, 'stats', { startDate, endDate }] as const,

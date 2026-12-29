@@ -162,7 +162,7 @@ const GroupRow = ({ group, userId }: { group: GroupSummary; userId: string }) =>
               to={`/groups/${group.id}/members`}
               className="relative z-10 text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-slate-100"
             >
-              Роли
+              {role === 'owner' ? 'Настройки' : 'Роли'}
             </Link>
           </div>
         )}
