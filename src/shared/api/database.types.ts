@@ -5,6 +5,25 @@ export type SignupStatus = 'going' | 'maybe' | 'no';
 export type TeamKey = 'A' | 'B' | 'C' | 'D';
 export type MatchTeam = TeamKey;
 
+export type PollDay = {
+  day: number;
+  publishDay: number;
+  opens: string;
+  closes: string;
+  start: string;
+  venue: string;
+  topic: string;
+};
+
+export type PollSchedule = {
+  owner: string;
+  chat: string;
+  days: PollDay[];
+  enabled: boolean;
+  revision: number;
+  code: string;
+};
+
 export type ProfileRow = {
   id: string;
   name: string;
@@ -213,6 +232,11 @@ export interface Database {
         },
         Partial<PlayerMatchStatsRow>
       >;
+      player_milestones: TableDef<
+        { group_id: string; user_id: string; metric: string; milestone: number },
+        { group_id: string; user_id: string; metric: string; milestone: number },
+        { milestone?: number }
+      >;
       monthly_awards: TableDef<
         MonthlyAwardRow,
         Omit<MonthlyAwardRow, 'id' | 'created_at'> & {
@@ -224,6 +248,28 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      telegram_poll_schedule: {
+        Args: { p_group_id: string; p_enabled?: boolean };
+        Returns: PollSchedule;
+      };
+      save_verified_poll_schedule: {
+        Args: {
+          p_group_id: string;
+          p_owner: string;
+          p_revision: number;
+          p_chat: string;
+          p_days: PollDay[];
+        };
+        Returns: undefined;
+      };
+      claim_scheduled_group_polls: {
+        Args: Record<string, never>;
+        Returns: { chat: string; closeAt: number; rule: PollDay }[];
+      };
+      telegram_training_polls: {
+        Args: { p_group_id: string; p_enabled?: boolean };
+        Returns: boolean | null;
+      };
       adjust_match_stats: {
         Args: { p_match_id: string; p_request_id: string; p_changes: Json };
         Returns: undefined;

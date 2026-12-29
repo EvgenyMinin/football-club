@@ -47,7 +47,8 @@ export function GroupLayout() {
     { to: history, icon: '📜', label: 'История' },
     { to: stats, icon: '🏆', label: 'Зал славы' },
   ];
-  if (isAdmin) links.push({ to: members, icon: '⚙', label: 'Роли' });
+  if (isAdmin)
+    links.push({ to: members, icon: '⚙', label: role === 'owner' ? 'Настройки' : 'Роли' });
   if (isAdmin) links.push({ to: players, icon: '👥', label: 'Игроки' });
 
   return (

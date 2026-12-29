@@ -8,6 +8,8 @@ import { useGroupRole } from 'entities/group';
 
 import { Skeleton } from 'shared/ui';
 
+import { TelegramPollSettings } from './TelegramPollSettings';
+
 export const GroupMembersPage = () => {
   const { groupId } = useParams<{ groupId: string }>();
   const { session, loading: authLoading } = useSession();
@@ -34,6 +36,7 @@ export const GroupMembersPage = () => {
         <h1 className="text-2xl font-bold text-slate-100">Управление группой</h1>
       </header>
 
+      {isOwner && <TelegramPollSettings key={groupId} groupId={groupId} />}
       <GroupMembers groupId={groupId} isOwner={isOwner} />
     </div>
   );
